@@ -12,8 +12,8 @@ HOL clause for clause, and `Print Assumptions` shows only the Base axioms
 (propositional/functional extensionality, proof irrelevance, classic,
 constructive indefinite description). Rows marked partial below are library
 theories that are only partly ported; everything the theorem depends on is
-ported and proved. Review: all 8455 tags in `docs/HOL-THEOREM-MAP.json` have
-been compared line by line with HOL (8228 `reviewed_exact`, 227
+ported and proved. Review: all 8501 tags in `docs/HOL-THEOREM-MAP.json` have
+been compared line by line with HOL (8274 `reviewed_exact`, 227
 `documented_mismatch`, 0 `pending_review`); each documented mismatch is
 noted in its file header. Parity: the extracted compiler matches
 `cake --pancake --target=riscv` byte for byte on all 166 corpus programs,
@@ -98,15 +98,18 @@ ported: `backend/x64/x64_configScript` (**done**) and
 | encoders/riscv/proofs/riscv_targetProof | done (`riscv_encoder_correct`; lem11/lem12 are ML-generated, see header) |
 | encoders/arm8/proofs/arm8_targetProof | done (`arm8_encoder_correct`, `Decode_EncodeBitMask`, shift lemmas; `[local]` lsl/lsr/asr lemmas not needed, see header) |
 | encoders/x64/proofs/x64_targetProof | todo (`x64_encoder_correct`) |
+| backend/riscv/proofs/riscv_configProof | done (`is_riscv_machine_config`, `riscv_backend_config_ok`, `riscv_machine_config_ok`, `riscv_init_ok`; `riscv_compile_correct` not ported, as for ARMv8) |
 | backend/arm8/proofs/arm8_configProof | done (`is_arm8_machine_config`, `arm8_backend_config_ok`, `arm8_machine_config_ok`, `arm8_init_ok`; `arm8_compile_correct` not ported — Galette has no compiler-level `compile_correct`) |
 | backend/proofs/backendProof (Pancake-relevant part), wordConvsProof | done (10 backendProof declarations used by pan_to_target; wordConvsProof complete) |
 | pancake/proofs/pan_to_targetProof | **done** (`pan_to_target_compile_semantics`, exact HOL statement; Base axioms only) |
 | backend/proofs/data_to_word_gcProof | partial (init_store_ok, gc_fun_ok_word_gc_fun, gc_fun_const_ok_word_gc_fun: what pan_to_target needs) |
 
-Flapjack-specific (no HOL original): `backend/arm8/proofs/arm8_pancake_config`
-proves `backend_config_ok` and `mc_init_ok` for
-`pancake_backend_conf arm8_backend_config`, mirroring Flapjack's
-`arm8BackendConfigOkL3`/`arm8InitOkL3_pancake`.
+Flapjack-specific (no HOL original): `backend/riscv/proofs/riscv_pancake_config`
+and `backend/arm8/proofs/arm8_pancake_config` prove `backend_config_ok`,
+`mc_init_ok` and the heap-limit bound for `pancake_backend_conf` of
+`riscv_backend_config` and `arm8_backend_config`, mirroring Flapjack's
+`riscvPancakeBackendConfigOk`/`riscvPancakeInitOk`/`riscvPancakeHeapLimit_lt`
+and `arm8BackendConfigOkL3`/`arm8InitOkL3_pancake`/`arm8PancakeHeapLimitL3_lt`.
 
 Axiom audit: the theorems checked so far depend only on the axioms declared
 in `theories/Base.v` (excluded middle, choice, functional extensionality,

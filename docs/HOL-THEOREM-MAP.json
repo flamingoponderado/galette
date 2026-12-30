@@ -55730,6 +55730,46 @@
   "rocq_name": "startup"
  },
  {
+  "hol_path": "cakeml/compiler/backend/riscv/proofs/riscv_configProofScript.sml",
+  "hol_name": "is_riscv_machine_config_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "Record fields compared with riscv_configProofScript.sml: same six equations in the same order; mc is stated at HOL's inferred carrier machine_config 64 riscv_state riscv_proj_type (the projection type of riscv_target, named locally; its tuple nesting is the documented riscv_proj mismatch).",
+  "rocq_path": "theories/cakeml/compiler/backend/riscv/proofs/riscv_configProof.v",
+  "rocq_name": "is_riscv_machine_config"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/riscv/proofs/riscv_configProofScript.sml",
+  "hol_name": "riscv_backend_config_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "Statement compared with riscv_configProofScript.sml; HOL's EVAL/blast obligations are discharged by vm_compute, the bounded ones by check_below, and the register-name bijection by riscv_names_inv.",
+  "rocq_path": "theories/cakeml/compiler/backend/riscv/proofs/riscv_configProof.v",
+  "rocq_name": "riscv_backend_config_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/riscv/proofs/riscv_configProofScript.sml",
+  "hol_name": "riscv_init_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "Statement compared with riscv_configProofScript.sml; after the is_riscv_machine_config facts are substituted, each conjunct of mc_init_ok is computed.",
+  "rocq_path": "theories/cakeml/compiler/backend/riscv/proofs/riscv_configProof.v",
+  "rocq_name": "riscv_init_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/riscv/proofs/riscv_configProofScript.sml",
+  "hol_name": "riscv_machine_config_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "Statement compared with riscv_configProofScript.sml; good_dimindex 64 and the reg_ok facts are computed, encoder_correct is riscv_encoder_correct, enc_ok is riscv_enc_ok.",
+  "rocq_path": "theories/cakeml/compiler/backend/riscv/proofs/riscv_configProof.v",
+  "rocq_name": "riscv_machine_config_ok"
+ },
+ {
   "hol_path": "cakeml/compiler/backend/riscv/riscv_configScript.sml",
   "hol_name": "riscv_backend_config_def",
   "hol_line": null,

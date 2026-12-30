@@ -1840,6 +1840,26 @@ Proof.
   exists i. unfold stack_remove.store_pos. rewrite Ei. auto.
 Qed.
 
+Lemma INDEX_FIND_bound {A : Type} (i j : N) (P : A -> bool) (l : list A) (h : A) :
+  INDEX_FIND i P l = Some (j, h) -> j < i + LENGTH l.
+Proof.
+  revert i j h. induction l as [|x xs IH]; intros i j h H.
+  - discriminate H.
+  - cbn [INDEX_FIND] in H. destruct (P x) eqn:E.
+    + injection H as Hj _. subst j. cbn [LENGTH]. lia.
+    + apply IH in H. cbn [LENGTH]. lia.
+Qed.
+
+Lemma store_pos_bound (s : store_name) : stack_remove.store_pos s <= 48.
+Proof.
+  unfold stack_remove.store_pos.
+  destruct (INDEX_FIND 0 (fun n => bool_decide (n = s)) stack_remove.store_list) as [[j h]|] eqn:E.
+  - pose proof (INDEX_FIND_bound 0 j _ _ _ E).
+    assert (HL : LENGTH stack_remove.store_list = 48) by (vm_compute; reflexivity).
+    rewrite HL in H. lia.
+  - lia.
+Qed.
+
 Lemma store_offset_pos name i : stack_remove.store_pos name = i + 1 ->
   (stack_remove.store_offset name : word a) = (word_2comp (bytes_in_word * n2w (i + 1)))%w.
 Proof. intros E. unfold stack_remove.store_offset. rewrite E, word_offset_eq. wring. Qed.
