@@ -36,14 +36,17 @@ From Galette.cakeml.compiler Require compiler.
 
 Definition args : list mlstring := [{args}].
 
-Definition src : string := "{src}"%hstring.
+Definition src : string := {src}.
 
 (** What the executable prints: the stdout chunks (concatenated) and the
-    stderr text. *)
-Definition result : mlstring * mlstring :=
+    stderr text.  The latter is printed as byte values: an error message can
+    quote one byte of a multi-byte character, which Rocq cannot print as a
+    string. *)
+Definition result : mlstring * list N :=
   let '(out, err) := compiler.compiler_main args src in
-  (concat (append out), err).
+  (concat (append out), List.map Ascii.N_of_ascii (explode err)).
 
+Set Printing Depth 1000000.
 Eval vm_compute in result.
 """
 
@@ -52,14 +55,26 @@ def rocq_string(s: str) -> str:
     return s.replace('"', '""')
 
 
-def parse_output(text: str) -> tuple[str, str]:
-    """Extract the two strings of `= (strlit "...", strlit "...")`."""
-    lits = []
-    for m in re.finditer(r'strlit\s+(EMPTYSTRING|"((?:[^"]|"")*)")', text):
-        lits.append("" if m.group(1) == "EMPTYSTRING" else m.group(2).replace('""', '"'))
-    if len(lits) != 2:
+def rocq_source(data: bytes) -> str:
+    """The source bytes as a Rocq term. Rocq files must be UTF-8 text, so
+    anything else is written as a list of byte values."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = "\0"
+    if "\0" in text:
+        return f"List.map Ascii.ascii_of_N [{'; '.join(map(str, data))}]%N"
+    return f'"{rocq_string(text)}"%hstring'
+
+
+def parse_output(text: str) -> tuple[bytes, bytes]:
+    """Extract stdout and stderr from `= (strlit "...", [35; ...]) : ...`."""
+    m = re.fullmatch(r'\s*= \(strlit\s+(?:EMPTYSTRING|"((?:[^"]|"")*)"),\s*\[([\d;\s]*)\](?:%N)?\)'
+                     r'\s*: mlstring \* list N\s*', text)
+    if m is None:
         sys.exit(f"unexpected Rocq output:\n{text[:2000]}")
-    return lits[0], lits[1]
+    out = (m[1] or "").replace('""', '"').encode("utf-8")
+    return out, bytes(int(b) for b in m[2].split(";") if b.strip())
 
 
 def main() -> int:
@@ -68,25 +83,25 @@ def main() -> int:
     ap.add_argument("source", type=Path, help="Pancake source file")
     args, compiler_args = ap.parse_known_args()
 
-    src = args.source.read_bytes().decode("ascii")
+    src = rocq_source(args.source.read_bytes())
     cl = ["--pancake"] + compiler_args
     v = TEMPLATE.format(args="; ".join(f'strlit "{rocq_string(a)}"%hstring' for a in cl),
-                        src=rocq_string(src))
+                        src=src)
     with tempfile.TemporaryDirectory() as d:
         vfile = Path(d) / "KernelCompile.v"
-        vfile.write_text(v)
+        vfile.write_bytes(v.encode("utf-8"))
         if args.keep:
-            args.keep.write_text(v)
+            args.keep.write_bytes(v.encode("utf-8"))
         r = subprocess.run(["rocq", "c", "-R", str(THEORIES), "Galette", str(vfile)],
-                           capture_output=True, text=True)
+                           capture_output=True)
     if r.returncode != 0:
-        sys.stderr.write(r.stdout + r.stderr)
+        sys.stderr.buffer.write(r.stdout + r.stderr)
         return 2
-    out, err = parse_output(r.stdout)
-    sys.stdout.write(out)
-    sys.stderr.write(err)
-    if err.startswith("###"):
-        sys.stderr.write("Program exited with nonzero exit code.\n")
+    out, err = parse_output(r.stdout.decode("utf-8"))
+    sys.stdout.buffer.write(out)
+    sys.stderr.buffer.write(err)
+    if err.startswith(b"###"):
+        sys.stderr.buffer.write(b"Program exited with nonzero exit code.\n")
         return 1
     return 0
 

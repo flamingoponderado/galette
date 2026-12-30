@@ -30,7 +30,7 @@ tests do and do not establish is in [docs/SOUNDNESS.md](docs/SOUNDNESS.md).
 
 ## Building
 
-Requires dune 3.24 or later and Rocq 9.3.0 or later.
+Requires dune 3.24 or later and Rocq 9.3.x.
 From the repository root:
 
     opam install . --deps-only
@@ -104,6 +104,9 @@ Compile it against the built theories with
 this for a source file and prints the result like the executable:
 
     python3 scripts/kernel-compile.py --target=riscv prog.pnk > prog.S
+
+`python3 scripts/parity.py --kernel` compares it with the executable on a set
+of small programs.
 
 The kernel's output was byte-identical to the executable's on every program
 tried (19 programs of up to 755 bytes of source, both targets). Each took
