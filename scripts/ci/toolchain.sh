@@ -14,7 +14,7 @@ PACKAGES=(dune.3.24.2 rocq-core.9.3.0 rocq-stdlib.9.2.0 zarith.1.14)
 
 # System packages cannot be installed here (no root): name what is missing.
 missing=()
-for tool in curl gcc make m4 patch unzip bzip2 git python3 pkg-config; do
+for tool in curl gcc make patch unzip bzip2 git python3 pkg-config; do
   command -v "$tool" >/dev/null || missing+=("$tool")
 done
 if command -v gcc >/dev/null &&
