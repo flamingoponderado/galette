@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The reference checkout (HOL sources and parity fixtures). Its `cakeml` and
+  # `HOL` submodules pin the upstream revisions Galette is ported from.
+  FLAPJACK_REF: 61ff269495bcca292b685bb835b5d153fc89930f
+
+# The jobs run on the self-hosted runner that also serves flapjack, which runs
+# one job at a time. There is no macOS job: no macOS runner is available.
+jobs:
+  # Everything that needs Rocq: the theories, the extracted compiler, and the
+  # checks that read the compiled library.
+  build:
+    name: Proofs and extraction
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    timeout-minutes: 120
+
+    steps:
+      # The self-hosted runner reuses one workspace per repository, so the
+      # default `clean: true` (git clean -ffdx) would delete the warm _build.
+      - uses: actions/checkout@v5
+        with:
+          clean: false
+
+      # `_flapjack` starts with an underscore so that dune ignores it.
+      - name: Clean the workspace except _build and the reference checkout
+        run: git clean -ffdx -e /_build -e /_flapjack
+
+      - name: Check out the reference (flapjack)
+        uses: actions/checkout@v5
+        with:
+          repository: flamingoponderado/flapjack
+          ref: ${{ env.FLAPJACK_REF }}
+          path: _flapjack
+          clean: false
+
+      - name: Check out the pinned CakeML and HOL sources
+        run: git -C _flapjack submodule update --init --depth 1 -- cakeml HOL
+
+      - name: Install or reuse the Rocq toolchain
+        run: ./scripts/ci/toolchain.sh
+
+      - name: Build all theories and the extracted compiler
+        run: dune build
+
+      - name: Check the axioms of the main theorems
+        run: ./scripts/ci/check-axioms.sh
+
+      - name: Check the HOL references and their manifest
+        env:
+          FLAPJACK: ${{ github.workspace }}/_flapjack
+        run: |
+          python3 scripts/check-hol-refs.py --self-test
+          python3 scripts/check-hol-refs.py --tracked --kernel
+
+      - name: Compare the compiler run in the Rocq kernel with the extracted one
+        env:
+          FLAPJACK: ${{ github.workspace }}/_flapjack
+        run: |
+          python3 scripts/parity.py --kernel
+          python3 scripts/parity.py --kernel --target=arm8
+
+      - name: Upload the compiler
+        uses: actions/upload-artifact@v7
+        with:
+          name: galette-linux-x64
+          path: _build/default/extraction/galette.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # The compiler as a user runs it: only the executable, without Rocq.
+  compiler-linux:
+    name: Working compiler (Linux)
+    needs: build
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    timeout-minutes: 45
+    env:
+      FLAPJACK: ${{ github.workspace }}/_flapjack
+      # The original compiler, for the ARMv8 comparison (the RISC-V one uses
+      # digests recorded in flapjack).
+      CAKE_VERSION: v3479
+      CAKE_SHA256: e110bfcba19d6524ee4748608a67a275647445a048928cf623c2c9a973e31c9a
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          clean: false
+
+      - name: Check out the parity fixtures (flapjack)
+        uses: actions/checkout@v5
+        with:
+          repository: flamingoponderado/flapjack
+          ref: ${{ env.FLAPJACK_REF }}
+          path: _flapjack
+          clean: false
+
+      - name: Download the compiler
+        uses: actions/download-artifact@v8
+        with:
+          name: galette-linux-x64
+          path: ${{ runner.temp }}/galette
+
+      - name: Compile the README's example for both targets
+        run: |
+          galette="$RUNNER_TEMP/galette/galette.exe"
+          chmod +x "$galette"
+          for target in riscv arm8; do
+            printf 'fun 1 main() { return 7; }' |
+              "$galette" --pancake --target=$target > "$RUNNER_TEMP/ret7-$target.S"
+            grep -q cml_main "$RUNNER_TEMP/ret7-$target.S"
+          done
+          # A program with a syntax error must be rejected.
+          if printf 'fun 1 main() {' | "$galette" --pancake --target=riscv > /dev/null; then
+            echo "error: an invalid program was accepted"; exit 1
+          fi
+
+      - name: Compare the RISC-V output with the recorded output of cake
+        run: python3 scripts/parity.py --compiler "$RUNNER_TEMP/galette/galette.exe"
+
+      - name: Download and build the original cake
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --retry 3 --remote-name \
+            "https://github.com/CakeML/cakeml/releases/download/$CAKE_VERSION/cake-x64-64.tar.gz"
+          echo "$CAKE_SHA256  cake-x64-64.tar.gz" | sha256sum --check
+          tar xzf cake-x64-64.tar.gz
+          make -C cake-x64-64 cake
+
+      - name: Compare the ARMv8 output with cake
+        run: |
+          python3 scripts/parity.py --target=arm8 \
+            --compiler "$RUNNER_TEMP/galette/galette.exe" --cake "$RUNNER_TEMP/cake-x64-64/cake"
