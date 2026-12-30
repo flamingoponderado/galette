@@ -52,9 +52,9 @@ than the vendors' specifications (limitation 4).
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
   that every tagged Rocq name exists in the compiled library.
-- **Review.** Every one of the 8,455 tagged declarations in
+- **Review.** Every one of the 8,501 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  8,228 are `reviewed_exact` and 227 are `documented_mismatch`.
+  8,274 are `reviewed_exact` and 227 are `documented_mismatch`.
 - **Parity.** The extracted compiler reproduces the stdout of
   `cake --pancake --target=riscv` byte for byte on the 166 programs of
   Flapjack's parity corpus (`scripts/parity.py`, against recorded digests),
@@ -139,16 +139,17 @@ proved sufficient). HOL's `boolify32` (generated on demand by HOL's
 
    These are trusted.
 
-2. **The target instantiations are not ported.** HOL's
-   `riscv_configProofScript.sml` (`riscv_backend_config_ok`,
-   `riscv_machine_config_ok`, `riscv_init_ok`) and
-   `arm8_configProofScript.sml` (the ARMv8 counterparts) have no Galette
-   counterpart. Galette therefore has no proof that the hypotheses of the
-   top-level theorem can be met with `riscv_backend_config` or
-   `arm8_backend_config` and a matching machine configuration; only the
-   encoder halves (`riscv_encoder_correct`, `arm8_encoder_correct`) are
-   proved. Until the instantiations exist, vacuity of the hypotheses is not
-   excluded by a proof.
+2. **There is no target-specific corollary.** HOL's
+   `riscv_configProofScript.sml` and `arm8_configProofScript.sml` are ported:
+   `backend_config_ok`, `mc_conf_ok` and `mc_init_ok` are proved for
+   `riscv_backend_config` and `arm8_backend_config`; the first and last, and
+   the heap-limit bound, also for the configurations Pancake compiles with
+   (`riscv_pancake_config.v`, `arm8_pancake_config.v`). The hypotheses of the
+   top-level theorem about the configuration can therefore be met.
+   The theorem has not been restated with these hypotheses discharged, and
+   nothing shows that its other hypotheses, such as `pan_installed` and those
+   about memory layout and the initial state, can be met together. Vacuity of
+   the whole set is not excluded by a proof.
 
 3. **Premises are not checked by the compiler.** The theorem requires,
    among others, `pancake_good_code`, distinct parameters and function
@@ -272,9 +273,9 @@ it with `Print Assumptions`, and follow the definitions it uses.
 
 - an independent review of the HOL-to-Rocq correspondence of the theorem
   statements and of the definitions they depend on;
-- ports of `riscv_configProofScript.sml` and `arm8_configProofScript.sml`,
-  showing that the theorem's hypotheses are satisfiable for the
-  configurations the compiler uses;
+- corollaries of the top-level theorem for the RISC-V and ARMv8
+  configurations, and a proof that their remaining hypotheses are satisfiable
+  for some program and machine state;
 - a port of the floating-point theories in place of the `ARB` stand-ins;
 - transfer of the correctness theorem from L3 to the Sail RISC-V model, and
   a port of HOL's L3-to-ASL ARMv8 agreement (`asl-equiv`, `arm8_asl`);

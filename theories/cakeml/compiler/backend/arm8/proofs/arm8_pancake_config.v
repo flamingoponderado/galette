@@ -2,7 +2,7 @@
 
     Flapjack-specific instantiation (no HOL original): the ARMv8
     configuration that Pancake compiles with, [pancake_backend_conf] of
-    [arm8_backend_config], and the two configuration obligations it needs.
+    [arm8_backend_config], and the configuration obligations it needs.
 
     Counterparts in Flapjack:
     [Flapjack/Compiler/Backend/Arm8Config/BackendConfig.lean]
@@ -18,7 +18,9 @@
 
 From Galette Require Import Base Classical.
 From Galette.HOL.src.num.theories Require Import arithmetic.
+From Galette.HOL.src.n_bit Require Import words byte.
 From Galette.HOL.examples.l3_machine_code.arm8.model Require Import arm8.
+From Galette.cakeml.compiler.backend Require data_to_word.
 From Galette.cakeml.compiler.backend Require Import backend.
 From Galette.cakeml.compiler.backend.semantics Require Import targetSem.
 From Galette.cakeml.compiler.backend.proofs Require Import backendProof.
@@ -53,3 +55,11 @@ Proof.
   unfold pancake_arm8_backend_config, pancake_backend_conf, set_data_conf.
   exact (arm8_init_ok mc H).
 Qed.
+
+(** The heap bound that [pan_to_target_compile_semantics] assumes of the
+    configuration (Flapjack's [arm8PancakeHeapLimitL3_lt]). *)
+Lemma arm8_pancake_heap_limit_lt :
+  w2n (bytes_in_word : word64) *
+    (2 * data_to_word.max_heap_limit 64 (backend.data_conf pancake_arm8_backend_config) - 1)
+  < dimword 64.
+Proof. vm_compute. reflexivity. Qed.

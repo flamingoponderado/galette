@@ -39,6 +39,7 @@ From Galette.cakeml.compiler.backend Require Import
 From Galette.cakeml.compiler.backend.semantics Require Import
   targetSem stackProps.
 From Galette.cakeml.compiler.backend.proofs Require Import backendProof.
+From Galette.cakeml.compiler.backend.proofs Require Import stack_removeProof.
 From Galette.cakeml.compiler.backend.proofs.lab_to_targetProof Require Import
   init_defs.
 From Galette.cakeml.compiler.backend.arm8 Require Import arm8_config.
@@ -128,28 +129,6 @@ Proof.
     apply word_and_mask; lia.
 Qed.
 
-(** ** The register-name map is a bijection on [N] *)
-
-Lemma INDEX_FIND_bound {A : Type} (i j : N) (P : A -> bool) (l : list A) (h : A) :
-  INDEX_FIND i P l = Some (j, h) -> j < i + LENGTH l.
-Proof.
-  revert i j h. induction l as [|x xs IH]; intros i j h H.
-  - discriminate H.
-  - cbn [INDEX_FIND] in H. destruct (P x) eqn:E.
-    + injection H as Hj _. subst j. cbn [LENGTH]. lia.
-    + apply IH in H. cbn [LENGTH]. lia.
-Qed.
-
-Lemma store_pos_bound (s : store_name) : store_pos s <= 48.
-Proof.
-  unfold store_pos.
-  destruct (INDEX_FIND 0 (fun n => bool_decide (n = s)) store_list) as [[j h]|] eqn:E.
-  - pose proof (INDEX_FIND_bound 0 j _ _ _ E).
-    assert (HL : LENGTH store_list = 48) by (vm_compute; reflexivity).
-    rewrite HL in H. lia.
-  - lia.
-Qed.
-
 Lemma store_offset_w2i (s : store_name) :
   w2i (store_offset (a := 64) s) = (- Z.of_N (8 * store_pos s))%Z.
 Proof.
@@ -170,6 +149,8 @@ Proof.
       rewrite w2i_INT_MINw in H. lia.
     + assert (Hm : 384 < words.INT_MIN 64) by (vm_compute; reflexivity). lia.
 Qed.
+
+(** ** The register-name map is a bijection on [N] *)
 
 (** [tlookup] fixes every key outside the map's domain. *)
 Lemma tlookup_id (m : spt N) (k : N) : ~ domain m k -> tlookup m k = k.

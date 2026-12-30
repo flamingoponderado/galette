@@ -208,18 +208,23 @@ against 38 s and 62 s; ARMv8 uses the IRC allocator without spill-cost
 heuristics, `reg_alg = 2`, which is slower than RISC-V's in both). The
 encoder's correctness theorem `arm8_encoder_correct`
 ([`arm8_targetProof.v`](theories/cakeml/compiler/encoders/arm8/proofs/arm8_targetProof.v))
-is proved with HOL's statement. As for RISC-V, `pan_to_target_compile_semantics`
-is not instantiated for the concrete configuration (HOL's `arm8_configProof`
-is not ported).
+is proved with HOL's statement.
+
+**Configurations: the hypotheses about them are proved for both targets.**
+HOL's `riscv_configProof` and `arm8_configProof` are ported, so
+`backend_config_ok`, `mc_conf_ok` and `mc_init_ok` hold for the RISC-V and ARMv8
+configurations, including the variants Pancake compiles with
+(`riscv_pancake_config.v`, `arm8_pancake_config.v`). There is no separate
+corollary of `pan_to_target_compile_semantics` for either target yet.
 
 Every compiler definition on the `compile_pancake_64` path is ported from
 HOL (parser, static checker, Pancake passes, word/stack/lab backend,
 register allocation, assembler, RISC-V and ARMv8 encoders, exporters) and
 tagged.
 
-**Review: complete for all tagged declarations.** All 8,455 tags in
+**Review: complete for all tagged declarations.** All 8,501 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,228 are `reviewed_exact`, 227 are
+line by line with HOL: 8,274 are `reviewed_exact`, 227 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers.
 
