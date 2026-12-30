@@ -28,6 +28,14 @@ stdout.
   scripts/parity.py --target=arm8 --cake PATH
                                          # ARMv8: corpus against the live
                                          # oracle, plus Flapjack's goldens
+  scripts/parity.py --kernel [prog.pnk ...]
+                                         # compare the compiler run in the Rocq
+                                         # kernel (scripts/kernel-compile.py)
+                                         # with the extracted one: stdout,
+                                         # stderr and exit code. Default: the
+                                         # source-encoding fixtures in
+                                         # scripts/kernel-fixtures and
+                                         # Flapjack's ARMv8 programs
 
 The oracle defaults to $CAKE, else ~/pancake-lean/cakeml/developers/bin/cake.
 """
@@ -40,6 +48,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +58,8 @@ DEFAULT_COMPILER = ROOT / "_build" / "default" / "extraction" / "galette.exe"
 DEFAULT_CAKE = Path(os.environ.get(
     "CAKE", Path.home() / "pancake-lean" / "cakeml" / "developers" / "bin" / "cake"))
 ARM8_GOLDENS = REFERENCE / "scripts" / "arm8" / "parity"
+KERNEL_COMPILE = ROOT / "scripts" / "kernel-compile.py"
+KERNEL_FIXTURES = ROOT / "scripts" / "kernel-fixtures"
 TARGET = "riscv"
 
 
@@ -67,6 +78,29 @@ def same_as_cake(compiler: Path, cake: Path, src: Path, timeout: int) -> str:
     if (ours.stdout, ours.stderr, ours.returncode) == (theirs.stdout, theirs.stderr, theirs.returncode):
         return "ok"
     return f"MISMATCH (exit {ours.returncode} vs {theirs.returncode})"
+
+
+def kernel_parity(args) -> int:
+    def check(src: Path) -> str:
+        try:
+            ours = subprocess.run([sys.executable, str(KERNEL_COMPILE), f"--target={TARGET}", str(src)],
+                                  capture_output=True, timeout=args.timeout)
+            theirs = compile_with(args.compiler, src, args.timeout)
+        except subprocess.TimeoutExpired:
+            return "TIMEOUT"
+        if (ours.stdout, ours.stderr, ours.returncode) == (theirs.stdout, theirs.stderr, theirs.returncode):
+            return "ok"
+        return f"MISMATCH (exit {ours.returncode} vs {theirs.returncode})"
+
+    sources = args.kernel or [*sorted(KERNEL_FIXTURES.glob("*.pnk")), *sorted(ARM8_GOLDENS.glob("*.pnk"))]
+    sources = [s for s in sources if args.filter in str(s)]
+    bad = 0
+    with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+        for src, status in zip(sources, pool.map(check, sources)):
+            bad += status != "ok"
+            print(f"{status:24} {src}")
+    print(f"{len(sources) - bad} identical, {bad} different")
+    return 0 if sources and bad == 0 else 1
 
 
 def arm8_parity(args) -> int:
@@ -104,9 +138,14 @@ def main() -> int:
     ap.add_argument("--cake", type=Path, default=DEFAULT_CAKE)
     ap.add_argument("--vs-cake", nargs="+", type=Path, metavar="PNK")
     ap.add_argument("--target", choices=["riscv", "arm8"], default="riscv")
+    ap.add_argument("--kernel", nargs="*", type=Path, metavar="PNK",
+                    help="compare the compiler run in the Rocq kernel with --compiler")
     args = ap.parse_args()
     global TARGET
     TARGET = args.target
+
+    if args.kernel is not None:
+        return kernel_parity(args)
 
     if args.vs_cake:
         bad = 0
