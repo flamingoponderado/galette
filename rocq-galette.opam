@@ -12,7 +12,8 @@ doc: "https://github.com/flamingoponderado/galette#readme"
 dev-repo: "git+https://github.com/flamingoponderado/galette.git"
 depends: [
   "dune" {>= "3.24"}
-  "rocq-prover" {>= "9.3.0" & < "9.4~"}
+  "rocq-core" {>= "9.3.0" & < "9.4~"}
+  "rocq-stdlib"
 ]
 build: [
   ["dune" "build" "-p" name "-j" jobs]

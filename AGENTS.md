@@ -26,8 +26,8 @@ Goals, in priority order:
     dune build                               # all theories
     python3 scripts/check-hol-refs.py --kernel   # bookkeeping (see below)
 
-Rocq 9.3 (`rocq-prover` opam package). Libraries are deliberately few; see
-README.md for the dependency policy.
+Rocq 9.3 (`rocq-core` and `rocq-stdlib` opam packages). Libraries are
+deliberately few; see README.md for the dependency policy.
 
 ## Layout: one counterpart file per HOL script
 
