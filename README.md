@@ -247,12 +247,14 @@ tagged.
 `itree_evaluate` (`pan_itreeSemScript`), and its lemmas (`pan_itreePropsScript`)
 are ported in
 [`pan_itreeSem.v`](theories/cakeml/pancake/semantics/pan_itreeSem.v) and
-[`pan_itreeProps.v`](theories/cakeml/pancake/semantics/pan_itreeProps.v). HOL's
-proof that it agrees with `panSem` (`pan_itreeEquivProofScript`) is not ported.
+[`pan_itreeProps.v`](theories/cakeml/pancake/semantics/pan_itreeProps.v). It
+agrees with `panSem`: `evaluate_to_itree` in
+[`pan_itreeEquivProof.v`](theories/cakeml/pancake/proofs/pan_itreeEquivProof.v)
+(`pan_itreeEquivProofScript`), checked by `scripts/ci/check-axioms.sh`.
 
-**Review: complete for all tagged declarations.** All 9,121 tags in
+**Review: complete for all tagged declarations.** All 9,146 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,867 are `reviewed_exact`, 254 are
+line by line with HOL: 8,892 are `reviewed_exact`, 254 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers. The
 generated x86-64 model was compared partly by script and by evaluation against

@@ -12,8 +12,8 @@ HOL clause for clause, and `Print Assumptions` shows only the Base axioms
 (propositional/functional extensionality, proof irrelevance, classic,
 constructive indefinite description). Rows marked partial below are library
 theories that are only partly ported; everything the theorem depends on is
-ported and proved. Review: all 9121 tags in `docs/HOL-THEOREM-MAP.json` have
-been compared line by line with HOL (8867 `reviewed_exact`, 254
+ported and proved. Review: all 9146 tags in `docs/HOL-THEOREM-MAP.json` have
+been compared line by line with HOL (8892 `reviewed_exact`, 254
 `documented_mismatch`, 0 `pending_review`); each documented mismatch is
 noted in its file header. Parity: the extracted compiler matches
 `cake --pancake --target=riscv` byte for byte on all 166 corpus programs,
@@ -104,6 +104,7 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 | backend/riscv/proofs/riscv_configProof | done (`is_riscv_machine_config`, `riscv_backend_config_ok`, `riscv_machine_config_ok`, `riscv_init_ok`; `riscv_compile_correct` not ported, as for ARMv8) |
 | backend/arm8/proofs/arm8_configProof | done (`is_arm8_machine_config`, `arm8_backend_config_ok`, `arm8_machine_config_ok`, `arm8_init_ok`; `arm8_compile_correct` not ported — Galette has no compiler-level `compile_correct`) |
 | backend/proofs/backendProof (Pancake-relevant part), wordConvsProof | done (10 backendProof declarations used by pan_to_target; wordConvsProof complete) |
+| pancake/proofs/pan_itreeEquivProof | done (`evaluate_to_itree`; by one simulation instead of HOL's separate inductions, see header); not on the path of the top-level theorem |
 | pancake/proofs/pan_to_targetProof | **done** (`pan_to_target_compile_semantics`, exact HOL statement; Base axioms only) |
 | backend/proofs/data_to_word_gcProof | partial (init_store_ok, gc_fun_ok_word_gc_fun, gc_fun_const_ok_word_gc_fun: what pan_to_target needs) |
 
