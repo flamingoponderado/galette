@@ -454,33 +454,33 @@ Theorem FLOOKUP_set_globals : forall gv (w : word_lab a) s n,
 Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "sh_mem_load_FLOOKUP_locals" *)
-Theorem sh_mem_load_FLOOKUP_locals : forall v (addr : word a) nb s res t n k,
+Theorem sh_mem_load_FLOOKUP_locals : forall {b : N} v (addr : word a) nb s (res : option (result b)) t n k,
   sh_mem_load v addr nb s = (res, t) /\ n <> v /\
   (res = NONE \/ res = SOME (Continue k) \/ res = SOME (Break k)) ->
   FLOOKUP (locals t) n = FLOOKUP (locals s) n.
 Proof.
-  intros v addr nb s res t n k [H [Hne Hres]]; unfold sh_mem_load in H.
+  intros b v addr nb s res t n k [H [Hne Hres]]; unfold sh_mem_load in H.
   repeat split_in H; injection H as <- <-;
     try (destruct Hres as [?|[?|?]]; discriminate); try reflexivity.
   all: state_cbn; fm_auto.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "sh_mem_store_FLOOKUP_locals" *)
-Theorem sh_mem_store_FLOOKUP_locals : forall v (addr : word a) nb s res t n,
+Theorem sh_mem_store_FLOOKUP_locals : forall {b : N} v (addr : word a) nb s (res : option (result b)) t n,
   sh_mem_store v addr nb s = (res, t) ->
   FLOOKUP (locals t) n = FLOOKUP (locals s) n.
 Proof.
-  intros v addr nb s res t n H; unfold sh_mem_store in H.
+  intros b v addr nb s res t n H; unfold sh_mem_store in H.
   repeat split_in H; injection H as <- <-; reflexivity.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "set_mem_op_FLOOKUP_locals" *)
-Theorem set_mem_op_FLOOKUP_locals : forall op r (ad : word a) s res t n k,
+Theorem set_mem_op_FLOOKUP_locals : forall {b : N} op r (ad : word a) s (res : option (result b)) t n k,
   sh_mem_op op r ad s = (res, t) /\ r <> n /\
   (res = NONE \/ res = SOME (Continue k) \/ res = SOME (Break k)) ->
   FLOOKUP (locals t) n = FLOOKUP (locals s) n.
 Proof.
-  intros op r ad s res t n k [H [Hne Hres]].
+  intros b op r ad s res t n k [H [Hne Hres]].
   destruct op; cbn [sh_mem_op] in H;
     first [ eapply sh_mem_store_FLOOKUP_locals; exact H
           | eapply sh_mem_load_FLOOKUP_locals; split; [exact H|split; [congruence|exact Hres]] ].
@@ -993,7 +993,7 @@ Proof.
   intros [H1 H2] [H3 H4]; split; [congruence|eapply isPREFIX_trans; eassumption].
 Qed.
 
-Lemma sh_mem_op_code_io op r (ad : word a) s res t :
+Lemma sh_mem_op_code_io op r (ad : word a) s (res : option (result a)) t :
   sh_mem_op op r ad s = (res, t) -> code_io_inv s t.
 Proof.
   intros H; destruct op; cbn [sh_mem_op] in H; unfold sh_mem_load, sh_mem_store in H;
@@ -1079,9 +1079,9 @@ Section AddClock.
 Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
-Lemma sh_mem_op_set_clock op v (addr : word a) k s :
-  sh_mem_op op v addr (set_clock k s) =
-  (fst (sh_mem_op op v addr s), set_clock k (snd (sh_mem_op op v addr s))).
+Lemma sh_mem_op_set_clock {b : N} op v (addr : word a) k s :
+  sh_mem_op (b := b) op v addr (set_clock k s) =
+  (fst (sh_mem_op (b := b) op v addr s), set_clock k (snd (sh_mem_op (b := b) op v addr s))).
 Proof.
   destruct op; cbn [sh_mem_op]; unfold sh_mem_load, sh_mem_store; destruct s; cbn;
     repeat match goal with |- context [match ?x with _ => _ end] =>

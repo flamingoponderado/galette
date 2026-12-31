@@ -12,8 +12,7 @@
     - HOL's [s with <|locals := l; clock := c|>] is
       [set_clock c (set_locals l s)]; HOL's [x ∈ domain t] is
       [x IN domain t].
-    - HOL quantifies the unused variable [l] in [get_vars_clock_upd_eq];
-      the Rocq statement drops it.
+    - The variable [l] of [get_vars_clock_upd_eq] is unused in HOL too.
 
     Proof method: HOL's [recInduct evaluate_ind] is well-founded induction
     on [eval_lt] ([loopSem]); one step of [evaluate] is unfolded with
@@ -394,7 +393,7 @@ Proof.
   destruct (_ =? _)%N; intros H; inversion H; auto.
 Qed.
 
-Lemma sh_mem_op_res op v (addr : word a) (s : state a ffi_t) r t :
+Lemma sh_mem_op_res op v (addr : word a) (s : state a ffi_t) (r : option (result a)) t :
   sh_mem_op op v addr s = (r, t) ->
   r = NONE \/ r = SOME Error \/ exists e, r = SOME (FinalFFI e).
 Proof.
@@ -485,7 +484,7 @@ Theorem get_vars_local_clock_upd_eq : forall ns (st : state a ffi_t) l ck,
 Proof. intros; apply get_vars_set_clock. Qed.
 
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "get_vars_clock_upd_eq" *)
-Theorem get_vars_clock_upd_eq : forall ns (st : state a ffi_t) ck,
+Theorem get_vars_clock_upd_eq : forall {X : Type} ns (st : state a ffi_t) (l : X) ck,
   get_vars ns (set_clock ck st) = get_vars ns st.
 Proof. intros; apply get_vars_set_clock. Qed.
 
@@ -623,7 +622,7 @@ Proof.
 Qed.
 
 Lemma sh_mem_op_lookup op r (ad : word a) s t n :
-  sh_mem_op op r ad s = (NONE, t) -> n <> r -> lookup n (locals t) = lookup n (locals s).
+  sh_mem_op op r ad s = (@NONE (result a), t) -> n <> r -> lookup n (locals t) = lookup n (locals s).
 Proof.
   intros H Hn; destruct op; cbn [sh_mem_op] in H; unfold sh_mem_load, sh_mem_store in H;
   repeat match type of H with
@@ -1073,9 +1072,9 @@ Lemma cut_state_set_clock l k s :
   cut_state l (set_clock k s) = OPTION_MAP (set_clock k) (cut_state l s).
 Proof. unfold cut_state; cbn [locals set_clock]; destruct (classical_dec _); reflexivity. Qed.
 
-Lemma sh_mem_op_set_clock op r ad k s :
-  sh_mem_op op r ad (set_clock k s) =
-  (fst (sh_mem_op op r ad s), set_clock k (snd (sh_mem_op op r ad s))).
+Lemma sh_mem_op_set_clock {b : N} op r ad k s :
+  sh_mem_op (b := b) op r ad (set_clock k s) =
+  (fst (sh_mem_op (b := b) op r ad s), set_clock k (snd (sh_mem_op (b := b) op r ad s))).
 Proof.
   destruct op; cbn [sh_mem_op]; unfold sh_mem_load, sh_mem_store; cbn [locals ffi sh_mdomain set_clock];
   repeat match goal with |- context [match ?x with _ => _ end] =>
@@ -1289,7 +1288,7 @@ Proof.
   destruct (_ =? _)%N; [|discriminate]. intros H; inversion H; cbn. apply pre_app.
 Qed.
 
-Lemma sh_mem_op_prefix op r (ad : word a) s res t :
+Lemma sh_mem_op_prefix op r (ad : word a) s (res : option (result a)) t :
   sh_mem_op op r ad s = (res, t) -> is_true (isPREFIX (io_events (ffi s)) (io_events (ffi t))).
 Proof.
   intros H; destruct op; cbn [sh_mem_op] in H; unfold sh_mem_load, sh_mem_store in H;

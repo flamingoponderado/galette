@@ -53,9 +53,9 @@ describes the x86-64 port.
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
   that every tagged Rocq name exists in the compiled library.
-- **Review.** Every one of the 9,294 tagged declarations in
+- **Review.** Every one of the 9,319 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  9,038 are `reviewed_exact` and 256 are `documented_mismatch`. For the
+  9,067 are `reviewed_exact` and 252 are `documented_mismatch`. For the
   generated L3 x86-64 model, definitions without a case analysis were compared
   by script with the raw L3 source, and `x64_decode`, `encode` and
   `encode_sse` by evaluating about 12,000 inputs in HOL and in Rocq; the notes
@@ -92,7 +92,7 @@ HOL types are represented by fixed Rocq carriers (AGENTS.md): `num` as `N`,
 the standard reading of the HOL types, but their agreement with HOL is a
 reviewed assumption, not a theorem.
 
-The 256 `documented_mismatch` rows each carry a note in the manifest and in
+The 252 `documented_mismatch` rows each carry a note in the manifest and in
 the file header. The main groups are:
 
 - **Floating point.** HOL's `machine_ieee`/`binary_ieee` are not ported. The

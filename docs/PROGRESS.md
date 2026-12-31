@@ -12,8 +12,8 @@ HOL clause for clause, and `Print Assumptions` shows only the Base axioms
 (propositional/functional extensionality, proof irrelevance, classic,
 constructive indefinite description). Rows marked partial below are library
 theories that are only partly ported; everything the theorem depends on is
-ported and proved. Review: all 9294 tags in `docs/HOL-THEOREM-MAP.json` have
-been compared line by line with HOL (9038 `reviewed_exact`, 256
+ported and proved. Review: all 9319 tags in `docs/HOL-THEOREM-MAP.json` have
+been compared line by line with HOL (9067 `reviewed_exact`, 252
 `documented_mismatch`, 0 `pending_review`); each documented mismatch is
 noted in its file header. Parity: the extracted compiler matches
 `cake --pancake --target=riscv` byte for byte on all 166 corpus programs,
@@ -41,10 +41,10 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 | semantics/ffi/ffiScript | done |
 | HOL llist, lprefix_lub | done for what the proofs cite (LAPPEND, LPREFIX, lprefix_lub, build_lprefix_lub_thm, ...) |
 | pancake/semantics/panSemScript | done |
-| pancake/semantics/pan_itreeSemScript | done (except the ML theorem bundles); not on the path of the top-level theorem |
+| pancake/semantics/pan_itreeSemScript | done; not on the path of the top-level theorem |
 | HOL itreeTau | partial (what `pan_itreeSem` needs, and weak bisimulation; its header lists what is missing) |
 | HOL llist (`LUNFOLD`, `every`, `LFLATTEN`) | done for what `pan_itreeSem` cites (`llist/lflatten.v`) |
-| pancake/semantics/crepSemScript, loopSemScript | done (crep `eval_def` untagged: needs bitstring `v2w`) |
+| pancake/semantics/crepSemScript, loopSemScript | done |
 | compiler/backend/semantics/wordSemScript | done |
 | compiler/backend/semantics/wordConvsScript | definitions done; theorems partial |
 | compiler/backend/semantics/stackSemScript, labSemScript | done (stackSem `evaluate_ind` not ported) |
@@ -61,11 +61,11 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 
 | HOL script | Status |
 | --- | --- |
-| pancake/semantics/panPropsScript, pan_commonPropsScript | partial |
+| pancake/semantics/panPropsScript, pan_commonPropsScript | done |
 | pancake/semantics/pan_itreePropsScript | done |
 | backend/semantics/target_itreePropsScript, target_itreeEquivScript | done (`itree_machine_semantics`; by one simulation instead of HOL's separate inductions, see headers); not on the path of the top-level theorem |
 | semantics/alt_semantics/proofs/itree_semanticsPropsScript | partial (`trace_prefix` and its lemmas; the CakeML source semantics is out of scope) |
-| pancake/semantics/crepPropsScript, loopPropsScript | partial |
+| pancake/semantics/crepPropsScript, loopPropsScript | done |
 | backend/semantics/backendPropsScript | done |
 | backend/semantics/wordPropsScript | mostly done (stack_max section complete; see module headers for omissions) |
 | backend/semantics/stackPropsScript, labPropsScript | done |
@@ -79,8 +79,8 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 | pancake/proofs/pan_simpProof | done (compile_eval_correct_none is commented out in HOL) |
 | pancake/proofs/pan_structsProof | done |
 | pancake/proofs/pan_globalsProof | done |
-| pancake/proofs/crep_arithProof | partial |
-| pancake/proofs/crep_inlineProof | done (except `unreach_elim_prog_size`, stated with HOL `prog_size`) |
+| pancake/proofs/crep_arithProof | done |
+| pancake/proofs/crep_inlineProof | done |
 | pancake/proofs/loop_callProof, loop_liveProof | done |
 | pancake/proofs/pan_to_crepProof | done |
 | pancake/proofs/crep_to_loopProof | done (`state_rel_imp_semantics`) |

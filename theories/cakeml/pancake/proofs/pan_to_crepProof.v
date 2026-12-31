@@ -1666,7 +1666,7 @@ Proof.
   cbn [OPT_MMAP] in Hov. destruct (FLOOKUP (locals t) r') as [x|] eqn:Er; [|discriminate Hov].
   pose proof Hs as (Hm0 & Hma & Hsh & Hstr & Hgl & Hck & Hbe & Hff & Hba & Hta).
   assert (Hld : is_load (load_op op) = true) by (destruct op; reflexivity). rewrite Hld.
-  assert (Hop : sh_mem_op (load_op op) r' addr t = sh_mem_load r' addr (panSem.nb_op op) t)
+  assert (Hop : sh_mem_op (b := a) (load_op op) r' addr t = sh_mem_load r' addr (panSem.nb_op op) t)
     by (destruct op; reflexivity). rewrite Hop.
   unfold panSem.sh_mem_load, sh_mem_load in *. rewrite <- Hsh, <- Hff.
   assert (Hpost : forall wv, locals_rel ctxt (panSem.locals s |+ (v0, panSem.ValWord wv))
@@ -1710,7 +1710,7 @@ Proof.
   rewrite (update_locals_not_vars_eval_eq' t h1 (Word bytes) (n + 1) (Word bytes) Hn), A1.
   assert (Hld : is_load (store_op op) = false) by (destruct op; reflexivity). rewrite Hld.
   ccbn. rewrite FLOOKUP_UPDATE. destruct (decide (n + 1 = n + 1)) as [_|C]; [|congruence].
-  assert (Hop : forall t' : state a ffi_t, sh_mem_op (store_op op) (n + 1) addr t' = sh_mem_store (n + 1) addr (panSem.nb_op op) t')
+  assert (Hop : forall t' : state a ffi_t, sh_mem_op (b := a) (store_op op) (n + 1) addr t' = sh_mem_store (n + 1) addr (panSem.nb_op op) t')
     by (intros; destruct op; reflexivity). rewrite Hop.
   unfold panSem.sh_mem_store, sh_mem_store in *. ccbn. rewrite FLOOKUP_UPDATE.
   destruct (decide (n + 1 = n + 1)) as [_|C]; [|congruence].

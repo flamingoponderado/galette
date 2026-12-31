@@ -5,17 +5,8 @@
     Carrier notes: HOL's [MEM] is the boolean [MEM]; list indices are [N]
     ([EL], [TAKE], [DROP], [LENGTH]); [set] is [LIST_TO_SET].
 
-    Specialised types: in [all_distinct_flookup_all_distinct] and
-    [no_overlap_flookup_distinct] HOL is polymorphic in the element type of
-    the lists in the finite map's range; the Rocq statements fix it to [N]
-    ([fmap K (C * list N)]), an instance of the HOL statement.
-
-    Statement notes: HOL quantifies the unused variable [n] in
-    [map_flookup_fupdate_zip_not_mem]; the Rocq statement drops it.
-
-    Not ported: [max_set_MAX_LIST] and [max_set_count_length] (about
-    [pred_set]'s [MAX_SET], which is not ported; HOL uses them only to prove
-    [MAX_LIST_i_genlist], proved directly here). *)
+    Statement notes: the variable [n] of [map_flookup_fupdate_zip_not_mem]
+    is unused in HOL too. *)
 
 From Galette.HOL.src.finite_maps Require Import sptree.
 From Galette Require Import Base Classical.
@@ -26,6 +17,7 @@ From Galette.HOL.src.combin Require Import combin.
 From Galette.HOL.src.coretypes Require Import option pair.
 From Galette.HOL.src.n_bit Require Import words.
 From Galette.HOL.src.pred_set.src Require Import pred_set.
+From Galette.HOL.src.pred_set.src.pred_set Require Import max_set.
 From Galette.HOL.src.finite_maps Require Import finite_map alist.
 From Galette.cakeml.pancake Require Import pan_common.
 Open Scope N_scope.
@@ -476,18 +468,18 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "all_distinct_flookup_all_distinct" *)
-Theorem all_distinct_flookup_all_distinct : forall {C} (fm : fmap K (C * list N)) x y zs,
+Theorem all_distinct_flookup_all_distinct : forall {C D} `{EqDecision D} (fm : fmap K (C * list D)) x y zs,
   no_overlap fm /\ FLOOKUP fm x = SOME (y, zs) -> is_true (ALL_DISTINCT zs).
-Proof. intros C fm x y zs [[H _] Hf]. exact (H _ _ _ Hf). Qed.
+Proof. intros C D dec fm x y zs [[H _] Hf]. exact (H _ _ _ Hf). Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "no_overlap_flookup_distinct" *)
-Theorem no_overlap_flookup_distinct : forall {C} (fm : fmap K (C * list N)) x y a0 b xs ys,
+Theorem no_overlap_flookup_distinct : forall {C D} `{EqDecision D} (fm : fmap K (C * list D)) x y a0 b xs ys,
   no_overlap fm /\ x <> y /\ FLOOKUP fm x = SOME (a0, xs) /\ FLOOKUP fm y = SOME (b, ys) ->
   is_true (distinct_lists xs ys).
 Proof.
-  intros C fm x y a0 b xs ys ([_ H] & Hne & Hx & Hy).
-  apply distinct_lists_eq_disjoint. destruct (classical_dec (DISJOINT (set xs) (set ys))) as [D|D];
-    [exact D|]. exfalso. apply Hne. exact (H x y a0 b xs ys (conj Hx (conj Hy D))).
+  intros C D dec fm x y a0 b xs ys ([_ H] & Hne & Hx & Hy).
+  apply distinct_lists_eq_disjoint. destruct (classical_dec (DISJOINT (set xs) (set ys))) as [Hd|Hd];
+    [exact Hd|]. exfalso. apply Hne. exact (H x y a0 b xs ys (conj Hx (conj Hy Hd))).
 Qed.
 
 End MoreProps.
@@ -600,11 +592,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "map_flookup_fupdate_zip_not_mem" *)
-Theorem map_flookup_fupdate_zip_not_mem : forall (xs : list K) ys (f : fmap K V) (zs : list V),
+Theorem map_flookup_fupdate_zip_not_mem : forall {X} (xs : list K) ys (f : fmap K V) (n : X) (zs : list V),
   is_true (distinct_lists xs ys) /\ LENGTH xs = LENGTH zs ->
   MAP (FLOOKUP (f |++ ZIP (xs, zs))) ys = MAP (FLOOKUP f) ys.
 Proof.
-  intros xs ys f zs [Hd Hl]. apply map_ext_in. intros y Hy.
+  intros X xs ys f _ zs [Hd Hl]. apply map_ext_in. intros y Hy.
   apply FLOOKUP_FUPDATE_LIST_notin. rewrite map_fst_ZIP_aux by exact Hl.
   rewrite distinct_lists_iff in Hd. intros Hx; exact (Hd y Hx Hy).
 Qed.
@@ -771,6 +763,22 @@ Theorem subspt_same_insert_cancel : forall (p q : num_set) n m,
 Proof.
   intros p q n m; rewrite !subspt_lookup; intros H x y; rewrite !lookup_insert.
   destruct (decide (x = n)), (decide (x = m)); auto.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "max_set_MAX_LIST" *)
+Theorem max_set_MAX_LIST : forall xs, MAX_SET (set xs) = MAX_LIST xs.
+Proof.
+  induction xs as [|x xs IH]; [exact (proj1 MAX_SET_THM)|].
+  change (set (x :: xs)) with (x INSERT set xs).
+  rewrite (proj2 MAX_SET_THM) by apply FINITE_LIST_TO_SET. rewrite IH. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "max_set_count_length" *)
+Theorem max_set_count_length : forall n, MAX_SET (count n) = n - 1.
+Proof.
+  induction n as [|n IH] using N.peano_ind; [rewrite COUNT_ZERO; exact (proj1 MAX_SET_THM)|].
+  change (N.succ n) with (SUC n). rewrite COUNT_SUC, (proj2 MAX_SET_THM) by apply FINITE_COUNT.
+  rewrite IH. unfold MAX. change (SUC n) with (N.succ n). destruct (N.ltb_spec n (n - 1)); lia.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "MAX_LIST_i_genlist" *)

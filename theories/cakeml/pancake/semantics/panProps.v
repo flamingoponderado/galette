@@ -10,8 +10,7 @@
     case-splitting tactics) have no HOL original.
 
     Statement notes:
-    - HOL quantifies the unused variable [v'] in
-      [fdoms_eq_flookup_some_none]; the Rocq statement drops it.
+    - The variable [v'] of [fdoms_eq_flookup_some_none] is unused in HOL too.
     - HOL's theorem [is_wf_shape_v_nil] (line 56) is [is_wf_shape_v_nil_thm]
       here, because the name is taken by HOL's overload [is_wf_shape_v_nil]
       (line 36), ported as an abbreviation. *)
@@ -339,6 +338,16 @@ Proof. intros; rewrite eval_set_clock; reflexivity. Qed.
 Theorem opt_mmap_eval_upd_clock_eq1 : forall es (s : state a ffi_t) ck,
   OPT_MMAP (eval (set_clock ck s)) es = OPT_MMAP (eval s) es.
 Proof. intros; rewrite eval_set_clock; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "opt_mmap_helper_thm" *)
+Theorem opt_mmap_helper_thm : forall `{EqDecision (exp a)} (f : state a ffi_t -> state a ffi_t) st es,
+  (forall x, MEM x es -> (fun e => eval (f st) e) x = (fun e => eval st e) x) ->
+  OPT_MMAP (fun e => eval (f st) e) es = OPT_MMAP (fun e => eval st e) es.
+Proof.
+  intros dec f st es H. induction es as [|e es IH]; [reflexivity|]. cbn [OPT_MMAP].
+  rewrite IH by (intros x Hx; apply H, MEM_In; right; apply MEM_In, Hx).
+  rewrite (H e) by (apply MEM_In; left; reflexivity). reflexivity.
+Qed.
 
 End EvalUpd.
 
@@ -898,10 +907,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "fdoms_eq_flookup_some_none" *)
-Theorem fdoms_eq_flookup_some_none : forall {K V} (fm fm' : fmap K V) n (v0 : V),
+Theorem fdoms_eq_flookup_some_none : forall {K V V' X} (fm : fmap K V) (fm' : fmap K V') n (v0 : V) (v' : X),
   FDOM fm = FDOM fm' /\ FLOOKUP fm n = SOME v0 -> exists v1, FLOOKUP fm' n = SOME v1.
 Proof.
-  intros K V fm fm' n v0 [H1 H2].
+  intros K V V' X fm fm' n v0 v' [H1 H2].
   assert (Hd : FDOM fm' n) by (rewrite <- H1; unfold FDOM; congruence).
   unfold FDOM in Hd; destruct (FLOOKUP fm' n); [eauto|congruence].
 Qed.

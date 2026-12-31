@@ -25721,6 +25721,26 @@
  },
  {
   "hol_path": "HOL/src/pred_set/src/pred_setScript.sml",
+  "hol_name": "MAX_SET_DEF",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pred_setScript.sml; same specification; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/pred_set/src/pred_set/max_set.v",
+  "rocq_name": "MAX_SET_DEF"
+ },
+ {
+  "hol_path": "HOL/src/pred_set/src/pred_setScript.sml",
+  "hol_name": "MAX_SET_THM",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pred_setScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/pred_set/src/pred_set/max_set.v",
+  "rocq_name": "MAX_SET_THM"
+ },
+ {
+  "hol_path": "HOL/src/pred_set/src/pred_setScript.sml",
   "hol_name": "MEMBER_NOT_EMPTY",
   "hol_line": null,
   "case": null,
@@ -26348,6 +26368,16 @@
   "note": "reviewer: compared with pred_setScript.sml; sets as A -> Prop; HOL count_def; num = N",
   "rocq_path": "theories/HOL/src/pred_set/src/pred_set.v",
   "rocq_name": "count"
+ },
+ {
+  "hol_path": "HOL/src/pred_set/src/pred_setScript.sml",
+  "hol_name": "in_max_set",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pred_setScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/pred_set/src/pred_set/max_set.v",
+  "rocq_name": "in_max_set"
  },
  {
   "hol_path": "HOL/src/relation/relationScript.sml",
@@ -79591,6 +79621,16 @@
  },
  {
   "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
+  "hol_name": "OPT_MMAP_EQ_SOME_MONO",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
+  "rocq_name": "OPT_MMAP_EQ_SOME_MONO"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
   "hol_name": "dest_2exp_bound",
   "hol_line": null,
   "case": null,
@@ -79631,6 +79671,26 @@
  },
  {
   "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
+  "hol_name": "ind_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
+  "rocq_name": "ind_thm"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
+  "hol_name": "lookup_code",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
+  "rocq_name": "lookup_code"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
   "hol_name": "opt_mmap_simp_exp_correct",
   "hol_line": null,
   "case": null,
@@ -79641,6 +79701,16 @@
  },
  {
   "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
+  "hol_name": "sh_mem_op_code",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
+  "rocq_name": "sh_mem_op_code"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
   "hol_name": "simp_exp_correct",
   "hol_line": null,
   "case": null,
@@ -79648,6 +79718,16 @@
   "note": "reviewer: same; mapc overload written out",
   "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
   "rocq_name": "simp_exp_correct"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
+  "hol_name": "simp_exp_correct1",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_arithProof.v",
+  "rocq_name": "simp_exp_correct1"
  },
  {
   "hol_path": "cakeml/pancake/proofs/crep_arithProofScript.sml",
@@ -80728,6 +80808,16 @@
   "note": "reviewer: same",
   "rocq_path": "theories/cakeml/pancake/proofs/crep_inlineProof.v",
   "rocq_name": "unreach_elim_preserve_not_branch_ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/proofs/crep_inlineProofScript.sml",
+  "hol_name": "unreach_elim_prog_size",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_inlineProofScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/proofs/crep_inlineProof.v",
+  "rocq_name": "unreach_elim_prog_size"
  },
  {
   "hol_path": "cakeml/pancake/proofs/crep_inlineProofScript.sml",
@@ -87831,6 +87921,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/crepSemScript.sml",
+  "hol_name": "evaluate_ind",
+  "hol_line": 440,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crepSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/crepSem.v",
+  "rocq_name": "evaluate_ind"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/crepSemScript.sml",
   "hol_name": "exit_loop_def",
   "hol_line": null,
   "case": null,
@@ -88354,8 +88454,8 @@
   "hol_name": "get_vars_clock_upd_eq",
   "hol_line": null,
   "case": null,
-  "status": "documented_mismatch",
-  "note": "reviewer: get_vars ns (st with clock := ck) = get_vars ns st matches. HOL's universally bound but unused l (binders ns st l ck) is dropped from the Rocq binders.",
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with loopPropsScript.sml; unused l kept as a binder, as in HOL; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/loopProps.v",
   "rocq_name": "get_vars_clock_upd_eq"
  },
@@ -88548,6 +88648,16 @@
   "note": "reviewer: tagged 498 = rebound evaluate_def, fix_clock removed in Seq/Loop/Call; all 24 clauses incl. shadowed s in Loop/Call/FFI and catch-all `res => res` match; IS_SOME handler for handler <> NONE",
   "rocq_path": "theories/cakeml/pancake/semantics/loopSem.v",
   "rocq_name": "evaluate_def"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/loopSemScript.sml",
+  "hol_name": "evaluate_ind",
+  "hol_line": 497,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with loopSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/loopSem.v",
+  "rocq_name": "evaluate_ind"
  },
  {
   "hol_path": "cakeml/pancake/semantics/loopSemScript.sml",
@@ -89284,8 +89394,8 @@
   "hol_name": "fdoms_eq_flookup_some_none",
   "hol_line": null,
   "case": null,
-  "status": "documented_mismatch",
-  "note": "reviewer: FDOM fm = FDOM fm' /\\ FLOOKUP fm n = SOME v -> exists v, FLOOKUP fm' n = SOME v matches. HOL's unused universally bound v' is dropped from the Rocq binders.",
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPropsScript.sml; unused v' kept as a binder, as in HOL; the two maps may have different value types; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "fdoms_eq_flookup_some_none"
  },
@@ -89651,6 +89761,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "opt_mmap_helper_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPropsScript.sml; HOL states it as the result of specialising OPT_MMAP_CONG; the statement printed by HOL is written out; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "opt_mmap_helper_thm"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "pan_primop_is_wf_shape_v",
   "hol_line": null,
   "case": null,
@@ -89898,6 +90018,16 @@
   "note": "coordinator: all fix_clock occurrences removed as by HOL's REWRITE_RULE [fix_clock_evaluate]",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "evaluate_def"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
+  "hol_name": "evaluate_ind",
+  "hol_line": 777,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
+  "rocq_name": "evaluate_ind"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
@@ -90394,8 +90524,8 @@
   "hol_name": "all_distinct_flookup_all_distinct",
   "hol_line": null,
   "case": null,
-  "status": "documented_mismatch",
-  "note": "reviewer: Hypotheses no_overlap fm /\\ FLOOKUP fm x = SOME (y,zs) and conclusion ALL_DISTINCT zs match. HOL is polymorphic in the list element type of fm's range ('c list); Rocq specializes it to list N (fm : fmap K (C * list N)). The Rocq statement is a specialization, not the general HOL theorem.",
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_commonPropsScript.sml; polymorphic in the list element type, as in HOL; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "all_distinct_flookup_all_distinct"
  },
@@ -90731,6 +90861,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_set_MAX_LIST",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_commonPropsScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "max_set_MAX_LIST"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_set_count_length",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_commonPropsScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "max_set_count_length"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "mem_genlist_add_suc_val",
   "hol_line": null,
   "case": null,
@@ -90754,8 +90904,8 @@
   "hol_name": "no_overlap_flookup_distinct",
   "hol_line": null,
   "case": null,
-  "status": "documented_mismatch",
-  "note": "reviewer: Hypotheses no_overlap fm, x<>y and the two FLOOKUPs, and the conclusion distinct_lists xs ys, match. HOL is polymorphic in the list element type; Rocq specializes it to list N (fm : fmap K (C * list N)).",
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_commonPropsScript.sml; polymorphic in the list element type, as in HOL; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "no_overlap_flookup_distinct"
  },
@@ -91421,6 +91571,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "empty_locals_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "empty_locals_defs"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "ev",
   "hol_line": null,
   "case": null,
@@ -91671,6 +91831,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_simple_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_simple_defs"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "h_prog_store_32_def",
   "hol_line": null,
   "case": null,
@@ -91721,6 +91891,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "is_valid_value_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "is_valid_value_defs"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "itree_bind_cases",
   "hol_line": null,
   "case": null,
@@ -91751,6 +91931,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "kvar_defs2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "kvar_defs2"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "lookup_kvar_def",
   "hol_line": null,
   "case": null,
@@ -91758,6 +91948,16 @@
   "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "lookup_kvar"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "lookup_kvar_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "lookup_kvar_defs"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
@@ -92011,6 +92211,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_prog_nonrec",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_prog_nonrec"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_prog_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_prog_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "mrec_prog_triv",
   "hol_line": null,
   "case": null,
@@ -92091,6 +92311,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_global_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_global_defs"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "set_kvar_def",
   "hol_line": null,
   "case": null,
@@ -92101,6 +92331,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_kvar_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_kvar_defs"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
   "hol_name": "set_var_def",
   "hol_line": null,
   "case": null,
@@ -92108,6 +92348,16 @@
   "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "set_var"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_var_defs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_var_defs"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",

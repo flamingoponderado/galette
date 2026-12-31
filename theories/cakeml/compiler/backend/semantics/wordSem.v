@@ -453,7 +453,8 @@ Definition isException (r : result a) : bool := match r with Exception _ _ => tr
 Definition dec_clock (s : state) : state := set_clock (clock s - 1) s.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "fix_clock_def" *)
-Definition fix_clock {R} (old_s : state) (p : R * state) : R * state :=
+Definition fix_clock {R} {b : N} {d ffi_b : Type} (old_s : state) (p : R * wordSem.state b d ffi_b)
+    : R * wordSem.state b d ffi_b :=
   let '(res, new_s) := p in
   (res, set_termdep (termdep old_s)
           (set_clock (if clock old_s <? clock new_s then clock old_s else clock new_s) new_s)).
@@ -1535,10 +1536,11 @@ Theorem termdep_rw : forall p_1 ss (s : state) n v,
 Proof. intros; repeat split. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "fix_clock_IMP_LESS_EQ" *)
-Theorem fix_clock_IMP_LESS_EQ : forall {R} (s : state) res s1 (x : R * state),
+Theorem fix_clock_IMP_LESS_EQ : forall {R} {b : N} {d ffi_b : Type} (s : state) res s1
+    (x : R * wordSem.state b d ffi_b),
   fix_clock s x = (res, s1) -> (clock s1 <= clock s)%N /\ termdep s1 = termdep s.
 Proof.
-  intros R s res s1 [r s'] H; cbn in H; inversion H; subst; cbn.
+  intros R b d ffi_b s res s1 [r s'] H; cbn in H; inversion H; subst; cbn.
   split; [|reflexivity]. destruct (N.ltb_spec (clock s) (clock s')); lia.
 Qed.
 
@@ -2172,3 +2174,8 @@ Definition word_lang_safe_for_space (s : state) (start : N) : Prop :=
     exists max, stack_max t = SOME max /\ (max <= stack_limit t)%N.
 
 End Semantics.
+
+(** Checks that these are as general as HOL's: the two states of
+    [fix_clock] have unrelated types. *)
+Succeed Definition fix_clock_64_32 (s : state 64 nat bool) (p : bool * state 32 unit unit)
+  : bool * state 32 unit unit := fix_clock s p.

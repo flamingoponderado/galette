@@ -961,14 +961,14 @@ Definition find_code {K P : Type} (dest : N + K) (regs0 : fmap K (word_loc a)) (
   end.
 
 (*! HOL "cakeml/compiler/backend/semantics/stackSemScript.sml" "fix_clock_def" *)
-Definition fix_clock {R} (s : state a c ffi_t) (p : R * state a c ffi_t) : R * state a c ffi_t :=
+Definition fix_clock {R} {b : N} {d ffi_b : Type} (s : state a c ffi_t) (p : R * state b d ffi_b) : R * state b d ffi_b :=
   let '(res, s1) := p in (res, set_clock (MIN (clock s) (clock s1)) s1).
 
 (*! HOL "cakeml/compiler/backend/semantics/stackSemScript.sml" "fix_clock_IMP" *)
-Theorem fix_clock_IMP : forall {R} (s : state a c ffi_t) (x : R * state a c ffi_t) res s1,
+Theorem fix_clock_IMP : forall {R} {b : N} {d ffi_b : Type} (s : state a c ffi_t) (x : R * state b d ffi_b) res s1,
   fix_clock s x = (res, s1) -> (clock s1 <= clock s)%N.
 Proof.
-  intros R s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
+  intros R b d ffi_b s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
   unfold MIN; destruct (N.ltb_spec (clock s) (clock s')); lia.
 Qed.
 
@@ -2409,3 +2409,8 @@ Definition read_stack (s : state a c ffi_t) : list (word_loc a) := stack s.
 Definition read_stack_space (s : state a c ffi_t) : N := stack_space s.
 
 End Semantics.
+
+(** Checks that these are as general as HOL's: the two states of
+    [fix_clock] have unrelated types. *)
+Succeed Definition fix_clock_64_32 (s : state 64 nat bool) (p : bool * state 32 unit unit)
+  : bool * state 32 unit unit := fix_clock s p.
