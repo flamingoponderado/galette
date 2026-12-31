@@ -124,7 +124,7 @@ Proof. exact (proj2 (jump_exc_with_const s 0 p)). Qed.
 Lemma inst_set_permute i p s : inst i (set_permute p s) = OPTION_MAP (set_permute p) (inst i s).
 Proof. exact (proj1 (proj2 (proj2 (proj2 (proj2 (inst_with_const i s 0 (code s) (compile s) (compile_oracle s) p (stack s))))))). Qed.
 Lemma share_inst_set_permute op v ad p s :
-  share_inst op v ad (set_permute p s) = PAIR_MAP I (set_permute p) (share_inst op v ad s).
+  share_inst (r := a) op v ad (set_permute p s) = PAIR_MAP I (set_permute p) (share_inst (r := a) op v ad s).
 Proof. exact (proj1 (share_inst_with_const op v ad s p 0)). Qed.
 
 End SetPermute.
@@ -496,9 +496,9 @@ Proof.
 Qed.
 
 Local Lemma share_inst_set_stack op v ad xs (s t : state) r :
-  share_inst op v ad s = (r, t) ->
-  (share_inst op v ad (set_stack xs s) = (r, set_stack xs t) /\ stack t = stack s) \/
-  (share_inst op v ad (set_stack xs s) = (r, set_stack [] t) /\ stack t = []).
+  share_inst (r := a) op v ad s = (r, t) ->
+  (share_inst (r := a) op v ad (set_stack xs s) = (r, set_stack xs t) /\ stack t = stack s) \/
+  (share_inst (r := a) op v ad (set_stack xs s) = (r, set_stack [] t) /\ stack t = []).
 Proof.
   intros H; destruct op; cbn [share_inst] in *;
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

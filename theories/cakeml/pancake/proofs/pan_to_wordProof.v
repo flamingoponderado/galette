@@ -104,7 +104,7 @@ Theorem wloc_wlab_wlab_wloc : forall w, wloc_wlab (crep_to_loopProof.wlab_wloc w
 Proof. intros [w]; reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "no_labels_def" *)
-Definition no_labels (mem : word a -> wordLang.word_loc a) (dom : word a -> Prop) : Prop :=
+Definition no_labels {A} (mem : A -> wordLang.word_loc a) (dom : A -> Prop) : Prop :=
   forall a0, a0 IN dom -> exists w, mem a0 = wordLang.Word w.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "loop_state_def" *)
@@ -513,9 +513,9 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "compile_shape_no_name" *)
-Theorem compile_shape_no_name : forall ctxt n sh,
+Theorem compile_shape_no_name : forall {F} (ctxt : list (stcname * list (F * shape))) n sh,
   is_wf_shape_nil (pan_structsProof.compile_shape_n ctxt n sh).
-Proof. exact pan_structsProof.compile_shape_n_no_name. Qed.
+Proof. intros F. exact pan_structsProof.compile_shape_n_no_name. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "ALL_DISTINCT_MAP_INJ_o" *)
 Theorem ALL_DISTINCT_MAP_INJ_o : forall {A B E} `{EqDecision A} `{EqDecision B} (xs : list (A * E)) (f : A -> B),
@@ -546,7 +546,7 @@ Section Globals.
 Context {a : N} {ffi_t : Type}.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "globals_allocatable_def" *)
-Definition globals_allocatable (s : panSem.state a ffi_t) (pan_code : list (decl a)) : Prop :=
+Definition globals_allocatable {b : N} (s : panSem.state a ffi_t) (pan_code : list (decl b)) : Prop :=
   let dec_shs := pan_globals.dec_shapes pan_code in
   let struct_ctxt := decs_stcnames [] pan_code in
   let sz := SUM (MAP (size_of_sh_with_ctxt (THE struct_ctxt)) dec_shs) in
@@ -866,7 +866,7 @@ End Code.
 (** ** Instruction side conditions: loopLang passes *)
 
 Section InstOkLoop.
-Context {a : N}.
+Context {ca a : N}.
 
 Lemma EVERY_bd_Forall {A} (Q : A -> Prop) (l : list A) :
   EVERY (fun x => ⌜Q x⌝) l <-> Forall Q l.
@@ -878,7 +878,7 @@ Qed.
 Ltac lok_simp := cbn [FST fst SND snd loopProps.every_prog loop_to_wordProof.loop_inst_ok] in *.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_loop_call" *)
-Theorem every_inst_ok_loop_call : forall (c : asm_config a) l (prog : loopLang.prog a),
+Theorem every_inst_ok_loop_call : forall (c : asm_config ca) l (prog : loopLang.prog a),
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) prog ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (FST (loop_call.comp l prog)).
 Proof.
@@ -902,7 +902,7 @@ Proof.
     destruct (lookup _ l0); lok_simp; exact Hev.
 Qed.
 
-Lemma every_inst_ok_shrink (c : asm_config a) : forall (prog : loopLang.prog a) lt l,
+Lemma every_inst_ok_shrink (c : asm_config ca) : forall (prog : loopLang.prog a) lt l,
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) prog ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (FST (loop_live.shrink lt prog l)).
 Proof.
@@ -940,7 +940,7 @@ Proof.
     rewrite E3 in H1. rewrite E2 in H2. lok_simp. tauto.
 Qed.
 
-Lemma every_inst_ok_mark_all (c : asm_config a) : forall prog : loopLang.prog a,
+Lemma every_inst_ok_mark_all (c : asm_config ca) : forall prog : loopLang.prog a,
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) prog ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (FST (loop_live.mark_all prog)).
 Proof.
@@ -966,7 +966,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_loop_live" *)
-Theorem every_inst_ok_loop_live : forall (c : asm_config a) (prog : loopLang.prog a),
+Theorem every_inst_ok_loop_live : forall (c : asm_config ca) (prog : loopLang.prog a),
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) prog ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (loop_live.comp prog).
 Proof.
@@ -974,7 +974,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_optimise" *)
-Theorem every_inst_ok_less_optimise : forall (c : asm_config a) (prog : loopLang.prog a),
+Theorem every_inst_ok_less_optimise : forall (c : asm_config ca) (prog : loopLang.prog a),
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) prog ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (loop_live.optimise prog).
 Proof.
@@ -983,7 +983,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_prog_loop_inst_ok_nested_seq" *)
-Theorem every_prog_loop_inst_ok_nested_seq : forall (c : asm_config a) (ps : list (loopLang.prog a)),
+Theorem every_prog_loop_inst_ok_nested_seq : forall (c : asm_config ca) (ps : list (loopLang.prog a)),
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (loopLang.nested_seq ps) <->
   EVERY (fun p => ⌜loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) p⌝) ps.
 Proof.
@@ -1005,7 +1005,7 @@ Proof.
 Qed.
 
 Section InstOkCrep.
-Context {a : N}.
+Context {ca a : N}.
 
 Lemma Pc_other (x : crepLang.exp a) :
   (forall op es, x <> crepLang.Crepop op es) ->
@@ -1043,16 +1043,16 @@ Proof.
   cbn [FST SND fst snd] in *. rewrite !LENGTH_length in *. cbn [Datatypes.length]. lia.
 Qed.
 
-Lemma Forall_MAPi_Assign (c : asm_config a) : forall (les : list (loopLang.exp a)) i tmp,
+Lemma Forall_MAPi_Assign (c : asm_config ca) : forall (les : list (loopLang.exp a)) i tmp,
   Forall (loopProps.every_prog (loop_to_wordProof.loop_inst_ok c))
     (crep_to_loop.MAPi_from i (fun n => loopLang.Assign (tmp + n)) les).
 Proof. induction les as [|e les IH]; intros i tmp; cbn; constructor; [exact Logic.I|apply IH]. Qed.
 
-Lemma Forall_MAP2_Assign (c : asm_config a) : forall (xs : list N) (les : list (loopLang.exp a)),
+Lemma Forall_MAP2_Assign (c : asm_config ca) : forall (xs : list N) (les : list (loopLang.exp a)),
   Forall (loopProps.every_prog (loop_to_wordProof.loop_inst_ok c)) (MAP2 loopLang.Assign xs les).
 Proof. induction xs as [|x xs IH]; intros [|e les]; cbn; constructor; [exact Logic.I|apply IH]. Qed.
 
-Lemma cl_exps (c : asm_config a) ctxt : forall es : list (crepLang.exp a),
+Lemma cl_exps (c : asm_config ca) ctxt : forall es : list (crepLang.exp a),
   Forall (fun e => forall n ns,
             is_true (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝) e) ->
             Forall (loopProps.every_prog (loop_to_wordProof.loop_inst_ok c))
@@ -1071,7 +1071,7 @@ Proof.
   cbn [FST fst] in *. apply Forall_app. split; assumption.
 Qed.
 
-Lemma cl_exp (c : asm_config a) ctxt : crep_to_loop.target ctxt = ISA c ->
+Lemma cl_exp (c : asm_config ca) ctxt : crep_to_loop.target ctxt = ISA c ->
   forall (e : crepLang.exp a) n ns,
   is_true (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝) e) ->
   Forall (loopProps.every_prog (loop_to_wordProof.loop_inst_ok c))
@@ -1114,7 +1114,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_crep_to_loop_compile_exp" *)
-Theorem every_inst_ok_less_crep_to_loop_compile_exp : forall c : asm_config a,
+Theorem every_inst_ok_less_crep_to_loop_compile_exp : forall c : asm_config ca,
   (forall ctxt n ns (e : crepLang.exp a),
      crep_to_loop.target ctxt = ISA c /\
      crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝) e ->
@@ -1132,13 +1132,13 @@ Proof.
     apply Forall_forall. intros e _ n' ns' He'. exact (cl_exp c ctxt Ht e n' ns' He').
 Qed.
 
-Lemma Forall_every_prog_nested_seq (c : asm_config a) (ps : list (loopLang.prog a)) :
+Lemma Forall_every_prog_nested_seq (c : asm_config ca) (ps : list (loopLang.prog a)) :
   Forall (loopProps.every_prog (loop_to_wordProof.loop_inst_ok c)) ps ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c) (loopLang.nested_seq ps).
 Proof. intros H. apply every_prog_loop_inst_ok_nested_seq, EVERY_bd_Forall, H. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_crep_to_loop_compile" *)
-Theorem every_inst_ok_less_crep_to_loop_compile : forall (c : asm_config a) ctxt ns
+Theorem every_inst_ok_less_crep_to_loop_compile : forall (c : asm_config ca) ctxt ns
     (body : crepLang.prog a),
   crep_to_loop.target ctxt = ISA c /\
   EVERY (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝))
@@ -1245,17 +1245,17 @@ Qed.
 End InstOkCrep.
 
 Section InstOkCrep2.
-Context {a : N}.
+Context {ca a : N}.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_comp_func" *)
-Theorem every_inst_ok_less_comp_func : forall (c : asm_config a)
-    (prog : list (mlstring * (list N * crepLang.prog a))) params (body : crepLang.prog a),
+Theorem every_inst_ok_less_comp_func : forall (c : asm_config ca)
+    {X D : Type} (prog : list (mlstring * (list X * D))) params (body : crepLang.prog a),
   EVERY (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝))
     (crepProps.exps_of body) ->
   loopProps.every_prog (loop_to_wordProof.loop_inst_ok c)
     (crep_to_loop.comp_func (ISA c) (crep_to_loop.make_funcs prog) params body).
 Proof.
-  intros c prog params body H. unfold crep_to_loop.comp_func. cbv zeta.
+  intros c X D prog params body H. unfold crep_to_loop.comp_func. cbv zeta.
   apply every_inst_ok_less_crep_to_loop_compile. split; [reflexivity|exact H].
 Qed.
 
@@ -1361,7 +1361,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_crep_to_loop_compile_prog" *)
-Theorem every_inst_ok_less_crep_to_loop_compile_prog : forall (c : asm_config a)
+Theorem every_inst_ok_less_crep_to_loop_compile_prog : forall (c : asm_config ca)
     (crep_code : list (mlstring * (list N * crepLang.prog a))),
   EVERY (fun '(name, (params, body)) =>
            EVERY (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝))
@@ -1371,7 +1371,7 @@ Theorem every_inst_ok_less_crep_to_loop_compile_prog : forall (c : asm_config a)
 Proof.
   intros c crep_code H. rewrite crep_to_loopProof.compile_prog_cp.
   generalize crep_to_loop.first_name as k.
-  assert (Hg : forall params body,
+  assert (Hg : forall params (body : crepLang.prog a),
              is_true (EVERY (crepProps.every_exp
                 (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝)) (crepProps.exps_of body)) ->
              loopProps.every_prog (loop_to_wordProof.loop_inst_ok c)

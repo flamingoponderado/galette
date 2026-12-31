@@ -988,8 +988,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "share_inst_const" *)
-Theorem share_inst_const : forall op v c0 (s : state) res s',
-  share_inst op v c0 s = (res, s') ->
+Theorem share_inst_const : forall {rw : N} op v c0 (s : state) res s',
+  share_inst (r := rw) op v c0 s = (res, s') ->
   be s' = be s /\
   gc_fun s' = gc_fun s /\
   mdomain s' = mdomain s /\
@@ -1005,7 +1005,7 @@ Theorem share_inst_const : forall op v c0 (s : state) res s',
   stack_limit s' = stack_limit s /\
   stack_max s' = stack_max s.
 Proof.
-  intros op v c0 s res s' H; destruct op; cbn [share_inst] in H;
+  intros rw op v c0 s res s' H; destruct op; cbn [share_inst] in H;
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,
       sh_mem_store, sh_mem_store_byte, sh_mem_store16, sh_mem_store32 in H;
     split_H H; leaf H; repeat match goal with E : mem_store _ _ _ = SOME _ |- _ => apply mem_store_const in E end;

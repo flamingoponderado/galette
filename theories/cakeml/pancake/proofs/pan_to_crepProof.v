@@ -615,7 +615,7 @@ Lemma eval_upd_notin_vars (t : state a ffi_t) (es : list (exp a)) ev n w :
   MAP (eval (set_locals (locals t |+ (n, w)) t)) es = MAP SOME ev.
 Proof.
   intros H Hn. rewrite <- H. apply map_ext_in. intros e He.
-  apply update_locals_not_vars_eval_eq'; [exact w|]. intros Hm. apply Hn.
+  apply (update_locals_not_vars_eval_eq' _ _ w). intros Hm. apply Hn.
   eapply In_FLAT_MAP; [exact He|apply MEM_In, Hm].
 Qed.
 
@@ -3236,7 +3236,7 @@ Theorem update_locals_not_vars_eval_mmap : forall (es : list (exp a)) x v (t : s
   OPT_MMAP (eval (set_locals (locals t |+ (x, v)) t)) es = OPT_MMAP (eval t) es.
 Proof.
   intros es x v t H. apply OPT_MMAP_ext_In''. intros e He.
-  apply update_locals_not_vars_eval_eq'; [exact v|]. intros Hm. apply (H x e); [|reflexivity].
+  apply (update_locals_not_vars_eval_eq' _ _ v). intros Hm. apply (H x e); [|reflexivity].
   split; [apply MEM_In, He|exact Hm].
 Qed.
 
@@ -3393,7 +3393,7 @@ Proof. intros A B. apply functional_extensionality. intros [x y]. reflexivity. Q
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_wf_shape" 2345 *)
 Theorem locals_rel_wf_shape : forall {b : N} (ctxt : context b) s_locs (t_locs : fmap varname (word_lab a)) nm v,
-  locals_rel ctxt s_locs t_locs /\ FLOOKUP s_locs nm = SOME v -> panProps.is_wf_shape_v [] v.
+  locals_rel ctxt s_locs t_locs /\ FLOOKUP s_locs nm = SOME v -> panProps.is_wf_shape_v_nil v.
 Proof.
   intros b ctxt s_locs t_locs nm v [(_ & _ & Hl) Hv]. destruct (Hl _ _ Hv) as (ns & vs & _ & _ & _ & Hw).
   rewrite <- panProps.is_wf_shape_v_nil_thm by reflexivity. exact Hw.
@@ -3412,7 +3412,7 @@ Qed.
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "opt_mmap_eval_is_wf_shape_v" *)
 Theorem opt_mmap_eval_is_wf_shape_v : forall {c : N} (s : panSem.state a ffi_t) es vs (t : state a ffi_t) (ctxt : context c) t_locs,
   OPT_MMAP (panSem.eval s) es = SOME vs /\ state_rel s t /\ locals_rel ctxt (panSem.locals s) t_locs ->
-  EVERY (panProps.is_wf_shape_v []) vs.
+  EVERY panProps.is_wf_shape_v_nil vs.
 Proof.
   intros c s es vs t ctxt t_locs (Ho & Hs & Hl). pose proof Hs as (_ & _ & _ & Hstr & Hgl & _).
   apply opt_mmap_eq_some in Ho. unfold is_true. rewrite EVERY_Forall, Forall_forall. intros v Hv.

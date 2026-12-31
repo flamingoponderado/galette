@@ -383,8 +383,8 @@ Local Ltac lr_close :=
             exists (locals S); rewrite set_locals_eta; split; [reflexivity|lr_match_refl] end ].
 
 Lemma share_inst_locals_rel temp op v ad (st st' : state) loc r :
-  share_inst op v ad st = (r, st') -> r <> SOME Error -> v < temp -> locals_rel temp (locals st) loc ->
-  exists loc', share_inst op v ad (set_locals loc st) = (r, set_locals loc' st') /\
+  share_inst (r := a) op v ad st = (r, st') -> r <> SOME Error -> v < temp -> locals_rel temp (locals st) loc ->
+  exists loc', share_inst (r := a) op v ad (set_locals loc st) = (r, set_locals loc' st') /\
     match r with
     | NONE => locals_rel temp (locals st') loc'
     | SOME (Break _) => locals_rel temp (locals st') loc'

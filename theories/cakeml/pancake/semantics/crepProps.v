@@ -344,19 +344,19 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "update_locals_not_vars_eval_eq'" 194 *)
-Theorem update_locals_not_vars_eval_eq' : forall s (e : exp a) (v : word_lab a) n w,
+Theorem update_locals_not_vars_eval_eq' : forall {X} s (e : exp a) (v : X) n w,
   ~ MEM n (var_cexp e) ->
   eval (set_locals (locals s |+ (n, w)) s) e = eval s e.
 Proof.
-  intros s e v n w Hn. rewrite eval_set_locals_upd_notin by exact Hn.
+  intros X s e v n w Hn. rewrite eval_set_locals_upd_notin by exact Hn.
   rewrite set_locals_id; reflexivity.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "update_locals_not_vars_eval_eq''" *)
-Theorem update_locals_not_vars_eval_eq'' : forall s (e : exp a) (v : word_lab a) n w lcl,
+Theorem update_locals_not_vars_eval_eq'' : forall {X} s (e : exp a) (v : X) n w lcl,
   ~ MEM n (var_cexp e) ->
   eval (set_locals (lcl |+ (n, w)) s) e = eval (set_locals lcl s) e.
-Proof. intros s e v n w lcl Hn; apply eval_set_locals_upd_notin, Hn. Qed.
+Proof. intros X s e v n w lcl Hn; apply eval_set_locals_upd_notin, Hn. Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "var_exp_load_shape" *)
 Theorem var_exp_load_shape : forall i (a0 : word a) (e : exp a) n,
@@ -382,8 +382,8 @@ End EvalLocals.
 (** ** [res_var] *)
 
 Section ResVar.
-Context {a : N}.
-Implicit Types lc l : fmap varname (word_lab a).
+Context {K V : Type} `{HK : EqDecision K}.
+Implicit Types lc l : fmap K V.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "res_var_commutes" *)
 Theorem res_var_commutes : forall n h lc lc',
@@ -398,13 +398,13 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_diff_eq" *)
-Theorem flookup_res_var_diff_eq : forall n m l (v : option (word_lab a)),
+Theorem flookup_res_var_diff_eq : forall n m l v,
   n <> m ->
   FLOOKUP (res_var l (m, v)) n = FLOOKUP l n.
 Proof. intros n m l [v|] Hne; cbn [res_var]; fm_auto. Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_thm" *)
-Theorem flookup_res_var_thm : forall l m (v : option (word_lab a)) n,
+Theorem flookup_res_var_thm : forall l m v n,
   FLOOKUP (res_var l (m, v)) n =
   if decide (n = m) then
     v
@@ -825,14 +825,18 @@ Proof.
   rewrite (proj2 (load_globals_def a0 n)); cbn [MAP FLAT var_cexp]; apply IH.
 Qed.
 
-Implicit Types fm lc : fmap varname (word_lab a).
+End Globals.
 
-Lemma FLOOKUP_res_var fm m (v : option (word_lab a)) n :
+Section ResVarLists.
+Context {K V : Type} `{HK : EqDecision K}.
+Implicit Types fm lc : fmap K V.
+
+Lemma FLOOKUP_res_var fm m (v : option V) n :
   FLOOKUP (res_var fm (m, v)) n = if decide (n = m) then v else FLOOKUP fm n.
 Proof. destruct v; cbn [res_var]; fm_auto. Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_distinct_eq" *)
-Theorem flookup_res_var_distinct_eq : forall xs x fm,
+Theorem flookup_res_var_distinct_eq : forall (xs : list (K * option V)) x fm,
   ~ MEM x (MAP FST xs) ->
   FLOOKUP (FOLDL res_var fm xs) x =
   FLOOKUP fm x.
@@ -845,7 +849,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_distinct_zip_eq" *)
-Theorem flookup_res_var_distinct_zip_eq : forall xs (ys : list (option (word_lab a))) x fm,
+Theorem flookup_res_var_distinct_zip_eq : forall xs (ys : list (option V)) x fm,
   LENGTH xs = LENGTH ys /\
   ~ MEM x xs ->
   FLOOKUP (FOLDL res_var fm (ZIP (xs, ys))) x =
@@ -856,7 +860,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_distinct" *)
-Theorem flookup_res_var_distinct : forall ys xs (zs : list (option (word_lab a))) fm,
+Theorem flookup_res_var_distinct : forall ys xs (zs : list (option V)) fm,
   distinct_lists xs ys /\
   LENGTH xs = LENGTH zs ->
   MAP (FLOOKUP (FOLDL res_var fm (ZIP (xs, zs)))) ys =
@@ -870,8 +874,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "flookup_res_var_zip_distinct" *)
-Theorem flookup_res_var_zip_distinct : forall ys xs (as_ : list (word_lab a))
-    (cs : list (option (word_lab a))) fm,
+Theorem flookup_res_var_zip_distinct : forall ys xs (as_ : list V)
+    (cs : list (option V)) fm,
   distinct_lists xs ys /\
   LENGTH xs = LENGTH as_ /\
   LENGTH xs = LENGTH cs ->
@@ -887,7 +891,7 @@ Proof.
   apply Bool.negb_true_iff in Hd. rewrite (proj2 (MEM_In y ys) Hy) in Hd. discriminate.
 Qed.
 
-Lemma FOLDL_res_var_map_lookup (f : varname -> option (word_lab a)) xs m k :
+Lemma FOLDL_res_var_map_lookup (f : K -> option V) xs m k :
   FLOOKUP (FOLDL res_var m (ZIP (xs, MAP f xs))) k =
   if in_dec (fun x y => decide (x = y)) k xs then f k else FLOOKUP m k.
 Proof.
@@ -898,7 +902,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepPropsScript.sml" "res_var_lookup_original_eq" *)
-Theorem res_var_lookup_original_eq : forall xs (ys : list (word_lab a)) lc,
+Theorem res_var_lookup_original_eq : forall xs (ys : list V) lc,
   ALL_DISTINCT xs /\ LENGTH xs = LENGTH ys ->
   FOLDL res_var (lc |++ ZIP (xs, ys)) (ZIP (xs, MAP (FLOOKUP lc) xs)) = lc.
 Proof.
@@ -906,6 +910,12 @@ Proof.
   rewrite FOLDL_res_var_map_lookup. destruct (in_dec _ k xs) as [|Hn]; [reflexivity|].
   apply FLOOKUP_FUPDATE_LIST_notin. intros Hi; apply Hn, (In_map_fst_ZIP xs ys), Hi.
 Qed.
+
+End ResVarLists.
+
+Section Globals2.
+Context {a : N} {ffi_t : Type}.
+Implicit Types s t : state a ffi_t.
 
 Lemma OPT_MMAP_In_SOME {A B} (f : A -> option B) l ws x :
   OPT_MMAP f l = SOME ws -> In x l -> exists y, f x = SOME y.
@@ -963,7 +973,7 @@ Theorem opt_mmap_eval_upd_clock_eq : forall (es : list (exp a)) s ck,
   OPT_MMAP (eval s) es.
 Proof. intros; rewrite eval_set_clock; reflexivity. Qed.
 
-End Globals.
+End Globals2.
 
 (** ** Invariants of [evaluate]: code and I/O-event prefix *)
 

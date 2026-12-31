@@ -54,21 +54,21 @@ Theorem evaluate_nested_seq_append_first : forall (p q : list (loopLang.prog a))
   evaluate (nested_seq (p ++ q), s) = (NONE, t) /\
   evaluate (nested_seq p, s) = (NONE, st) ->
   evaluate (nested_seq q, st) = (NONE, t).
-Proof. exact (proj1 evaluate_nested_seq_cases). Qed.
+Proof. exact (proj1 (@evaluate_nested_seq_cases a a a ffi_t ffi_t ffi_t)). Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_none_nested_seq_append" *)
 Theorem evaluate_none_nested_seq_append : forall (p : list (loopLang.prog a))
     (s : state a ffi_t) st q,
   evaluate (nested_seq p, s) = (NONE, st) ->
   evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq q, st).
-Proof. exact (proj1 (proj2 evaluate_nested_seq_cases)). Qed.
+Proof. exact (proj1 (proj2 (@evaluate_nested_seq_cases a a a ffi_t ffi_t ffi_t))). Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_not_none_nested_seq_append" *)
 Theorem evaluate_not_none_nested_seq_append : forall (p : list (loopLang.prog a))
     (s : state a ffi_t) res st q,
   evaluate (nested_seq p, s) = (res, st) /\ res <> NONE ->
   evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq p, s).
-Proof. exact (proj2 (proj2 evaluate_nested_seq_cases)). Qed.
+Proof. exact (proj2 (proj2 (@evaluate_nested_seq_cases a a a ffi_t ffi_t ffi_t))). Qed.
 
 End NestedSeq.
 
@@ -92,19 +92,19 @@ Definition wlab_wloc (w : panSem.word_lab a) : word_loc a :=
   match w with panSem.Word w => Word w end.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "mem_rel_def" *)
-Definition mem_rel (smem : word a -> panSem.word_lab a) (tmem : word a -> word_loc a)
-    (dom : word a -> Prop) : Prop :=
+Definition mem_rel {A} (smem : A -> panSem.word_lab a) (tmem : A -> word_loc a)
+    (dom : A -> Prop) : Prop :=
   forall ad, ad IN dom -> wlab_wloc (smem ad) = tmem ad.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "globals_rel_def" *)
-Definition globals_rel (sglobals : fmap (word 5) (panSem.word_lab a))
-    (tglobals : fmap (word 5) (word_loc a)) : Prop :=
+Definition globals_rel {K} (sglobals : fmap K (panSem.word_lab a))
+    (tglobals : fmap K (word_loc a)) : Prop :=
   forall ad v, FLOOKUP sglobals ad = SOME v -> FLOOKUP tglobals ad = SOME (wlab_wloc v).
 
 End Rel.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "distinct_funcs_def" *)
-Definition distinct_funcs {K B} (fm : fmap K (N * B)) : Prop :=
+Definition distinct_funcs {K A B} (fm : fmap K (A * B)) : Prop :=
   forall x y n m rm rm', FLOOKUP fm x = SOME (n, rm) /\ FLOOKUP fm y = SOME (m, rm') /\ n = m ->
   x = y.
 
@@ -188,12 +188,12 @@ Theorem code_rel_intro : forall ctxt (s_code : fmap crepLang.funname (list N * c
 Proof. intros; assumption. Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "mem_rel_intro" *)
-Theorem mem_rel_intro : forall (smem : word a -> panSem.word_lab a) tmem dm,
+Theorem mem_rel_intro : forall {A} (smem : A -> panSem.word_lab a) tmem dm,
   mem_rel smem tmem dm -> forall ad, ad IN dm -> wlab_wloc (smem ad) = tmem ad.
 Proof. intros; auto. Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "globals_rel_intro" *)
-Theorem globals_rel_intro : forall (sglobals : fmap (word 5) (panSem.word_lab a)) tglobals,
+Theorem globals_rel_intro : forall {K} (sglobals : fmap K (panSem.word_lab a)) tglobals,
   globals_rel sglobals tglobals ->
   forall ad v, FLOOKUP sglobals ad = SOME v -> FLOOKUP tglobals ad = SOME (wlab_wloc v).
 Proof. intros; auto. Qed.
@@ -356,8 +356,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "compile_exps_alt" *)
-Theorem compile_exps_alt : forall {a} ctxt tmp l (e : crepLang.exp a) es,
-  compile_exps ctxt tmp l (@nil (crepLang.exp a)) = ([], ([], (tmp, l))) /\
+Theorem compile_exps_alt : forall {a b} ctxt tmp l (e : crepLang.exp a) es,
+  compile_exps ctxt tmp l (@nil (crepLang.exp b)) = ([], ([], (tmp, l))) /\
   compile_exps ctxt tmp l (e :: es) =
   let '(p, (le, (tmp', l'))) := compile_exp ctxt tmp l e in
   let '(p1, (les, (tmp'', l''))) := compile_exps ctxt tmp' l' es in
@@ -783,7 +783,7 @@ Proof. rewrite N.add_0_r. destruct t; reflexivity. Qed.
 Lemma ev_nested_app (p q : list (loopLang.prog a)) t st :
   evaluate (nested_seq p, t) = (NONE, st) ->
   evaluate (nested_seq (p ++ q), t) = evaluate (nested_seq q, st).
-Proof. apply (proj1 (proj2 evaluate_nested_seq_cases)). Qed.
+Proof. apply (proj1 (proj2 (@evaluate_nested_seq_cases a a a ffi_t ffi_t ffi_t))). Qed.
 
 Lemma ev_Seq (p q : loopLang.prog a) t :
   evaluate (Seq p q, t) =
@@ -2788,7 +2788,7 @@ Qed.
 
 Lemma cut_entry (l : num_set) t ck :
   domain l SUBSET domain (locals t) -> clock t <> 0 ->
-  cut_res l (NONE, set_clock (clock t + ck) t) =
+  cut_res (b := a) l (NONE, set_clock (clock t + ck) t) =
   (NONE, set_clock (clock (dec_clock (set_locals (inter (locals t) l) t)) + ck)
            (dec_clock (set_locals (inter (locals t) l) t))).
 Proof.
@@ -2802,7 +2802,7 @@ Qed.
 
 Lemma cut_entry2 (l : num_set) t ck :
   domain l SUBSET domain (locals t) ->
-  cut_res l (NONE, set_clock (clock t + (ck + 1)) t) =
+  cut_res (b := a) l (NONE, set_clock (clock t + (ck + 1)) t) =
   (NONE, set_clock (clock (set_locals (inter (locals t) l) t) + ck)
            (set_locals (inter (locals t) l) t)).
 Proof.
@@ -2816,7 +2816,7 @@ Qed.
 
 Lemma cut_exit (l : num_set) t :
   domain l SUBSET domain (locals t) ->
-  cut_res l (NONE, set_clock (clock t + 1) t) =
+  cut_res (b := a) l (NONE, set_clock (clock t + 1) t) =
   (NONE, set_locals (inter (locals t) l) t).
 Proof.
   intros Hs. cbn [cut_res IS_SOME]. unfold cut_state. cbn [locals set_clock].

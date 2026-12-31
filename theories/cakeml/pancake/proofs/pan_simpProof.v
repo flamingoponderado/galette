@@ -131,11 +131,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_simpProofScript.sml" "map_snd_f_eq" *)
-Theorem map_snd_f_eq : forall {A B C D} (p : list (A * (B * C))) (f : C -> C) (g : C -> D),
+Theorem map_snd_f_eq : forall {A B C D E} (p : list (A * (B * C))) (f : C -> D) (g : D -> E),
   MAP (g ∘ SND ∘ SND ∘ (fun '(name, (params, body)) => (name, (params, f body)))) p =
   MAP (g ∘ f) (MAP (SND ∘ SND) p).
 Proof.
-  intros A B C D p f g; induction p as [|[x [y z]] p IH]; cbn; [reflexivity|].
+  intros A B C D E p f g; induction p as [|[x [y z]] p IH]; cbn; [reflexivity|].
   rewrite IH; reflexivity.
 Qed.
 

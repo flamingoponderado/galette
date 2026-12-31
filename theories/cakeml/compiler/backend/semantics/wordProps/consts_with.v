@@ -340,8 +340,8 @@ Proof. intros; repeat split; reflexivity. Qed.
 (** ** Shared memory *)
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_set_var_const" *)
-Theorem sh_mem_set_var_const : forall r v (s : state) x s' outcome f l,
-  sh_mem_set_var r v s = (x, s') ->
+Theorem sh_mem_set_var_const : forall {rw : N} r v (s : state) x s' outcome f l,
+  sh_mem_set_var (r := rw) r v s = (x, s') ->
   clock s' = clock s /\
   compile_oracle s' = compile_oracle s /\
   compile s' = compile s /\
@@ -365,7 +365,7 @@ Theorem sh_mem_set_var_const : forall r v (s : state) x s' outcome f l,
   (r = NONE -> state_stack_size s' = state_stack_size s) /\
   (r = SOME (FFI_return f l) -> state_stack_size s' = state_stack_size s).
 Proof.
-  intros r v s x s' outcome f l H; unfold sh_mem_set_var in H;
+  intros rw r v s x s' outcome f l H; unfold sh_mem_set_var in H;
     destruct r as [[|]|]; injection H as <- <-; repeat split; intros; try discriminate;
     reflexivity.
 Qed.
@@ -374,8 +374,8 @@ Local Ltac sh_store_tac H :=
   split_H H; leaf H; repeat split; intros; try discriminate; reflexivity.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_const" *)
-Theorem sh_mem_store_const : forall ad v (s : state) res s',
-  sh_mem_store ad v s = (res, s') ->
+Theorem sh_mem_store_const : forall {rw : N} ad v (s : state) res s',
+  sh_mem_store (r := rw) ad v s = (res, s') ->
   clock s' = clock s /\
   compile_oracle s' = compile_oracle s /\
   compile s' = compile s /\
@@ -396,11 +396,11 @@ Theorem sh_mem_store_const : forall ad v (s : state) res s',
   (res = SOME Error -> stack_max s' = stack_max s) /\
   (res = NONE -> state_stack_size s' = state_stack_size s) /\
   (res = SOME Error -> state_stack_size s' = state_stack_size s).
-Proof. intros ad v s res s' H; unfold sh_mem_store in H; sh_store_tac H. Qed.
+Proof. intros rw ad v s res s' H; unfold sh_mem_store in H; sh_store_tac H. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_byte_const" *)
-Theorem sh_mem_store_byte_const : forall ad v (s : state) res s',
-  sh_mem_store_byte ad v s = (res, s') ->
+Theorem sh_mem_store_byte_const : forall {rw : N} ad v (s : state) res s',
+  sh_mem_store_byte (r := rw) ad v s = (res, s') ->
   clock s' = clock s /\
   compile_oracle s' = compile_oracle s /\
   compile s' = compile s /\
@@ -421,11 +421,11 @@ Theorem sh_mem_store_byte_const : forall ad v (s : state) res s',
   (res = SOME Error -> stack_max s' = stack_max s) /\
   (res = NONE -> state_stack_size s' = state_stack_size s) /\
   (res = SOME Error -> state_stack_size s' = state_stack_size s).
-Proof. intros ad v s res s' H; unfold sh_mem_store_byte in H; sh_store_tac H. Qed.
+Proof. intros rw ad v s res s' H; unfold sh_mem_store_byte in H; sh_store_tac H. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store16_const" *)
-Theorem sh_mem_store16_const : forall ad v (s : state) res s',
-  sh_mem_store16 ad v s = (res, s') ->
+Theorem sh_mem_store16_const : forall {rw : N} ad v (s : state) res s',
+  sh_mem_store16 (r := rw) ad v s = (res, s') ->
   clock s' = clock s /\
   compile_oracle s' = compile_oracle s /\
   compile s' = compile s /\
@@ -446,11 +446,11 @@ Theorem sh_mem_store16_const : forall ad v (s : state) res s',
   (res = SOME Error -> stack_max s' = stack_max s) /\
   (res = NONE -> state_stack_size s' = state_stack_size s) /\
   (res = SOME Error -> state_stack_size s' = state_stack_size s).
-Proof. intros ad v s res s' H; unfold sh_mem_store16 in H; sh_store_tac H. Qed.
+Proof. intros rw ad v s res s' H; unfold sh_mem_store16 in H; sh_store_tac H. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store32_const" *)
-Theorem sh_mem_store32_const : forall ad v (s : state) res s',
-  sh_mem_store32 ad v s = (res, s') ->
+Theorem sh_mem_store32_const : forall {rw : N} ad v (s : state) res s',
+  sh_mem_store32 (r := rw) ad v s = (res, s') ->
   clock s' = clock s /\
   compile_oracle s' = compile_oracle s /\
   compile s' = compile s /\
@@ -471,13 +471,13 @@ Theorem sh_mem_store32_const : forall ad v (s : state) res s',
   (res = SOME Error -> stack_max s' = stack_max s) /\
   (res = NONE -> state_stack_size s' = state_stack_size s) /\
   (res = SOME Error -> state_stack_size s' = state_stack_size s).
-Proof. intros ad v s res s' H; unfold sh_mem_store32 in H; sh_store_tac H. Qed.
+Proof. intros rw ad v s res s' H; unfold sh_mem_store32 in H; sh_store_tac H. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_set_var_with_const" *)
-Theorem sh_mem_set_var_with_const : forall res v (s : state) p k,
-  sh_mem_set_var res v (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_set_var res v s) /\
-  sh_mem_set_var res v (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_set_var res v s).
-Proof. intros [[|]|] v s p k; split; reflexivity. Qed.
+Theorem sh_mem_set_var_with_const : forall {rw : N} res v (s : state) p k,
+  sh_mem_set_var (r := rw) res v (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_set_var (r := rw) res v s) /\
+  sh_mem_set_var (r := rw) res v (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_set_var (r := rw) res v s).
+Proof. intros rw [[|]|] v s p k; split; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_load_with_const" *)
 Theorem sh_mem_load_with_const : forall ad (s : state) l p k xs,
@@ -516,39 +516,39 @@ Local Ltac sh_with_tac :=
   (destruct (classical_dec _); [|reflexivity]; destruct (call_FFI _ _ _ _); reflexivity).
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_with_const" *)
-Theorem sh_mem_store_with_const : forall ad w (s : state) p k,
-  sh_mem_store ad w (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_store ad w s) /\
-  sh_mem_store ad w (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_store ad w s).
+Theorem sh_mem_store_with_const : forall {rw : N} ad w (s : state) p k,
+  sh_mem_store (r := rw) ad w (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_store (r := rw) ad w s) /\
+  sh_mem_store (r := rw) ad w (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_store (r := rw) ad w s).
 Proof. unfold sh_mem_store; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_byte_with_const" *)
-Theorem sh_mem_store_byte_with_const : forall ad w (s : state) p k,
-  sh_mem_store_byte ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store_byte ad w s) /\
-  sh_mem_store_byte ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store_byte ad w s).
+Theorem sh_mem_store_byte_with_const : forall {rw : N} ad w (s : state) p k,
+  sh_mem_store_byte (r := rw) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store_byte (r := rw) ad w s) /\
+  sh_mem_store_byte (r := rw) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store_byte (r := rw) ad w s).
 Proof. unfold sh_mem_store_byte; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store16_with_const" *)
-Theorem sh_mem_store16_with_const : forall ad w (s : state) p k,
-  sh_mem_store16 ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store16 ad w s) /\
-  sh_mem_store16 ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store16 ad w s).
+Theorem sh_mem_store16_with_const : forall {rw : N} ad w (s : state) p k,
+  sh_mem_store16 (r := rw) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store16 (r := rw) ad w s) /\
+  sh_mem_store16 (r := rw) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store16 (r := rw) ad w s).
 Proof. unfold sh_mem_store16; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store32_with_const" *)
-Theorem sh_mem_store32_with_const : forall ad w (s : state) p k,
-  sh_mem_store32 ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store32 ad w s) /\
-  sh_mem_store32 ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store32 ad w s).
+Theorem sh_mem_store32_with_const : forall {rw : N} ad w (s : state) p k,
+  sh_mem_store32 (r := rw) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store32 (r := rw) ad w s) /\
+  sh_mem_store32 (r := rw) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store32 (r := rw) ad w s).
 Proof. unfold sh_mem_store32; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "share_inst_with_const" *)
-Theorem share_inst_with_const : forall op v c0 (s : state) p k,
-  share_inst op v c0 (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (share_inst op v c0 s) /\
-  share_inst op v c0 (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (share_inst op v c0 s).
+Theorem share_inst_with_const : forall {rw : N} op v c0 (s : state) p k,
+  share_inst (r := rw) op v c0 (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (share_inst (r := rw) op v c0 s) /\
+  share_inst (r := rw) op v c0 (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (share_inst (r := rw) op v c0 s).
 Proof.
   intros; destruct op; cbn [share_inst];
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

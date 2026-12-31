@@ -881,27 +881,27 @@ Lemma MEM_is_true_In {A} `{EqDecision A} (x : A) l : is_true (MEM x l) <-> In x 
 Proof. apply MEM_In. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "flookup_res_var_some_eq_lookup" *)
-Theorem flookup_res_var_some_eq_lookup : forall lc lc' (v0 : varname) (value : v a),
+Theorem flookup_res_var_some_eq_lookup : forall {K V} `{EqDecision K} (lc lc' : fmap K V) v0 value,
   FLOOKUP (res_var lc (v0, FLOOKUP lc' v0)) v0 = SOME value -> FLOOKUP lc' v0 = SOME value.
 Proof.
-  intros lc lc' v0 value; destruct (FLOOKUP lc' v0) eqn:E; cbn [res_var].
+  intros K V dK lc lc' v0 value; destruct (FLOOKUP lc' v0) eqn:E; cbn [res_var].
   - rewrite FLOOKUP_UPDATE; destruct (decide _); [exact id|congruence].
   - rewrite DOMSUB_FLOOKUP_THM; destruct (decide _); [discriminate|congruence].
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "flookup_res_var_diff_eq_org" *)
-Theorem flookup_res_var_diff_eq_org : forall (n m : varname) lc (v0 : option (v a)),
+Theorem flookup_res_var_diff_eq_org : forall {K V} `{EqDecision K} n m (lc : fmap K V) v0,
   n <> m -> FLOOKUP (res_var lc (n, v0)) m = FLOOKUP lc m.
 Proof.
-  intros n m lc v0 H; destruct v0; cbn [res_var];
+  intros K V dK n m lc v0 H; destruct v0; cbn [res_var];
     [rewrite FLOOKUP_UPDATE|rewrite DOMSUB_FLOOKUP_THM]; destruct (decide _); congruence.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "FLOOKUP_pan_res_var_thm" *)
-Theorem FLOOKUP_pan_res_var_thm : forall l (m n : varname) (v0 : option (v a)),
+Theorem FLOOKUP_pan_res_var_thm : forall {K V} `{EqDecision K} (l : fmap K V) m n v0,
   FLOOKUP (res_var l (m, v0)) n = if decide (n = m) then v0 else FLOOKUP l n.
 Proof.
-  intros l m n v0; destruct v0; cbn [res_var];
+  intros K V dK l m n v0; destruct v0; cbn [res_var];
     [rewrite FLOOKUP_UPDATE|rewrite DOMSUB_FLOOKUP_THM];
     destruct (decide (m = n)), (decide (n = m)); congruence.
 Qed.
@@ -916,11 +916,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "update_locals_not_vars_eval_eq_eq" *)
-Theorem update_locals_not_vars_eval_eq_eq : forall s (e : exp a) (v0 : v a) n w,
+Theorem update_locals_not_vars_eval_eq_eq : forall {X} s (e : exp a) (v0 : X) n w,
   ~ is_true (MEM n (var_exp e)) ->
   eval (set_locals (locals s |+ (n, w)) s) e = eval s e.
 Proof.
-  intros s e v0 n w; rewrite MEM_is_true_In.
+  intros X s e v0 n w; rewrite MEM_is_true_In.
   induction e using exp_nested_ind; cbn [eval var_exp]; intros Hn;
     rewrite ?in_app_iff in Hn;
     repeat match goal with IH : ~ In n (var_exp ?e) -> eval _ ?e = eval s ?e |- _ =>
@@ -939,19 +939,19 @@ Qed.
 Theorem update_locals_not_vars_eval_eq : forall s (e : exp a) (v0 : v a) n w,
   ~ is_true (MEM n (var_exp e)) /\ eval s e = SOME v0 ->
   eval (set_locals (locals s |+ (n, w)) s) e = SOME v0.
-Proof. intros s e v0 n w [H1 H2]; rewrite update_locals_not_vars_eval_eq_eq; assumption. Qed.
+Proof. intros s e v0 n w [H1 H2]; rewrite (update_locals_not_vars_eval_eq_eq s e v0); assumption. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "update_locals_not_vars_eval_eq_NONE" *)
-Theorem update_locals_not_vars_eval_eq_NONE : forall s (e : exp a) (v0 : v a) n w,
+Theorem update_locals_not_vars_eval_eq_NONE : forall {X} s (e : exp a) (v0 : X) n w,
   ~ is_true (MEM n (var_exp e)) /\ eval s e = NONE ->
   eval (set_locals (locals s |+ (n, w)) s) e = NONE.
-Proof. intros s e v0 n w [H1 H2]; rewrite update_locals_not_vars_eval_eq_eq; assumption. Qed.
+Proof. intros X s e v0 n w [H1 H2]; rewrite (update_locals_not_vars_eval_eq_eq s e v0); assumption. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "eval_fresh_var" *)
 Theorem eval_fresh_var : forall s (e : exp a) n w,
   ~ is_true (MEM n (var_exp e)) ->
   eval (set_locals (locals s |+ (n, w)) s) e = eval s e.
-Proof. intros s e n w H; apply update_locals_not_vars_eval_eq_eq; [exact w|exact H]. Qed.
+Proof. intros s e n w H; apply (update_locals_not_vars_eval_eq_eq s e w), H. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "OPT_MMAP_update_locals_not_vars_eval_eq" *)
 Theorem OPT_MMAP_update_locals_not_vars_eval_eq : forall s (es : list (exp a)) vs n w,
@@ -1266,7 +1266,7 @@ Fixpoint v_nested_ind (P : v a -> Prop) (Hval : forall w, P (Val w))
   end.
 
 (** HOL [is_wf_shape_v] (structural; HOL's equations are [is_wf_shape_v_def]). *)
-Fixpoint is_wf_shape_v (sctxt : list (stcname * struct_info)) (x : v a) : bool :=
+Fixpoint is_wf_shape_v {B} (sctxt : list (stcname * B)) (x : v a) : bool :=
   match x with
   | Val _ => true
   | RStruct vs =>
@@ -1279,24 +1279,24 @@ Fixpoint is_wf_shape_v (sctxt : list (stcname * struct_info)) (x : v a) : bool :
   end.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "is_wf_shape_v_def" *)
-Theorem is_wf_shape_v_def : forall sctxt,
+Theorem is_wf_shape_v_def : forall {B} (sctxt : list (stcname * B)),
   (forall v0, is_wf_shape_v sctxt (Val v0) = true) /\
   (forall vs, is_wf_shape_v sctxt (RStruct vs) = EVERY (is_wf_shape_v sctxt) vs) /\
   (forall nm nm_vs, is_wf_shape_v sctxt (NStruct nm nm_vs) =
      negb ⌜ALOOKUP sctxt nm = NONE⌝ && EVERY (is_wf_shape_v sctxt) (MAP SND nm_vs)).
 Proof.
-  intros sctxt; split; [reflexivity|split].
+  intros B sctxt; split; [reflexivity|split].
   - intros vs; cbn; induction vs as [|y ys IH]; [reflexivity|]; cbn; rewrite IH; reflexivity.
   - intros nm vs; cbn; f_equal; induction vs as [|y ys IH]; [reflexivity|]; cbn; rewrite IH; reflexivity.
 Qed.
 
-Lemma is_wf_shape_v_RStruct sctxt vs :
+Lemma is_wf_shape_v_RStruct {B} (sctxt : list (stcname * B)) vs :
   is_true (is_wf_shape_v sctxt (RStruct vs)) <-> Forall (fun x => is_true (is_wf_shape_v sctxt x)) vs.
 Proof.
   rewrite (proj1 (proj2 (is_wf_shape_v_def sctxt))); unfold is_true; rewrite EVERY_Forall; reflexivity.
 Qed.
 
-Lemma is_wf_shape_v_NStruct sctxt nm vs :
+Lemma is_wf_shape_v_NStruct {B} (sctxt : list (stcname * B)) nm vs :
   is_true (is_wf_shape_v sctxt (NStruct nm vs)) <->
   ALOOKUP sctxt nm <> NONE /\ Forall (fun p => is_true (is_wf_shape_v sctxt (snd p))) vs.
 Proof.
@@ -1308,20 +1308,20 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "is_wf_shape_of_v" *)
-Theorem is_wf_shape_of_v : forall sctxt (x : v a),
+Theorem is_wf_shape_of_v : forall {B} (sctxt : list (stcname * B)) (x : v a),
   is_true (is_wf_shape_v sctxt x) -> is_true (is_wf_shape sctxt (shape_of x)).
 Proof.
-  intros sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros H; [reflexivity| |].
+  intros B sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros H; [reflexivity| |].
   - rewrite is_wf_shape_v_RStruct in H. cbn [shape_of is_wf_shape]. unfold is_true.
     rewrite EVERY_Forall, Forall_map. rewrite Forall_forall in *. intros x Hx; apply (IH x Hx); apply H; exact Hx.
   - apply is_wf_shape_v_NStruct in H as [H _]. cbn. destruct (ALOOKUP sctxt nm); [reflexivity|congruence].
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "is_wf_shape_v_nil_step1" *)
-Theorem is_wf_shape_v_nil_step1 : forall sctxt (x : v a),
+Theorem is_wf_shape_v_nil_step1 : forall {B} (sctxt : list (stcname * B)) (x : v a),
   sctxt = [] /\ is_true (is_wf_shape sctxt (shape_of x)) -> is_true (is_wf_shape_v sctxt x).
 Proof.
-  intros sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros [-> H]; [reflexivity| |].
+  intros B sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros [-> H]; [reflexivity| |].
   - apply is_wf_shape_v_RStruct. cbn [shape_of is_wf_shape] in H. unfold is_true in H.
     rewrite EVERY_Forall, Forall_map in H. rewrite Forall_forall in *.
     intros x Hx; apply IH; [exact Hx|split; [reflexivity|apply H, Hx]].
@@ -1329,15 +1329,15 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "is_wf_shape_v_nil" 56 *)
-Theorem is_wf_shape_v_nil_thm : forall (x : v a) xs,
+Theorem is_wf_shape_v_nil_thm : forall {B} (x : v a) (xs : list (stcname * B)),
   xs = [] -> is_wf_shape xs (shape_of x) = is_wf_shape_v xs x.
 Proof.
-  intros x xs Hxs; apply Bool.eq_true_iff_eq; split; intros H.
+  intros B x xs Hxs; apply Bool.eq_true_iff_eq; split; intros H.
   - apply is_wf_shape_v_nil_step1; split; assumption.
   - apply is_wf_shape_of_v, H.
 Qed.
 
-Lemma ALOOKUP_DROP_not_none (k : N) (sctxt : list (stcname * struct_info)) nm :
+Lemma ALOOKUP_DROP_not_none {B} (k : N) (sctxt : list (stcname * B)) nm :
   ALOOKUP (DROP k sctxt) nm <> NONE -> ALOOKUP sctxt nm <> NONE.
 Proof.
   rewrite DROP_skipn; intros H Hn; apply H. apply ALOOKUP_None_iff in Hn; apply ALOOKUP_None_iff.
@@ -1346,10 +1346,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "is_wf_shape_v_drop" *)
-Theorem is_wf_shape_v_drop : forall k sctxt (x : v a),
+Theorem is_wf_shape_v_drop : forall {B} k (sctxt : list (stcname * B)) (x : v a),
   is_true (is_wf_shape_v (DROP k sctxt) x) -> is_true (is_wf_shape_v sctxt x).
 Proof.
-  intros k sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros H; [reflexivity| |].
+  intros B k sctxt x; induction x as [w|vs IH|nm vs IH] using v_nested_ind; intros H; [reflexivity| |].
   - rewrite is_wf_shape_v_RStruct in *. rewrite Forall_forall in *. intros y Hy; apply (IH y Hy); apply H; exact Hy.
   - rewrite is_wf_shape_v_NStruct in *. destruct H as [H1 H2]; split.
     + eapply ALOOKUP_DROP_not_none, H1.
@@ -1357,10 +1357,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "pan_primop_is_wf_shape_v" *)
-Theorem pan_primop_is_wf_shape_v : forall sctxt pop (args : list (v a)) value,
+Theorem pan_primop_is_wf_shape_v : forall {B} (sctxt : list (stcname * B)) pop (args : list (v a)) value,
   pan_primop pop args = SOME value -> is_true (is_wf_shape_v sctxt value).
 Proof.
-  intros sctxt [] args value; unfold pan_primop.
+  intros B sctxt [] args value; unfold pan_primop.
   destruct (_ && _); [|discriminate].
   destruct (backend_common.word_add_carry _ _ _); intros H; injection H as <-; reflexivity.
 Qed.
@@ -1806,7 +1806,7 @@ Proof.
   split; [exact He|split; assumption].
 Qed.
 
-Local Definition wf_res sc (res : option (result a)) : Prop :=
+Local Definition wf_res (sc : list (stcname * struct_info)) (res : option (result a)) : Prop :=
   match res with
   | SOME (Exception eid exn) => is_true (is_wf_shape_v sc exn)
   | SOME (Return retv) => is_true (is_wf_shape_v sc retv)
@@ -2014,14 +2014,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "exns_wf_evaluate_decls" *)
-Theorem exns_wf_evaluate_decls : forall s (ds : list (decl a)),
+Theorem exns_wf_evaluate_decls : forall {X} s (ds : list (decl a)) (s' : X),
   is_true (EVERY is_exn_decl ds) /\
   is_true (ALL_DISTINCT (MAP FST (exceptions ds))) /\
   is_true (EVERY (fun '(eid, sh) => ⌜FLOOKUP (eshapes s) eid = NONE⌝) (exceptions ds)) /\
   is_true (EVERY (is_wf_shape (structs s) ∘ SND) (exceptions ds)) ->
   evaluate_decls s ds = SOME (set_eshapes (eshapes s |++ exceptions ds) s).
 Proof.
-  intros s ds; revert s; induction ds as [|d ds IH]; intros s (He & D & F & W).
+  intros X s ds s'; revert s; induction ds as [|d ds IH]; intros s (He & D & F & W).
   - cbn. f_equal. destruct s; reflexivity.
   - cbn in He. apply Bool.andb_true_iff in He as [Hd He]. destruct d as [| |eid sh|]; try discriminate.
     cbn [exceptions MAP List.map FST fst ALL_DISTINCT EVERY] in D, F, W.

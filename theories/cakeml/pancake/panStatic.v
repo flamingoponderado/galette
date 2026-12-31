@@ -114,6 +114,10 @@ Proof. intros x y; unfold Decision; decide equality; apply decide; exact _. Defi
 (*! HOL "cakeml/pancake/panStaticScript.sml" "static_result" *)
 Definition static_result (A : Type) : Type := M A staterr staterr.
 
+(** [static_result] with any type of log messages: HOL infers this type for
+    the checks that log nothing. *)
+Abbreviation silent_result A L := (M A staterr L).
+
 (*! HOL "cakeml/pancake/panStaticScript.sml" "based" *)
 Inductive based : Type := Based | NotBased | Trusted | NotTrusted.
 
@@ -463,8 +467,7 @@ Definition sh_bd_branch (x y : shaped_based) : shaped_based :=
   if decide (x = y) then x else sh_bd_from_bd NotTrusted x.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "branch_loc_inf_def" *)
-Definition branch_loc_inf (vctxt x y : mlmap.map varname local_info)
-    : mlmap.map varname local_info :=
+Definition branch_loc_inf {K} (vctxt x y : mlmap.map K local_info) : mlmap.map K local_info :=
   let x' :=
     mlmap.mapWithKey (fun k v => {|
         vsh_bd :=
@@ -490,7 +493,7 @@ Definition branch_loc_inf (vctxt x y : mlmap.map varname local_info)
     |}) x' y'.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "seq_loc_inf_def" *)
-Definition seq_loc_inf (x y : mlmap.map varname local_info) : mlmap.map varname local_info :=
+Definition seq_loc_inf {K V} (x y : mlmap.map K V) : mlmap.map K V :=
   mlmap.union y x.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "sh_bd_to_str_def" *)
@@ -677,7 +680,7 @@ Definition primop_to_str (pop : primop) : mlstring :=
 (** ** Static check helpers *)
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_fun_name_def" *)
-Definition check_fun_name (ctxt : context) (fname : funname) : static_result func_info :=
+Definition check_fun_name {L} (ctxt : context) (fname : funname) : silent_result func_info L :=
   match mlmap.lookup ctxt.(funcs) fname with
   | None => error (ScopeErr
       (add_primitive_hint fname (get_scope_msg Fun ctxt.(loc) fname ctxt.(context_scope))))
@@ -685,29 +688,29 @@ Definition check_fun_name (ctxt : context) (fname : funname) : static_result fun
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_global_var_def" *)
-Definition check_global_var (ctxt : context) (vname : varname) : static_result global_info :=
+Definition check_global_var {L} (ctxt : context) (vname : varname) : silent_result global_info L :=
   match mlmap.lookup ctxt.(globals) vname with
   | None => error (ScopeErr (get_scope_msg Var ctxt.(loc) vname ctxt.(context_scope)))
   | Some v => return_ v
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_local_var_def" *)
-Definition check_local_var (ctxt : context) (vname : varname) : static_result local_info :=
+Definition check_local_var {L} (ctxt : context) (vname : varname) : silent_result local_info L :=
   match mlmap.lookup ctxt.(locals) vname with
   | None => error (ScopeErr (get_scope_msg Var ctxt.(loc) vname ctxt.(context_scope)))
   | Some v => return_ v
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_redec_var_def" *)
-Definition check_redec_var (ctxt : context) (vname : varname) : static_result unit :=
+Definition check_redec_var {E} (ctxt : context) (vname : varname) : M unit E staterr :=
   match mlmap.lookup ctxt.(locals) vname, mlmap.lookup ctxt.(globals) vname with
   | None, None => return_ tt
   | _, _ => log (WarningErr (get_redec_msg Var ctxt.(loc) vname ctxt.(context_scope)))
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_export_params_def" *)
-Fixpoint check_export_params (loc : mlstring) (scope : scope) (l : list (varname * shape))
-    : static_result unit :=
+Fixpoint check_export_params {L} (loc : mlstring) (scope : scope) (l : list (varname * shape))
+    : silent_result unit L :=
   match l with
   | [] => return_ tt
   | (vname, shape) :: ps =>
@@ -719,8 +722,8 @@ Fixpoint check_export_params (loc : mlstring) (scope : scope) (l : list (varname
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_operands_def" *)
-Fixpoint check_operands (ctxt : context) (op_str : mlstring) (l : list shaped_based)
-    : static_result based :=
+Fixpoint check_operands {L} (ctxt : context) (op_str : mlstring) (l : list shaped_based)
+    : silent_result based L :=
   match l with
   | [] => return_ NotBased
   | sb :: sbs =>
@@ -735,8 +738,8 @@ Fixpoint check_operands (ctxt : context) (op_str : mlstring) (l : list shaped_ba
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_primitive_args_def" *)
-Definition check_primitive_args (ctxt : context) (pop : primop) (sh_bds : list shaped_based)
-    : static_result shaped_based :=
+Definition check_primitive_args {L} (ctxt : context) (pop : primop) (sh_bds : list shaped_based)
+    : silent_result shaped_based L :=
   match pop with
   | AddCarry =>
       let op_str := primop_to_str AddCarry in
@@ -750,8 +753,8 @@ Definition check_primitive_args (ctxt : context) (pop : primop) (sh_bds : list s
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_func_args_def" *)
-Fixpoint check_func_args (ctxt : context) (fname : funname) (params : list (varname * shape))
-    (sh_bds : list shaped_based) : static_result unit :=
+Fixpoint check_func_args {L} (ctxt : context) (fname : funname) (params : list (varname * shape))
+    (sh_bds : list shaped_based) : silent_result unit L :=
   match params, sh_bds with
   | (p, s) :: ps, sb :: sbs =>
       if negb (sh_bd_has_shape s sb) then
@@ -773,9 +776,9 @@ Fixpoint check_func_args (ctxt : context) (fname : funname) (params : list (varn
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_struct_fields_def" *)
-Fixpoint check_struct_fields (ctxt : context) (sname : stcname)
+Fixpoint check_struct_fields {L} (ctxt : context) (sname : stcname)
     (fields : list (fldname * shape)) (fsbs : list (fldname * shaped_based))
-    : static_result unit :=
+    : silent_result unit L :=
   match fields, fsbs with
   | (fld, sh) :: fss, fsbs =>
       sb <-
@@ -808,12 +811,12 @@ Fixpoint check_struct_fields (ctxt : context) (sname : stcname)
 
 (** HOL [check_shape] (with the nested [check_shapes]); see
     [check_shape_def]. *)
-Fixpoint check_shape {A} (sctxt : list (stcname * A)) (loc : mlstring) (scope : scope)
-    (sh : shape) {struct sh} : static_result unit :=
+Fixpoint check_shape {A L} (sctxt : list (stcname * A)) (loc : mlstring) (scope : scope)
+    (sh : shape) {struct sh} : silent_result unit L :=
   match sh with
   | One => return_ tt
   | Comb shs =>
-      (fix check_shapes (shs : list shape) : static_result unit :=
+      (fix check_shapes (shs : list shape) : silent_result unit L :=
          match shs with
          | [] => return_ tt
          | sh :: shs =>
@@ -827,8 +830,8 @@ Fixpoint check_shape {A} (sctxt : list (stcname * A)) (loc : mlstring) (scope : 
       end
   end.
 
-Fixpoint check_shapes {A} (sctxt : list (stcname * A)) (loc : mlstring) (scope : scope)
-    (shs : list shape) : static_result unit :=
+Fixpoint check_shapes {A L} (sctxt : list (stcname * A)) (loc : mlstring) (scope : scope)
+    (shs : list shape) : silent_result unit L :=
   match shs with
   | [] => return_ tt
   | sh :: shs =>
@@ -837,16 +840,16 @@ Fixpoint check_shapes {A} (sctxt : list (stcname * A)) (loc : mlstring) (scope :
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_shape_def" *)
-Theorem check_shape_def {A} : forall (sctxt : list (stcname * A)) loc scope shs nm sh,
-  check_shape sctxt loc scope One = return_ tt /\
-  check_shape sctxt loc scope (Comb shs) = check_shapes sctxt loc scope shs /\
-  check_shape sctxt loc scope (Named nm) =
+Theorem check_shape_def {A L} : forall (sctxt : list (stcname * A)) loc scope shs nm sh,
+  check_shape (L := L) sctxt loc scope One = return_ tt /\
+  check_shape (L := L) sctxt loc scope (Comb shs) = check_shapes sctxt loc scope shs /\
+  check_shape (L := L) sctxt loc scope (Named nm) =
     (match ALOOKUP sctxt nm with
      | Some flds => return_ tt
      | None => error (ScopeErr (get_scope_msg Stc loc nm scope))
      end) /\
-  check_shapes sctxt loc scope [] = return_ tt /\
-  check_shapes sctxt loc scope (sh :: shs) =
+  check_shapes (L := L) sctxt loc scope [] = return_ tt /\
+  check_shapes (L := L) sctxt loc scope (sh :: shs) =
     (check_shape sctxt loc scope sh ;;
      check_shapes sctxt loc scope shs).
 Proof.
@@ -856,8 +859,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "check_id_shapes_def" *)
-Fixpoint check_id_shapes {A} (sctxt : list (stcname * A)) (loc : mlstring)
-    (scope : scope) (l : list (mlstring * shape)) : static_result unit :=
+Fixpoint check_id_shapes {A L} (sctxt : list (stcname * A)) (loc : mlstring)
+    (scope : scope) (l : list (mlstring * shape)) : silent_result unit L :=
   match l with
   | [] => return_ tt
   | (id, shape) :: ids =>
@@ -1979,8 +1982,8 @@ Fixpoint static_check_decls {a : N} (fctxt : mlmap.map funname func_info)
   end.
 
 (*! HOL "cakeml/pancake/panStaticScript.sml" "static_check_names_def" *)
-Fixpoint static_check_names {a : N} (sctxt : list (stcname * struct_info))
-    (l : list (decl a)) : static_result (list (stcname * struct_info)) :=
+Fixpoint static_check_names {L} {a : N} (sctxt : list (stcname * struct_info))
+    (l : list (decl a)) : silent_result (list (stcname * struct_info)) L :=
   match l with
   | [] => return_ sctxt
   | Name name flds :: decls =>

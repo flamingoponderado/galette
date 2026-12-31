@@ -75,7 +75,7 @@ Definition prog_if (cmp : cmp) (p q : list (prog a)) (e e' : exp a) (n m : N) (l
     If cmp n (Reg m) (Assign n (Const (n2w 1))) (Assign n (Const (n2w 0))) (list_insert [n; m] l)].
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "compile_crepop_def" *)
-Definition compile_crepop (op : crepop) (target : architecture) (x y tmp : N) (l : num_set)
+Definition compile_crepop {L} (op : crepop) (target : architecture) (x y tmp : N) (l : L)
     : list (prog a) * N :=
   match op with
   | crepLang.Mul =>
@@ -211,7 +211,7 @@ Qed.
 Definition gen_temps (n l : N) : list N := GENLIST (fun x => n + x) l.
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "rt_var_def" *)
-Definition rt_var (fm : fmap N N) (v : option N) (n mx : N) : N :=
+Definition rt_var {K} (fm : fmap K N) (v : option K) (n mx : N) : N :=
   match v with
   | None => n
   | Some v =>
@@ -222,7 +222,7 @@ Definition rt_var (fm : fmap N N) (v : option N) (n mx : N) : N :=
   end.
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "rt_vars_def" *)
-Definition rt_vars (fm : fmap N N) (vs : list N) (mx : N) : list N :=
+Definition rt_vars {K} (fm : fmap K N) (vs : list K) (mx : N) : list N :=
   match OPT_MMAP (FLOOKUP fm) vs with
   | None => [mx + 1]
   | Some m => m
@@ -334,7 +334,7 @@ Definition mk_ctxt (target : architecture) (vmap : fmap N N) (fs : fmap mlstring
   {| vars := vmap; funcs := fs; vmax := vmax; target := target |}.
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "make_vmap_def" *)
-Definition make_vmap (params : list N) : fmap N N :=
+Definition make_vmap {K} `{EqDecision K} (params : list K) : fmap K N :=
   FUPDATE_LIST FEMPTY (ZIP (params, GENLIST combin.I (LENGTH params))).
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "comp_func_def" *)

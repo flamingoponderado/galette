@@ -78,8 +78,8 @@ Context {a : N} {ffi_t : Type}.
 Local Open Scope word_scope.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "disjoint_globals_def" *)
-Definition disjoint_globals (top_addr : word a) (cglobals : fmap varname (shape * word a))
-    (globals : fmap varname (v a)) : Prop :=
+Definition disjoint_globals {K V} (top_addr : word a) (cglobals : fmap K (shape * word a))
+    (globals : fmap K V) : Prop :=
   forall v0 v' sh addr sh' addr',
     v0 <> v' /\ is_true (IS_SOME (FLOOKUP globals v0)) /\ is_true (IS_SOME (FLOOKUP globals v')) /\
     FLOOKUP cglobals v0 = SOME (sh, addr) /\
@@ -710,12 +710,12 @@ Qed.
 Ltac sframe H := eapply (state_rel_frame _ _ _ _ _ _ _ H); try reflexivity.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_res_var" *)
-Theorem state_rel_res_var : forall l ctxt s t s' t' v0 v',
+Theorem state_rel_res_var : forall {ffi_u} l ctxt s t (s' t' : state a ffi_u) v0 v',
   state_rel l ctxt s t /\ state_rel true ctxt s' t' ->
   state_rel l ctxt (set_locals (res_var (locals s) (v0, FLOOKUP (locals s') v')) s)
                    (set_locals (res_var (locals t) (v0, FLOOKUP (locals t') v')) t).
 Proof.
-  intros l ctxt s t s' t' v0 v' [H H']. pose proof H as Hc. destruct Hc as (_ & Hl & _ & _ & _ & Hck & _ & _ & _ & _ & _ & _ & _ & Hf & _).
+  intros ffi_u l ctxt s t s' t' v0 v' [H H']. pose proof H as Hc. destruct Hc as (_ & Hl & _ & _ & _ & Hck & _ & _ & _ & _ & _ & _ & _ & Hf & _).
   destruct H' as (_ & Hl' & _).
   sframe H; cbn; [|exact Hck|exact Hf]. intros Hls. rewrite (Hl Hls), (Hl' eq_refl). reflexivity.
 Qed.
@@ -806,11 +806,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_lookup_code" *)
-Theorem state_rel_lookup_code : forall ls ctxt s t fname (args : list (v a)) prog newlocals,
+Theorem state_rel_lookup_code : forall {b : N} ls ctxt s t fname (args : list (v b)) prog newlocals,
   state_rel ls ctxt s t /\ lookup_code (code s) fname args = SOME (prog, newlocals) ->
   lookup_code (code t) fname args = SOME (compile ctxt prog, newlocals).
 Proof.
-  intros ls ctxt s t fname args prog newlocals [Hr H].
+  intros b ls ctxt s t fname args prog newlocals [Hr H].
   destruct Hr as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hc & _).
   unfold lookup_code in *. destruct (FLOOKUP (code s) fname) as [[vs [p rs]]|] eqn:E; [|discriminate].
   rewrite (Hc _ _ _ _ E). destruct (_ && _); [|discriminate]. injection H as <- <-. reflexivity.
@@ -1004,8 +1004,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "res_var_FEMPTY" *)
-Theorem res_var_FEMPTY : forall n, res_var (FEMPTY : fmap varname (v a)) (n, NONE) = FEMPTY.
-Proof. intros n; apply fmap_ext; intros k. rewrite FLOOKUP_pan_res_var_thm. destruct (decide _); reflexivity. Qed.
+Theorem res_var_FEMPTY : forall {K V} `{EqDecision K} n, res_var (FEMPTY : fmap K V) (n, NONE) = FEMPTY.
+Proof. intros K V dK n; apply fmap_ext; intros k. rewrite FLOOKUP_pan_res_var_thm. destruct (decide _); reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "OPT_MMAP_eval_fresh_var" *)
 Theorem OPT_MMAP_eval_fresh_var : forall s (es : list (exp a)) n w,
@@ -1364,12 +1364,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "evaluate_unchanged_local" *)
-Theorem evaluate_unchanged_local : forall z (v0 : v a) (p : prog a) (s : state a ffi_t) res s',
+Theorem evaluate_unchanged_local : forall {X} z (v0 : X) (p : prog a) (s : state a ffi_t) res s',
   ~ is_true (MEM z (free_var_ids p)) /\ evaluate (p, s) = (res, s') /\ is_true (good_res res) /\
   res <> SOME Error ->
   FLOOKUP (locals s') z = FLOOKUP (locals s) z.
 Proof.
-  intros z v0 p s res s' (Hz & H & Hg & Hn). rewrite MEM_is_true_In in Hz.
+  intros X z v0 p s res s' (Hz & H & Hg & Hn). rewrite MEM_is_true_In in Hz.
   destruct (ev_fresh (p, s) res s' z (FLOOKUP (locals s) z) Hz H) as (L & E & HL).
   cbn [fst snd] in E. rewrite res_var_self in E.
   replace (set_locals (locals s) s) with s in E by (destruct s; reflexivity).
@@ -2138,53 +2138,54 @@ Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "fperm_code_def" *)
-Definition fperm_code (f g : mlstring) (code0 : fmap funname (list (varname * shape) * (prog a * shape)))
-    : fmap funname (list (varname * shape) * (prog a * shape)) :=
+Definition fperm_code {P R} `{Inhabited P} `{Inhabited R} (f g : mlstring)
+    (code0 : fmap funname (P * (prog a * R))) : fmap funname (P * (prog a * R)) :=
   FUN_FMAP ((I ## (fperm f g ## I)) ∘ THE ∘ FLOOKUP code0 ∘ fperm_name f g)
            (PREIMAGE (fperm_name f g) (FDOM code0)).
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "fperm_name_cancel" *)
-Theorem fperm_name_cancel : forall f g name, fperm_name f g (fperm_name f g name) = name.
+Theorem fperm_name_cancel : forall {A} `{EqDecision A} (f g name : A), fperm_name f g (fperm_name f g name) = name.
 Proof.
-  intros f g name. unfold fperm_name.
+  intros A dA f g name. unfold fperm_name.
   destruct (decide (f = name)), (decide (g = name)); cbn beta iota;
   repeat (match goal with |- context [decide ?P] => destruct (decide P) end; cbn beta iota);
     subst; try reflexivity; try congruence.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "fperm_name_cong" *)
-Theorem fperm_name_cong : forall f g x y, fperm_name f g x = fperm_name f g y <-> x = y.
+Theorem fperm_name_cong : forall {A} `{EqDecision A} (f g x y : A), fperm_name f g x = fperm_name f g y <-> x = y.
 Proof.
-  intros f g x y; split; [|intros ->; reflexivity].
+  intros A dA f g x y; split; [|intros ->; reflexivity].
   intros H. rewrite <- (fperm_name_cancel f g x), <- (fperm_name_cancel f g y), H. reflexivity.
 Qed.
 
-Lemma fperm_code_finite f g (code0 : fmap funname (list (varname * shape) * (prog a * shape))) :
+Lemma fperm_code_finite {V} f g (code0 : fmap funname V) :
   FINITE (PREIMAGE (fperm_name f g) (FDOM code0)).
 Proof. apply FINITE_PREIMAGE. split; [apply fperm_name_cong|apply FDOM_FINITE]. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "FLOOKUP_fperm_code" *)
-Theorem FLOOKUP_fperm_code : forall f g code0 name,
+Theorem FLOOKUP_fperm_code : forall {P R} `{Inhabited P} `{Inhabited R} f g (code0 : fmap funname (P * (prog a * R))) name,
   FLOOKUP (fperm_code f g code0) (fperm_name f g name) =
   OPTION_MAP (I ## (fperm f g ## I)) (FLOOKUP code0 name).
 Proof.
-  intros f g code0 name. unfold fperm_code. rewrite FLOOKUP_FUN_FMAP by apply fperm_code_finite.
+  intros P R iP iR f g code0 name. unfold fperm_code. rewrite FLOOKUP_FUN_FMAP by apply fperm_code_finite.
   destruct (classical_dec _) as [Hi|Hn]; unfold PREIMAGE, FDOM, pred_set.IN in *; rewrite fperm_name_cancel in *.
   - destruct (FLOOKUP code0 name) as [x|]; [reflexivity|contradiction Hi; reflexivity].
   - destruct (FLOOKUP code0 name) as [x|]; [|reflexivity]. exfalso; apply Hn; discriminate.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "FLOOKUP_fperm_code'" *)
-Theorem FLOOKUP_fperm_code' : forall f g code0 name,
+Theorem FLOOKUP_fperm_code' : forall {P R} `{Inhabited P} `{Inhabited R} f g (code0 : fmap funname (P * (prog a * R))) name,
   FLOOKUP (fperm_code f g code0) name =
   OPTION_MAP (I ## (fperm f g ## I)) (FLOOKUP code0 (fperm_name f g name)).
 Proof.
-  intros f g code0 name. rewrite <- (fperm_name_cancel f g name) at 1. apply FLOOKUP_fperm_code.
+  intros P R iP iR f g code0 name. rewrite <- (fperm_name_cancel f g name) at 1. apply FLOOKUP_fperm_code.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "fperm_code_FEMPTY" *)
-Theorem fperm_code_FEMPTY : forall f g, fperm_code f g FEMPTY = FEMPTY.
-Proof. intros f g. apply fmap_ext; intros k. rewrite FLOOKUP_fperm_code'. reflexivity. Qed.
+Theorem fperm_code_FEMPTY : forall {P R} `{Inhabited P} `{Inhabited R} f g,
+  fperm_code f g (FEMPTY : fmap funname (P * (prog a * R))) = FEMPTY.
+Proof. intros P R iP iR f g. apply fmap_ext; intros k. rewrite FLOOKUP_fperm_code'. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "fperm_decs_append" *)
 Theorem fperm_decs_append : forall f g (xs ys : list (decl a)),
@@ -2213,11 +2214,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "lookup_code_fperm_code" *)
-Theorem lookup_code_fperm_code : forall f g code0 name (args : list (v a)),
+Theorem lookup_code_fperm_code : forall {Nm R} {b : N} `{EqDecision Nm} `{Inhabited R} f g
+    (code0 : fmap funname (list (Nm * shape) * (prog a * R))) name (args : list (v b)),
   lookup_code (fperm_code f g code0) (fperm_name f g name) args =
   OPTION_MAP (fperm f g ## I) (lookup_code code0 name args).
 Proof.
-  intros f g code0 name args. unfold lookup_code. rewrite FLOOKUP_fperm_code.
+  intros Nm R b dN iR f g code0 name args. unfold lookup_code. rewrite FLOOKUP_fperm_code.
   destruct (FLOOKUP code0 name) as [[vs [p r]]|]; [|reflexivity]. cbn.
   destruct (_ && _); reflexivity.
 Qed.
@@ -3838,7 +3840,7 @@ Proof.
   unfold compile_top in Hwf |- *. rewrite EA in Hwf |- *. cbn zeta in Hwf |- *.
   rewrite dec_shapes_fperm_decs, dec_shapes_resort_decls_def in Hwf |- *. rewrite Hc in Hwf |- *.
   rewrite evaluate_decls_append.
-  rewrite (exns_wf_evaluate_decls s nexns).
+  rewrite (exns_wf_evaluate_decls s nexns s).
   2: { rewrite Ex. split; [|split; [exact D|split; [exact F|exact W]]].
        rewrite (compile_decs_exns_are_exns _ _ _ _ _ _ Hc). apply EVERY_FILTER_self. }
   rewrite EVERY_app_ in Hwf. apply Bool.andb_true_iff in Hwf as [_ Hwf].
@@ -3922,7 +3924,7 @@ Proof.
   - exact IH.
 Qed.
 
-Lemma fperm_name_self f g : fperm_name f g f = g.
+Lemma fperm_name_self (f g : mlstring) : fperm_name f g f = g.
 Proof. unfold fperm_name. destruct (decide (f = f)) as [|C]; [reflexivity|contradiction C; reflexivity]. Qed.
 
 Lemma sr_code_locals ls ctxt s t C :

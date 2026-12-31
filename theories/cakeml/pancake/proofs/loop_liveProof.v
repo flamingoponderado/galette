@@ -175,11 +175,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/loop_liveProofScript.sml" "eval_lemma'" *)
-Theorem eval_lemma' : forall locals s (exp : exp a) w (l : num_set),
+Theorem eval_lemma' : forall {X} locals s (exp : exp a) w (l : X),
   eval s exp = SOME w /\ subspt (loopSem.locals s) locals ->
   eval (set_locals locals s) exp = SOME w.
 Proof.
-  intros L s e w l [H Hs]. apply eval_touched; [|exact H].
+  intros X L s e w l [H Hs]. apply eval_touched; [|exact H].
   intros k y _ Hk. rewrite subspt_lookup in Hs. exact (Hs k y Hk).
 Qed.
 
@@ -259,9 +259,9 @@ Proof.
   destruct (classical_dec _) as [_|Hn]; [reflexivity|contradiction].
 Qed.
 
-Lemma cut_agree live (X l0 : num_set) t (n : spt (word_loc a)) res t1 :
+Lemma cut_agree (live X l0 : num_set) t (n : spt (word_loc a)) res t1 :
   (forall k, domain X k <-> domain l0 k /\ domain live k) ->
-  cut_res live (NONE, t) = (res, t1) -> res <> SOME Error -> agree X (locals t) n ->
+  cut_res (b := a) live (NONE, t) = (res, t1) -> res <> SOME Error -> agree X (locals t) n ->
   exists nl, cut_res X (NONE, set_locals n t) = (res, set_locals nl t1) /\
     (res = NONE -> agree l0 (locals t1) nl) /\ (res <> NONE -> nl = locals t1).
 Proof.
@@ -653,7 +653,7 @@ Proof.
     + destruct (ALL_DISTINCT ns) eqn:Ead; cbn [negb] in H; [|injection H as <- _; congruence].
       destruct (cut_res lr (NONE, s)) as [cr s'] eqn:Ecut.
       (* the continuation after a returning call with a handler *)
-      assert (Hcont : forall pp pp' lp t0 nl lo' (t1 : state a ffi_t) res1,
+      assert (Hcont : forall pp pp' lp t0 nl (lo' : num_set) (t1 : state a ffi_t) res1,
                  eval_lt (pp, t0) (Call (SOME (ns, lr)) dest args handler, s) ->
                  shrink lt pp l0 = (pp', lp) -> agree lp (locals t0) nl ->
                  cut_res lo' (evaluate (pp, t0)) = (res1, t1) -> res1 <> SOME Error ->
