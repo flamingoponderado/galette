@@ -366,8 +366,8 @@ Theorem is_valid_value_defs : forall {b c : N},
 Proof. intros. split; reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "kvar_defs2" *)
-Theorem kvar_defs2 : forall {b c : N},
-  ((forall (s : state a ffi_t) vk v0 (value : v c),
+Theorem kvar_defs2 : forall {b c : N} {F : Type},
+  ((forall (s : state a F) vk v0 (value : v c),
       panSem.is_valid_value s vk v0 value =
       match panSem.lookup_kvar vk v0 s with NONE => false | SOME w => bool_decide (shape_of value = shape_of w) end) /\
    (forall (s : bstate a) vk v0 (value : v b),
@@ -1288,6 +1288,19 @@ Succeed Definition h_prog_seq_bool (s : bstate 64)
     : itree (nat + (option (result 32) * bstate 64)) ((bool * bstate 64) + nat) (bool + (option (result 32) * bstate 64)) :=
   h_prog_seq true false s.
 Succeed Definition is_valid_value_32_64 (s : bstate 64) vk x (value : v 32) : bool := is_valid_value s vk x value.
+(** The first [is_valid_value] conjunct of [kvar_defs2] has its own FFI type. *)
+Succeed Definition kvar_defs2_bool_nat :
+    (forall (s : state 64 bool) vk v0 (value : v 32),
+       panSem.is_valid_value s vk v0 value =
+       match panSem.lookup_kvar vk v0 s with
+       | NONE => false
+       | SOME w => bool_decide (shape_of value = shape_of w)
+       end) /\
+    (forall vk v0 value (s : state 64 nat),
+       panSem.set_kvar vk v0 value s =
+       match vk with Local => panSem.set_var v0 value s | Global => panSem.set_global v0 value s end) :=
+  let K := @kvar_defs2 64 nat 16 32 bool in
+  conj (proj1 (proj1 K)) (proj1 (proj1 (proj2 K))).
 
 (** ** Equations of [mrec h_prog] *)
 
