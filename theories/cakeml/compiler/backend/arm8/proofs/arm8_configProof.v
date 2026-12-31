@@ -31,7 +31,7 @@ From Galette.HOL.src.pred_set.src Require Import pred_set.
 From Galette.HOL.src.finite_maps Require Import sptree.
 From Galette.HOL.examples.l3_machine_code.arm8.model Require Import arm8.
 From Galette.cakeml.misc Require Import misc.
-From Galette.cakeml.compiler.encoders.asm Require Import asm asmProps.
+From Galette.cakeml.compiler.encoders.asm Require Import asm asmProps encoderLib.
 From Galette.cakeml.compiler.encoders.arm8 Require Import arm8_target.
 From Galette.cakeml.compiler.encoders.arm8.proofs Require Import arm8_targetProof.
 From Galette.cakeml.compiler.backend Require Import

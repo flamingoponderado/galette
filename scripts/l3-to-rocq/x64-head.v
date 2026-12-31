@@ -41,7 +41,13 @@
 
     Hand edits: the recursive [readPrefix] is defined by structural recursion
     on the instruction stream and HOL's equation is the tagged [_def]
-    theorem.
+    theorem.  Its test [group IN s] on an arbitrary set is decided
+    classically, so [x64_decode] does not compute on a stream that starts
+    with a legacy prefix byte (the proofs rewrite [readPrefixes] first).
+
+    [x64_decode] is one very large case analysis in HOL.  The generator
+    splits it: the subterms are the auxiliary definitions [x64_decode_1],
+    [x64_decode_2], ... (untagged), and unfolding them gives HOL's term.
 
     The floating-point instructions use [machine_ieee], whose arithmetic
     results are unspecified in Galette ([ARB]; see that file).  They are not

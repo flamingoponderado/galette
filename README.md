@@ -20,10 +20,10 @@ Two properties are the point of the port:
    tagged with the HOL declaration it translates, and one HOL declaration
    has at most one translation (`scripts/check-hol-refs.py`).
 2. **Same bytes**: the extracted compiler reproduces the output of
-   `cake --pancake --target=riscv` and `cake --pancake --target=arm8` byte for
-   byte (for RISC-V, the oracle digests are those recorded in Flapjack's
-   parity fixtures; for ARMv8, a live run of `cake` and Flapjack's ARMv8
-   goldens).
+   `cake --pancake` with `--target=riscv`, `--target=arm8` and `--target=x64`
+   byte for byte (for RISC-V, the oracle digests are those recorded in
+   Flapjack's parity fixtures; for ARMv8 and x86-64, a live run of `cake` and
+   Flapjack's goldens).
 
 Contributor conventions are in [AGENTS.md](AGENTS.md). What the proofs and
 tests do and do not establish is in [docs/SOUNDNESS.md](docs/SOUNDNESS.md).
@@ -61,14 +61,15 @@ stdin:
     dune build ./extraction/galette.exe
     ./_build/default/extraction/galette.exe --pancake --target=riscv < prog.pnk > prog.S
     ./_build/default/extraction/galette.exe --pancake --target=arm8  < prog.pnk > prog.S
+    ./_build/default/extraction/galette.exe --pancake --target=x64   < prog.pnk > prog.S
 
 For example:
 
     printf 'fun 1 main() { return 7; }' \
       | ./_build/default/extraction/galette.exe --pancake --target=riscv > ret7.S
 
-`--target=riscv` (RV64) or `--target=arm8` (AArch64) is required; x64 and
-mips are rejected. Other `cake` options (`--help`, `--version`,
+`--target=riscv` (RV64), `--target=arm8` (AArch64) or `--target=x64`
+(x86-64) is required; mips is rejected. Other `cake` options (`--help`, `--version`,
 `--explore`, `--main_return=`, `--no_warn`, ...) behave as in `cake`.
 Warnings go to stderr. On an error, the message (starting `###`) goes to
 stderr and the exit code is 1.
@@ -143,17 +144,18 @@ definitions it uses. To check its axioms:
 
 The encoder theorems that discharge its target-specific part are
 `riscv_encoder_correct`
-([`riscv_targetProof.v`](theories/cakeml/compiler/encoders/riscv/proofs/riscv_targetProof.v))
-and `arm8_encoder_correct`
-([`arm8_targetProof.v`](theories/cakeml/compiler/encoders/arm8/proofs/arm8_targetProof.v)).
+([`riscv_targetProof.v`](theories/cakeml/compiler/encoders/riscv/proofs/riscv_targetProof.v)),
+`arm8_encoder_correct`
+([`arm8_targetProof.v`](theories/cakeml/compiler/encoders/arm8/proofs/arm8_targetProof.v))
+and `x64_encoder_correct`
+([`x64_targetProof.v`](theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v)).
 As in HOL, the theorem is stated for `compile_prog_max` (defined in the same
 file). It runs the Pancake-to-bytes passes and also returns the static stack
 bound. It is not literally the function `compiler_main` calls
 (`pan_to_target.compile_prog`, which also moves `main` first and records
 function names for the output), and the parser, the assembly printer and the
 command-line driver are outside it. [docs/SOUNDNESS.md](docs/SOUNDNESS.md)
-lists this and the other limitations, e.g. that the theorem is not yet
-instantiated with the concrete RISC-V or ARMv8 configuration.
+lists this and the other limitations.
 
 ## Dependencies
 
@@ -175,7 +177,7 @@ choice and extensionality axioms in `theories/Base.v`.
 
 The semantics and proofs needed by that theorem are ported, including
 Pancake, crep, loop, word, stack, lab, assembly and target semantics, and the
-needed L3 RISC-V model definitions. This does not mean every declaration in
+needed definitions of the L3 machine models. This does not mean every declaration in
 every upstream library has been ported; see [the progress inventory](docs/PROGRESS.md)
 for the remaining omissions.
 
@@ -214,23 +216,40 @@ encoder's correctness theorem `arm8_encoder_correct`
 ([`arm8_targetProof.v`](theories/cakeml/compiler/encoders/arm8/proofs/arm8_targetProof.v))
 is proved with HOL's statement.
 
-**Configurations: the hypotheses about them are proved for both targets.**
-HOL's `riscv_configProof` and `arm8_configProof` are ported, so
-`backend_config_ok`, `mc_conf_ok` and `mc_init_ok` hold for the RISC-V and ARMv8
-configurations, including the variants Pancake compiles with
-(`riscv_pancake_config.v`, `arm8_pancake_config.v`). There is no separate
-corollary of `pan_to_target_compile_semantics` for either target yet.
+**x86-64 compiler: byte-identical to `cake --pancake --target=x64`.** The
+x86-64 backend (L3 `x64` model generated from HOL's `x64Theory` by
+`scripts/l3-to-rocq`, `x64_target` encoder, `x64_config`, `export_x64`)
+matches a live run of `cake` (stdout, stderr and exit code) on the 166 corpus
+programs and Flapjack's 24 x86-64 programs:
+
+    CAKE=PATH/cake python3 scripts/parity.py --target=x64      # 190 identical
+
+The encoder's correctness theorem `x64_encoder_correct` is proved with HOL's
+statement, including the floating-point instructions (whose arithmetic is
+unspecified in Galette). [docs/X64.md](docs/X64.md) describes the port.
+
+**Configurations: the hypotheses about them are proved for all three targets.**
+HOL's `riscv_configProof`, `arm8_configProof` and `x64_configProof` are
+ported, so `backend_config_ok`, `mc_conf_ok` and `mc_init_ok` hold for the
+three configurations, including the variants Pancake compiles with
+(`riscv_pancake_config.v`, `arm8_pancake_config.v`, `x64_pancake_config.v`).
+Corollaries of `pan_to_target_compile_semantics` with these hypotheses
+discharged are in
+[`pan_to_targetProof/`](theories/cakeml/pancake/proofs/pan_to_targetProof)
+(`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`).
 
 Every compiler definition on the `compile_pancake_64` path is ported from
 HOL (parser, static checker, Pancake passes, word/stack/lab backend,
-register allocation, assembler, RISC-V and ARMv8 encoders, exporters) and
+register allocation, assembler, RISC-V, ARMv8 and x86-64 encoders, exporters) and
 tagged.
 
-**Review: complete for all tagged declarations.** All 8,570 tags in
+**Review: complete for all tagged declarations.** All 8,873 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,339 are `reviewed_exact`, 231 are
+line by line with HOL: 8,619 are `reviewed_exact`, 254 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
-are recorded in the manifest and the corresponding file headers.
+are recorded in the manifest and the corresponding file headers. The
+generated x86-64 model was compared partly by script and by evaluation against
+HOL, as each row's note says.
 
 Remaining work includes unported library declarations and a faithful port
 of HOL's floating-point theories (`machine_ieee`/`binary_ieee`). The current

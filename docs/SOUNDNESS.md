@@ -12,23 +12,17 @@ result of a complete audit.
 ## Scope
 
 Galette ports the CakeML Pancake compiler and its correctness theorems from
-HOL4 to Rocq, for two backends: RISC-V (RV64, `--target=riscv`) and ARMv8
-(AArch64, `--target=arm8`). The reference is the HOL4 source pinned by the
+HOL4 to Rocq, for three backends: RISC-V (RV64, `--target=riscv`), ARMv8
+(AArch64, `--target=arm8`) and x86-64 (`--target=x64`). The reference is the HOL4 source pinned by the
 Flapjack checkout (`../flapjack/cakeml`, `../flapjack/HOL`). Other CakeML
-backends (x64, mips, ag32, and the ASL-based `arm8_asl` target) and the
+backends (mips, ag32, and the ASL-based `arm8_asl` target) and the
 CakeML source-language compiler are out of scope.
 
-For x86-64, Galette has only the compiler configuration
-(`x64_config.v`) and the assembly export (`export_x64.v`), ported as
-definitions. There is no x64 target, machine model or encoder theorem, and
-`--target=x64` is rejected; nothing below relies on them. See
-[docs/X64.md](X64.md).
-
-The two backends are not on the same footing. The top-level theorem is
-generic in the target, and for both targets the encoder theorem is proved.
-For neither target is the theorem instantiated with the concrete
-configuration (limitation 2), and both machine models are L3 models rather
-than the vendors' specifications (limitation 4).
+The top-level theorem is generic in the target. For each target the encoder
+theorem is proved and the theorem is instantiated with the configuration
+Pancake compiles with (limitation 2). The machine models are L3 models rather
+than the vendors' specifications (limitation 4). [docs/X64.md](X64.md)
+describes the x86-64 port.
 
 ## What is checked
 
@@ -43,18 +37,27 @@ than the vendors' specifications (limitation 4).
   HOL's classical logic with choice and extensionality.
 - **Encoders.** `riscv_encoder_correct`
   (`theories/cakeml/compiler/encoders/riscv/proofs/riscv_targetProof.v`) is
-  proved against the ported L3 RISC-V model, and `arm8_encoder_correct`
+  proved against the ported L3 RISC-V model, `arm8_encoder_correct`
   (`theories/cakeml/compiler/encoders/arm8/proofs/arm8_targetProof.v`)
-  against the ported L3 ARMv8 model. Both have HOL's statements and use only
-  the `Base.v` axioms. Both proofs are new Rocq proofs; they follow HOL's
-  structure but are not line-by-line translations of HOL's tactics.
+  against the ported L3 ARMv8 model, and `x64_encoder_correct`
+  (`theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v`) against
+  the ported L3 x86-64 model. They have HOL's statements and use only the
+  `Base.v` axioms. They are new Rocq proofs; they follow HOL's structure but
+  are not line-by-line translations of HOL's tactics. `x64_encoder_correct`
+  covers floating-point instructions, but their arithmetic is an unspecified
+  stand-in in Galette on both sides (see below), so for them it says only that
+  the machine applies the same operation to the same operands.
 - **Bookkeeping.** `scripts/check-hol-refs.py --kernel` checks that every
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
   that every tagged Rocq name exists in the compiled library.
-- **Review.** Every one of the 8,570 tagged declarations in
+- **Review.** Every one of the 8,873 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  8,339 are `reviewed_exact` and 231 are `documented_mismatch`.
+  8,619 are `reviewed_exact` and 254 are `documented_mismatch`. For the
+  generated L3 x86-64 model, definitions without a case analysis were compared
+  by script with the raw L3 source, and `x64_decode`, `encode` and
+  `encode_sse` by evaluating about 12,000 inputs in HOL and in Rocq; the notes
+  say which method was used.
 - **Parity.** The extracted compiler reproduces the stdout of
   `cake --pancake --target=riscv` byte for byte on the 166 programs of
   Flapjack's parity corpus (`scripts/parity.py`, against recorded digests),
@@ -64,7 +67,9 @@ than the vendors' specifications (limitation 4).
   compared with a live run of `cake` (stdout, stderr and exit code;
   `scripts/parity.py --target=arm8`), and the output on Flapjack's 15 ARMv8
   programs (`scripts/arm8/parity`) is compared with Flapjack's recorded
-  `cake` output.
+  `cake` output. For `--target=x64` the 166 programs and Flapjack's 24 x86-64
+  programs are compared with a live run of `cake` in the same way; the guest
+  builds have not been compared for this target.
 
 ## HOL-to-Rocq trust boundary
 
@@ -85,13 +90,13 @@ HOL types are represented by fixed Rocq carriers (AGENTS.md): `num` as `N`,
 the standard reading of the HOL types, but their agreement with HOL is a
 reviewed assumption, not a theorem.
 
-The 231 `documented_mismatch` rows each carry a note in the manifest and in
+The 254 `documented_mismatch` rows each carry a note in the manifest and in
 the file header. The main groups are:
 
 - **Floating point.** HOL's `machine_ieee`/`binary_ieee` are not ported. The
   floating-point operations of word, stack and assembly semantics, and the
-  floating-point instructions of the L3 RISC-V model (`dfn'FADD_D` and
-  others), use `ARB` stand-ins for the IEEE-754 operations. Pancake never
+  floating-point instructions of the L3 RISC-V and x86-64 models
+  (`dfn'FADD_D`, `sse_binop64` and others), use `ARB` stand-ins for the IEEE-754 operations. Pancake never
   emits floating-point instructions, so the compiler and the top-level
   theorem do not depend on their values.
 - **Unspecified HOL values.** Where HOL leaves a value unspecified
@@ -109,8 +114,8 @@ the file header. The main groups are:
   predicates are `Prop`-valued instead of `bool`-valued, and HOL's local
   `word_cse` tests are proved at width 64 only.
 - **Tuple nesting.** `riscv_proj` returns a left-nested tuple where HOL's is
-  right-nested. (`arm8_proj` and the L3 ARMv8 model keep HOL's
-  right-nested tuples.)
+  right-nested. (`arm8_proj`, `x64_proj` and the L3 ARMv8 and
+  x86-64 models keep HOL's right-nested tuples.)
 
 The L3 ARMv8 model (`theories/HOL/examples/l3_machine_code/arm8/model/arm8.v`,
 about 1,600 lines) is not hand-translated: `scripts/l3-to-rocq` prints it
@@ -123,6 +128,11 @@ count) and `CountTrailing` (with `dimindex + 1` steps of fuel, which is
 proved sufficient). HOL's `boolify32` (generated on demand by HOL's
 `bitstringLib`) is an untagged helper.
 
+The L3 x86-64 model (`theories/HOL/examples/l3_machine_code/x64/model/x64.v`)
+is printed from `x64Theory` in the same way. `readPrefix` is written by hand
+(its equation is tagged), and the very large `x64_decode` is split into
+untagged auxiliary definitions.
+
 ## Explicit limitations
 
 1. **The theorem is about `compile_prog_max`, not the executable.**
@@ -132,22 +142,23 @@ proved sufficient). HOL's `boolify32` (generated on demand by HOL's
    HOL, it says nothing directly about:
    - the parser and `compiler_main`/`compile_pancake_64`, which produce the
      `pan_code` the theorem quantifies over;
-   - `riscv_export` and `arm8_export`, which render the bytes as assembly
+   - `riscv_export`, `arm8_export` and `x64_export`, which render the bytes as assembly
      text, together with their startup code and FFI stubs;
    - the assembler and linker that turn that text into a binary, and the
      loader that establishes the `pan_installed` premise.
 
    These are trusted.
 
-2. **There is no target-specific corollary.** HOL's
-   `riscv_configProofScript.sml` and `arm8_configProofScript.sml` are ported:
-   `backend_config_ok`, `mc_conf_ok` and `mc_init_ok` are proved for
-   `riscv_backend_config` and `arm8_backend_config`; the first and last, and
-   the heap-limit bound, also for the configurations Pancake compiles with
-   (`riscv_pancake_config.v`, `arm8_pancake_config.v`). The hypotheses of the
-   top-level theorem about the configuration can therefore be met.
-   The theorem has not been restated with these hypotheses discharged, and
-   nothing shows that its other hypotheses, such as `pan_installed` and those
+2. **The target-specific corollaries keep the other hypotheses.** HOL's
+   `riscv_configProofScript.sml`, `arm8_configProofScript.sml` and
+   `x64_configProofScript.sml` are ported: `backend_config_ok`, `mc_conf_ok`
+   and `mc_init_ok` are proved for the three backend configurations; the first
+   and last, and the heap-limit bound, also for the configurations Pancake
+   compiles with (`riscv_pancake_config.v`, `arm8_pancake_config.v`,
+   `x64_pancake_config.v`). The corollaries in `pan_to_targetProof/`
+   (`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`; no HOL original)
+   restate the theorem with these hypotheses discharged.
+   Nothing shows that its other hypotheses, such as `pan_installed` and those
    about memory layout and the initial state, can be met together. Vacuity of
    the whole set is not excluded by a proof.
 
@@ -158,8 +169,8 @@ proved sufficient). HOL's `boolify32` (generated on demand by HOL's
    them, the theorem says nothing.
 
 4. **Machine semantics are L3 models, not the vendors' specifications.**
-   Both theorems are stated against Galette's ports of HOL4's L3 models
-   (`riscv_step`/`NextRISCV`, `arm8_step`/`NextStateARM8`), following
+   The theorems are stated against Galette's ports of HOL4's L3 models
+   (`NextRISCV`, `NextStateARM8`, `NextStateX64`), following
    CakeML. L3 models are hand-written specifications in Anthony Fox's L3
    language; they are not the architecture specifications the vendors or
    standards bodies maintain, and agreement with real hardware is not
@@ -197,10 +208,8 @@ proved sufficient). HOL's `boolify32` (generated on demand by HOL's
      model, which is not in Flapjack's checkout. Galette's ARMv8 theorem is
      therefore only as good as the L3 model, and the ASL agreement is HOL
      evidence about HOL's L3 model, not a Galette theorem.
-   - **x86-64.** Galette has no x64 backend (`--target=x64` is rejected),
-     so nothing in Galette depends on HOL's L3 x64 model. Were one added,
-     the same caveat would apply in a stronger form: the L3 x64 model is a
-     hand-written subset of x86-64 (it models undefined flags as unknown
+   - **x86-64.** The same caveat applies in a stronger form: the L3 x64
+     model is a hand-written subset of x86-64 (it models undefined flags as unknown
      `option` values and memory as a total map), and there is no
      vendor-maintained formal specification of x86-64 to check it against;
      independent models such as ACL2's `x86isa` exist, but CakeML does not
@@ -217,17 +226,17 @@ proved sufficient). HOL's `boolify32` (generated on demand by HOL's
    instead of producing output.
 
 6. **Compiler-level deviations.** In `theories/cakeml/compiler/compiler.v`,
-   `parse_target_64` accepts only `--target=riscv` and `--target=arm8`
-   (HOL's defaults to x64 and also selects mips); `full_compile_64` is replaced by
+   `parse_target_64` accepts only `--target=riscv`, `--target=arm8` and
+   `--target=x64` (HOL's defaults to x64 and also selects mips); `full_compile_64` is replaced by
    `compiler_main`, which returns the stdout and stderr texts instead of
    operating on the basis library's file-system model; and
    `current_build_info_str` is Galette's own. These are untagged and
    documented in the file.
 
 7. **Parity is tested, not proved.** Byte parity with `cake` is checked on a
-   fixed corpus for each target (166 programs and two guest builds, plus
-   15 ARMv8 programs). The ARMv8 comparison runs against a local build of
-   `cake`; it is only as reliable as that build's agreement with HOL's
+   fixed corpus for each target (166 programs, plus 15 ARMv8 and 24 x86-64
+   programs; two guest builds for RISC-V and ARMv8). The ARMv8 and x86-64
+   comparisons run against a local build of `cake`; they are only as reliable as that build's agreement with HOL's
    compiler. This does not
    establish equal output for arbitrary Pancake programs. There is also no
    theorem relating the extracted compiler to the HOL compiler.
@@ -273,14 +282,13 @@ it with `Print Assumptions`, and follow the definitions it uses.
 
 - an independent review of the HOL-to-Rocq correspondence of the theorem
   statements and of the definitions they depend on;
-- corollaries of the top-level theorem for the RISC-V and ARMv8
-  configurations, and a proof that their remaining hypotheses are satisfiable
-  for some program and machine state;
+- a proof that the remaining hypotheses of the target-specific corollaries are
+  satisfiable for some program and machine state;
 - a port of the floating-point theories in place of the `ARB` stand-ins;
 - transfer of the correctness theorem from L3 to the Sail RISC-V model, and
   a port of HOL's L3-to-ASL ARMv8 agreement (`asl-equiv`, `arm8_asl`);
 - differential testing against `cake` on a substantially larger and more
   representative corpus; and
 - a verified or independently validated account of the parts outside the
-  theorem: parser, assembly export (`riscv_export`, `arm8_export`), startup code,
+  theorem: parser, assembly export (`riscv_export`, `arm8_export`, `x64_export`), startup code,
   assembler and loader.
