@@ -19,8 +19,9 @@
     [f x].
 
     Not ported: [to_flat_all] ... [to_target_all], [from_data_all],
-    [compile_tap] (the CakeML source pipeline) and the theorems
-    ([to_*_thm], [from_*_thm], [number_of_passes], [compile_alt], ...). *)
+    [compile_tap] (the CakeML source pipeline) and its theorems
+    ([to_*_thm], [from_data_thm], ..., [number_of_passes],
+    [compile_alt]). *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -154,6 +155,48 @@ Definition from_word_0_all (ps : list (mlstring * any_prog a)) (asm_conf : asm_c
   from_word_all ps asm_conf c names p.
 
 End Passes.
+
+(** ** The recorded output is the compiler's output *)
+
+Section PassesThm.
+Context {a : N}.
+
+(*! HOL "cakeml/compiler/backend/backend_passesScript.sml" "from_lab_thm" *)
+Theorem from_lab_thm : forall ps (asm_conf : asm_config a) c names p bm,
+  snd (from_lab_all ps asm_conf c names p bm) = from_lab asm_conf c names p bm.
+Proof. reflexivity. Qed.
+
+(*! HOL "cakeml/compiler/backend/backend_passesScript.sml" "from_stack_thm" *)
+Theorem from_stack_thm : forall ps (asm_conf : asm_config a) c names p bm,
+  snd (from_stack_all ps asm_conf c names p bm) = from_stack asm_conf c names p bm.
+Proof. reflexivity. Qed.
+
+(*! HOL "cakeml/compiler/backend/backend_passesScript.sml" "from_word_thm" *)
+Theorem from_word_thm : forall ps (asm_conf : asm_config a) c names p,
+  snd (from_word_all ps asm_conf c names p) = from_word asm_conf c names p.
+Proof.
+  intros. unfold from_word_all, from_word.
+  destruct (word_to_stack.compile _ _ _) as [bm [c' [fs p']]]. apply from_stack_thm.
+Qed.
+
+Lemma ZIP_MAP_l {A B C} (f : A -> B) (l : list A) (l' : list C) :
+  ZIP (MAP f l, l') = MAP (fun p => (f (fst p), snd p)) (ZIP (l, l')).
+Proof.
+  revert l'; induction l as [|x l IH]; intros [|y l']; cbn; try reflexivity. f_equal. apply IH.
+Qed.
+
+(*! HOL "cakeml/compiler/backend/backend_passesScript.sml" "from_word_0_thm" *)
+Theorem from_word_0_thm : forall ps (asm_conf : asm_config a) c names p,
+  snd (from_word_0_all ps asm_conf c names p) = from_word_0 asm_conf c names p.
+Proof.
+  intros. unfold from_word_0_all, from_word_0, word_internal_all, word_to_word.compile. cbv zeta.
+  rewrite !LENGTH_length, !length_map, <- LENGTH_length.
+  destruct (word_to_word.next_n_oracle _ _) as [n_oracles col].
+  rewrite from_word_thm. f_equal.
+  rewrite !ZIP_MAP_l, !map_map. apply map_ext. intros [[n [ac prog]] o]. reflexivity.
+Qed.
+
+End PassesThm.
 
 (** HOL's [any_prog_pp] on the restricted [any_prog] (untagged, see the
     header). *)

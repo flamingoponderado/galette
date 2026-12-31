@@ -14021,6 +14021,16 @@
  },
  {
   "hol_path": "HOL/src/list/src/listScript.sml",
+  "hol_name": "MAP3_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/HOL/src/list/src/list/map3.v",
+  "rocq_name": "MAP3"
+ },
+ {
+  "hol_path": "HOL/src/list/src/listScript.sml",
   "hol_name": "MEM",
   "hol_line": 1264,
   "case": null,
@@ -25301,6 +25311,16 @@
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_lab_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_lab_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
   "hol_name": "from_stack_all_def",
   "hol_line": null,
   "case": null,
@@ -25308,6 +25328,16 @@
   "note": "reviewer: body is HOL's (same pass order/titles), but ps uses restricted any_prog (only Word/Stack/Lab); documented in file header",
   "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
   "rocq_name": "from_stack_all"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_stack_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_stack_thm"
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
@@ -25321,6 +25351,16 @@
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_0_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_word_0_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
   "hol_name": "from_word_all_def",
   "hol_line": null,
   "case": null,
@@ -25328,6 +25368,16 @@
   "note": "reviewer: body is HOL's, but ps uses restricted any_prog (only Word/Stack/Lab); documented in file header",
   "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
   "rocq_name": "from_word_all"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_word_thm"
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
@@ -72131,6 +72181,46 @@
  },
  {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP2_MAP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MAP2_MAP"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP_MAP2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MAP_MAP2"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compiler comparison: same equation; pan_compile_tap's result list uses the restricted any_pan_prog (documented in file header)",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "compile_alt"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_prog_eq_pan_to_target_all",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compiler comparison: same equation; the discarded pass list uses the restricted any_pan_prog (documented in file header)",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "compile_prog_eq_pan_to_target_all"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
   "hol_name": "crep_exp_to_display_def",
   "hol_line": null,
   "case": null,
@@ -72248,6 +72338,16 @@
   "note": "reviewer: HOL loop_to_strs_def; double_newline",
   "rocq_path": "theories/cakeml/pancake/pan_passes.v",
   "rocq_name": "loop_to_strs"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "make_funcs_MAP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "make_funcs_MAP"
  },
  {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
@@ -72718,6 +72818,16 @@
   "note": "reviewer: compared with pan_to_targetScript.sml; record updates via set_ helpers; sort $< as sort N.ltb",
   "rocq_path": "theories/cakeml/pancake/pan_to_target.v",
   "rocq_name": "compile_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_to_targetScript.sml",
+  "hol_name": "compile_prog_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_to_target.v",
+  "rocq_name": "compile_prog_eq"
  },
  {
   "hol_path": "cakeml/pancake/pan_to_targetScript.sml",
@@ -82731,6 +82841,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "FEVERY_res_var_FLOOKUP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "FEVERY_res_var_FLOOKUP"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "FLOOKUP_pan_res_var_thm",
   "hol_line": null,
   "case": null,
@@ -82758,6 +82878,66 @@
   "note": "reviewer: ~MEM n (FLAT (MAP var_exp es)) /\\ OPT_MMAP (eval s) es = SOME vs -> the same with locals |+ (n,w).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "OPT_MMAP_update_locals_not_vars_eval_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_alist_ctxt_max",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_alist_ctxt_max"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_alist_no_overlap",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_alist_no_overlap"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_disjoint_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_disjoint_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_mem_zip_disjoint_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_mem_zip_disjoint_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_with_shape_distinct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_with_shape_distinct"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -82791,6 +82971,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "el_el_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "el_el_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "el_mem_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "el_mem_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "eval_empty_locals_IMP",
   "hol_line": null,
   "case": null,
@@ -82818,6 +83018,16 @@
   "note": "reviewer: eval = SOME v plus FEVERY is_wf_shape_v over locals and globals -> is_wf_shape_v s.structs v.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "eval_is_wf_shape_v"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "eval_some_var_exp_local_lookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "eval_some_var_exp_local_lookup"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -82878,6 +83088,16 @@
   "note": "reviewer: evaluate = (res,st) /\\ res <> SOME TimeOut -> the clock+ck evaluate gives (res, st with clock + ck).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "evaluate_add_clock_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_add_clock_io_events_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_add_clock_io_events_mono"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83061,6 +83281,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_io_events_lprefix_chain",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_io_events_lprefix_chain"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "evaluate_io_events_mono",
   "hol_line": null,
   "case": null,
@@ -83088,6 +83318,16 @@
   "note": "reviewer: evaluate = (q,r) /\\ q <> SOME TimeOut -> exists k, evaluate (prog, s with clock := k) = (q, r with clock := 0).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "evaluate_min_clock"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_structs_invariant",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_structs_invariant"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83191,6 +83431,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "io_events_eq_imp_ffi_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "io_events_eq_imp_ffi_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "is_wf_shape_nil",
   "hol_line": null,
   "case": null,
@@ -83271,6 +83521,56 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "length_with_shape_eq_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "length_with_shape_eq_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_flatten_with_shape_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_flatten_with_shape_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_flatten_with_shape_length",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_flatten_with_shape_length"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_length_shape_of_flatten",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_length_shape_of_flatten"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_length_shape_of_flatten_better",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_length_shape_of_flatten_better"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "localised_exp_real_def",
   "hol_line": null,
   "case": null,
@@ -83281,6 +83581,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "localised_exp_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL per constructor of exp_nchotomy); one conjunct per constructor, stated by hand from every_exp and the definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "localised_exp_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "localised_prog_def",
   "hol_line": null,
   "case": null,
@@ -83288,6 +83598,16 @@
   "note": "reviewer: All clauses (Raise, Dec, Seq, If, While, Store*, ExtCall, Return, ShMemStore, ShMemLoad with vk = Local, Call's three conjuncts, DecCall, Assign Local/Global, Primitive, catch-all T) match in order.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "localised_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "lookup_code_wf_shape_invariant_step",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "lookup_code_wf_shape_invariant_step"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83341,6 +83661,56 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "mem_with_shape_length",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "mem_with_shape_length"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "nameless_exp_real_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL's equation as a definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "nameless_exp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "nameless_exp_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL per constructor of exp_nchotomy); one conjunct per constructor, stated by hand from every_exp and the definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "nameless_exp_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "not_mem_map_flat",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "not_mem_map_flat"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "opt_mmap_eq_some_helper",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "opt_mmap_eq_some_helper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "opt_mmap_eval_upd_clock_eq",
   "hol_line": null,
   "case": null,
@@ -83371,6 +83741,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "pan_sem_is_wrapper",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "pan_sem_is_wrapper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "read_write_bytearray_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "read_write_bytearray_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "semantics_decls_has_main",
   "hol_line": null,
   "case": null,
@@ -83391,6 +83781,36 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_run_res",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same three constructors in HOL's order",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_run_res"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_wrapper_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_wrapper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_wrapper_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_wrapper_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "shape_of_val",
   "hol_line": null,
   "case": null,
@@ -83408,6 +83828,16 @@
   "note": "reviewer: is_wf_shape_nil sh -> size_of_sh_with_ctxt sctxt sh = size_of_shape sh.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "size_of_sh_with_ctxt_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "structs_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL of six projections); same six equations",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "structs_simps"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83448,6 +83878,26 @@
   "note": "reviewer: v2word (ValWord v) = Word v (ValWord = Val (Word v)); the cases HOL leaves unspecified are ARB.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "v2word"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "with_shape_el_take_drop_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "with_shape_el_take_drop_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "write_bytearray_update_byte",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "write_bytearray_update_byte"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
@@ -83961,6 +84411,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "FUPDATE_LIST_APPLY_NOT_MEM_ZIP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "FUPDATE_LIST_APPLY_NOT_MEM_ZIP"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "MAP3_MAP2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "MAP3_MAP2"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "MAX_LIST_add_not_mem",
   "hol_line": null,
   "case": null,
@@ -83971,6 +84441,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "MAX_LIST_i_genlist",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "MAX_LIST_i_genlist"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "all_distinct_drop",
   "hol_line": null,
   "case": null,
@@ -83978,6 +84458,16 @@
   "note": "reviewer: Hypotheses ALL_DISTINCT ns /\\ n <= LENGTH ns; conclusion ALL_DISTINCT (DROP n ns).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "all_distinct_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "all_distinct_el_fst_same_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "all_distinct_el_fst_same_eq"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84131,6 +84621,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "el_pair_map_fst_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "el_pair_map_fst_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "el_reduc_tl",
   "hol_line": null,
   "case": null,
@@ -84151,6 +84651,86 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_alist",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_alist"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_flookup_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_flookup_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_multi_update",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_multi_update"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_update_diff_vars",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_update_diff_vars"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_zip_append_take_drop",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_zip_append_take_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fmap_to_alist_eq_fm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fmap_to_alist_eq_fm"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fupdate_flookup_zip_elim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fupdate_flookup_zip_elim"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "genlist_distinct_max",
   "hol_line": null,
   "case": null,
@@ -84161,6 +84741,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "genlist_distinct_max'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "genlist_distinct_max'"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "lookup_some_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "lookup_some_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "map_append_eq_drop",
   "hol_line": null,
   "case": null,
@@ -84168,6 +84768,16 @@
   "note": "reviewer: MAP f xs = ys ++ zs -> MAP f (DROP (LENGTH ys) xs) = zs.",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "map_append_eq_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "map_flookup_fupdate_zip_not_mem",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "map_flookup_fupdate_zip_not_mem"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84188,6 +84798,16 @@
   "note": "reviewer: MAP (THE o SOME) xs = xs.",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "map_the_some_cancel"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_foldr_lt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "max_foldr_lt"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84218,6 +84838,16 @@
   "note": "reviewer: Hypotheses no_overlap fm, x<>y and the two FLOOKUPs, and the conclusion distinct_lists xs ys, match. HOL is polymorphic in the list element type; Rocq specializes it to list N (fm : fmap K (C * list N)).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "no_overlap_flookup_distinct"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "not_mem_fst_zip_flookup_empty",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "not_mem_fst_zip_flookup_empty"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84321,6 +84951,46 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_insert",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_insert"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_right_insert_subspt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_right_insert_subspt"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_same_insert_cancel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_same_insert_cancel"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_same_insert_subspt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_same_insert_subspt"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "update_eq_zip_flookup",
   "hol_line": null,
   "case": null,
@@ -84328,6 +84998,26 @@
   "note": "reviewer: ALL_DISTINCT xs /\\ LENGTH eq /\\ n < LENGTH xs -> FLOOKUP (f |++ ZIP) (EL n xs) = SOME (EL n ys).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "update_eq_zip_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "update_eq_zip_map_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "update_eq_zip_map_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "zero_not_mem_genlist_offset",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "zero_not_mem_genlist_offset"
  },
  {
   "hol_path": "cakeml/semantics/astScript.sml",

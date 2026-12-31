@@ -52,9 +52,9 @@ than the vendors' specifications (limitation 4).
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
   that every tagged Rocq name exists in the compiled library.
-- **Review.** Every one of the 8,501 tagged declarations in
+- **Review.** Every one of the 8,570 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  8,274 are `reviewed_exact` and 227 are `documented_mismatch`.
+  8,339 are `reviewed_exact` and 231 are `documented_mismatch`.
 - **Parity.** The extracted compiler reproduces the stdout of
   `cake --pancake --target=riscv` byte for byte on the 166 programs of
   Flapjack's parity corpus (`scripts/parity.py`, against recorded digests),
@@ -85,7 +85,7 @@ HOL types are represented by fixed Rocq carriers (AGENTS.md): `num` as `N`,
 the standard reading of the HOL types, but their agreement with HOL is a
 reviewed assumption, not a theorem.
 
-The 227 `documented_mismatch` rows each carry a note in the manifest and in
+The 231 `documented_mismatch` rows each carry a note in the manifest and in
 the file header. The main groups are:
 
 - **Floating point.** HOL's `machine_ieee`/`binary_ieee` are not ported. The

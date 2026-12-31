@@ -12,8 +12,8 @@ HOL clause for clause, and `Print Assumptions` shows only the Base axioms
 (propositional/functional extensionality, proof irrelevance, classic,
 constructive indefinite description). Rows marked partial below are library
 theories that are only partly ported; everything the theorem depends on is
-ported and proved. Review: all 8501 tags in `docs/HOL-THEOREM-MAP.json` have
-been compared line by line with HOL (8274 `reviewed_exact`, 227
+ported and proved. Review: all 8570 tags in `docs/HOL-THEOREM-MAP.json` have
+been compared line by line with HOL (8339 `reviewed_exact`, 231
 `documented_mismatch`, 0 `pending_review`); each documented mismatch is
 noted in its file header. Parity: the extracted compiler matches
 `cake --pancake --target=riscv` byte for byte on all 166 corpus programs,

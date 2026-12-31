@@ -226,9 +226,9 @@ HOL (parser, static checker, Pancake passes, word/stack/lab backend,
 register allocation, assembler, RISC-V and ARMv8 encoders, exporters) and
 tagged.
 
-**Review: complete for all tagged declarations.** All 8,501 tags in
+**Review: complete for all tagged declarations.** All 8,570 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,274 are `reviewed_exact`, 227 are
+line by line with HOL: 8,339 are `reviewed_exact`, 231 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers.
 

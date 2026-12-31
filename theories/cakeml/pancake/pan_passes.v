@@ -23,9 +23,8 @@
       is done for [crep_prog_to_display] and [loop_prog_to_display].
     - Record updates use [backend]'s [set_*] helpers.
 
-    Not ported: [compile_prog_eq_pan_to_target_all] and [compile_alt]
-    (they need the backend's [from_word_0_thm]) and the local lemmas
-    ([MAP2_MAP], [MAP_MAP2], [make_funcs_MAP], [MEM_append_*_seqs]). *)
+    Not ported: the local lemmas [MEM_append_*_seqs] (HOL uses them for
+    termination). *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -124,6 +123,55 @@ Definition pan_to_target_all (asm_conf : asm_config a) (c : config) (prog : list
   (ps ++ MAP (fun '(n, p) => (n, Cake p)) ps1, out).
 
 End All.
+
+(** ** The recorded compiler is [compile_prog] *)
+
+Section AllEq.
+Context {a : N}.
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "MAP2_MAP" *)
+Theorem MAP2_MAP : forall {A B C D} (g : A -> B -> D) (f : C -> B) xs ys,
+  MAP2 g xs (MAP f ys) = MAP2 (fun x y => g x (f y)) xs ys.
+Proof. intros A B C D g f xs; induction xs as [|x xs IH]; intros [|y ys]; cbn; try reflexivity. f_equal; apply IH. Qed.
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "MAP_MAP2" *)
+Theorem MAP_MAP2 : forall {A B C D} (f : C -> D) (g : A -> B -> C) xs ys,
+  MAP f (MAP2 g xs ys) = MAP2 (fun x y => f (g x y)) xs ys.
+Proof. intros A B C D f g xs; induction xs as [|x xs IH]; intros [|y ys]; cbn; try reflexivity. f_equal; apply IH. Qed.
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "make_funcs_MAP" *)
+Theorem make_funcs_MAP : forall (f : crepLang.prog a -> crepLang.prog a) xs,
+  crep_to_loop.make_funcs (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs) = crep_to_loop.make_funcs xs.
+Proof.
+  intros f xs. unfold crep_to_loop.make_funcs. cbv zeta.
+  assert (E1 : MAP FST (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs) = MAP FST xs)
+    by (rewrite map_map; apply map_ext; intros [n [ps e]]; reflexivity).
+  assert (E2 : MAP (fun x => LENGTH (FST (SND x))) (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs)
+               = MAP (fun x => LENGTH (FST (SND x))) xs)
+    by (rewrite map_map; apply map_ext; intros [n [ps e]]; reflexivity).
+  rewrite E1, E2, !LENGTH_length, length_map. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "compile_prog_eq_pan_to_target_all" *)
+Theorem compile_prog_eq_pan_to_target_all : forall (asm_conf : asm_config a) c p,
+  compile_prog asm_conf c p = SND (pan_to_target_all asm_conf c p).
+Proof.
+  intros asm_conf c p. rewrite compile_prog_eq. unfold pan_to_target_all. cbv zeta.
+  match goal with |- context [from_word_0_all ?ps ?ac ?c0 ?ns ?pr] =>
+    pose proof (from_word_0_thm ps ac c0 ns pr) as E;
+    destruct (from_word_0_all ps ac c0 ns pr) as [ps1 out] end.
+  cbn [snd] in E |- *. rewrite E. clear E.
+  match goal with |- from_word_0 _ _ ?n1 ?p1 = from_word_0 _ _ ?n2 ?p2 =>
+    assert (Ep : p1 = p2); [|rewrite Ep; reflexivity] end.
+  unfold pan_to_word.compile_prog, pan_to_crep.compile_prog, loop_to_word.compile,
+    crep_to_loop.compile_prog. cbv zeta.
+  f_equal. rewrite MAP_MAP2, make_funcs_MAP, MAP2_MAP, !LENGTH_length, length_map.
+  match goal with |- MAP2 ?f ?l ?m = MAP2 ?g ?l ?m =>
+    assert (Ef : f = g); [|rewrite Ef; reflexivity] end.
+  apply functional_extensionality; intros n; apply functional_extensionality; intros [nm [ps e]]. reflexivity.
+Qed.
+
+End AllEq.
 
 (** ** panLang *)
 
@@ -896,3 +944,11 @@ Definition pan_compile_tap {a : N} (asm_conf : asm_config a) (c : config)
     let '(ps, out) := pan_to_target_all asm_conf c p in
     (out, FOLDR (pp_with_title any_pan_prog_pp) Nil ps)
   else (compile_prog asm_conf c p, Nil).
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "compile_alt" *)
+Theorem compile_alt : forall {a : N} (asm_conf : asm_config a) c p,
+  compile_prog asm_conf c p = FST (pan_compile_tap asm_conf c p).
+Proof.
+  intros a asm_conf c p. unfold pan_compile_tap. destruct (explore_flag _); [|reflexivity].
+  rewrite compile_prog_eq_pan_to_target_all. destruct (pan_to_target_all asm_conf c p) as [ps out]. reflexivity.
+Qed.

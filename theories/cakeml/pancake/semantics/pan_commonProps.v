@@ -1,8 +1,6 @@
 (** * CakeML Pancake [pan_commonProps]: common properties for the Pancake ILs
 
-    Port of [cakeml/pancake/semantics/pan_commonPropsScript.sml] (the part
-    used by the Pancake proofs ported so far; see the list at the end of
-    this header).
+    Port of [cakeml/pancake/semantics/pan_commonPropsScript.sml].
 
     Carrier notes: HOL's [MEM] is the boolean [MEM]; list indices are [N]
     ([EL], [TAKE], [DROP], [LENGTH]); [set] is [LIST_TO_SET].
@@ -12,22 +10,21 @@
     the lists in the finite map's range; the Rocq statements fix it to [N]
     ([fmap K (C * list N)]), an instance of the HOL statement.
 
-    Not yet ported (not needed by [panProps]/[pan_simpProof]/[pan_to_crepProof]):
-    [genlist_distinct_max'], [update_eq_zip_map_flookup],
-    [map_flookup_fupdate_zip_not_mem], [fm_multi_update],
-    [zero_not_mem_genlist_offset], [fm_empty_zip_alist],
-    [fm_empty_zip_flookup], [fm_empty_zip_flookup_el],
-    [fupdate_flookup_zip_elim], [not_mem_fst_zip_flookup_empty],
-    [fm_zip_append_take_drop], [max_set_MAX_LIST], the [subspt_*] lemmas,
-    [max_set_count_length], [MAX_LIST_i_genlist], [lookup_some_el],
-    [max_foldr_lt], [fm_update_diff_vars], [fmap_to_alist_eq_fm],
-    [MAP3_MAP2]. *)
+    Statement notes: HOL quantifies the unused variable [n] in
+    [map_flookup_fupdate_zip_not_mem]; the Rocq statement drops it.
 
+    Not ported: [max_set_MAX_LIST] and [max_set_count_length] (about
+    [pred_set]'s [MAX_SET], which is not ported; HOL uses them only to prove
+    [MAX_LIST_i_genlist], proved directly here). *)
+
+From Galette.HOL.src.finite_maps Require Import sptree.
 From Galette Require Import Base Classical.
 From Galette.HOL.src.num.theories Require Import arithmetic.
 From Galette.HOL.src.list.src Require Import list rich_list.
-From Galette.HOL.src.list.src.list Require Import extra list_to_set.
+From Galette.HOL.src.list.src.list Require Import extra list_to_set map3.
+From Galette.HOL.src.combin Require Import combin.
 From Galette.HOL.src.coretypes Require Import option pair.
+From Galette.HOL.src.n_bit Require Import words.
 From Galette.HOL.src.pred_set.src Require Import pred_set.
 From Galette.HOL.src.finite_maps Require Import finite_map alist.
 From Galette.cakeml.pancake Require Import pan_common.
@@ -519,4 +516,320 @@ Proof.
     destruct (N.ltb_spec y (MAX_LIST xs));
     destruct Hx as [->|Hx]; try lia; specialize (IH _ Hx); lia. }
   intros xs H. apply MEM_In, G in H. lia.
+Qed.
+
+(** ** Lemmas not used by the pass proofs in Galette *)
+
+Lemma LENGTH_eq_length {A B} (l : list A) (l' : list B) : LENGTH l = LENGTH l' <-> length l = length l'.
+Proof. rewrite !LENGTH_length; lia. Qed.
+
+Lemma In_ZIP_EL {A B} `{Inhabited A} `{Inhabited B} (xs : list A) (ys : list B) p :
+  length xs = length ys -> In p (ZIP (xs, ys)) ->
+  exists n, n < LENGTH xs /\ p = (EL n xs, EL n ys).
+Proof.
+  revert ys; induction xs as [|x xs IH]; intros [|y ys] Hl Hi; cbn in Hl, Hi; try tauto; try discriminate.
+  destruct Hi as [<-|Hi].
+  - exists 0. rewrite LENGTH_cons. split; [lia|reflexivity].
+  - destruct (IH ys ltac:(lia) Hi) as (n & Hn & ->). exists (n + 1).
+    rewrite LENGTH_cons, !EL_cons_pos by lia. replace (n + 1 - 1) with n by lia. split; [lia|reflexivity].
+Qed.
+
+Lemma EL_ZIP_pair {A B} `{Inhabited A} `{Inhabited B} (xs : list A) (ys : list B) n :
+  LENGTH xs = LENGTH ys -> n < LENGTH xs -> EL n (ZIP (xs, ys)) = (EL n xs, EL n ys).
+Proof.
+  revert ys n; induction xs as [|x xs IH]; intros [|y ys] n Hl Hn;
+    rewrite ?LENGTH_cons in *; try (cbn in Hl, Hn; lia).
+  change (ZIP (x :: xs, y :: ys)) with ((x, y) :: ZIP (xs, ys)).
+  destruct (N.eq_dec n 0) as [->|Hz]; [reflexivity|].
+  rewrite !EL_cons_pos by lia. apply IH; lia.
+Qed.
+
+Lemma EL_In {A} `{Inhabited A} (l : list A) n : n < LENGTH l -> In (EL n l) l.
+Proof. intros H'; rewrite EL_nth by exact H'; apply nth_In; rewrite LENGTH_length in H'; lia. Qed.
+
+Lemma EL_MAP_aux {A B} `{Inhabited A} `{Inhabited B} (f : A -> B) (l : list A) n :
+  n < LENGTH l -> EL n (MAP f l) = f (EL n l).
+Proof.
+  revert n; induction l as [|x l IH]; intros n Hn; [cbn in Hn; lia|].
+  rewrite LENGTH_cons in Hn. change (MAP f (x :: l)) with (f x :: MAP f l).
+  destruct (N.eq_dec n 0) as [->|Hz]; [reflexivity|].
+  rewrite !EL_cons_pos by lia. apply IH; lia.
+Qed.
+
+Lemma length_ZIP_aux {A B} (m : list A) (r : list B) :
+  length m = length r -> length (ZIP (m, r)) = length m.
+Proof.
+  revert r; induction m as [|y m IH]; intros [|z r] H; cbn in *; try discriminate; try reflexivity.
+  f_equal. apply IH. lia.
+Qed.
+
+Section FmapZip.
+Context {K V : Type} {HdecK : EqDecision K}.
+
+Lemma FLOOKUP_FUPDATE_LIST_NoDup (l : list (K * V)) fm k v :
+  NoDup (map fst l) -> In (k, v) l -> FLOOKUP (fm |++ l) k = SOME v.
+Proof.
+  revert fm; induction l as [|[k0 v0] l IH]; intros fm Hd Hi; [destruct Hi|].
+  cbn in Hd; inversion Hd as [|? ? Hn Hd']; subst.
+  change (fm |++ ((k0, v0) :: l)) with ((fm |+ (k0, v0)) |++ l).
+  destruct Hi as [E|Hi].
+  - injection E as -> ->. rewrite FLOOKUP_FUPDATE_LIST_notin by exact Hn.
+    rewrite FLOOKUP_UPDATE. destruct (decide (k = k)); congruence.
+  - apply IH; assumption.
+Qed.
+
+Lemma map_fst_ZIP_aux (xs : list K) (ys : list V) :
+  LENGTH xs = LENGTH ys -> map fst (ZIP (xs, ys)) = xs.
+Proof.
+  revert ys; induction xs as [|x xs IH]; intros [|y ys] Hl; rewrite LENGTH_eq_length in Hl; cbn in *;
+    try discriminate; [reflexivity|]. rewrite IH; [reflexivity|]. rewrite LENGTH_eq_length; lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "update_eq_zip_map_flookup" *)
+Theorem update_eq_zip_map_flookup : forall `{Inhabited K} (xs : list K) (f : fmap K V) n m,
+  n < LENGTH xs -> FLOOKUP (f |++ ZIP (xs, MAP (fun x => m) xs)) (EL n xs) = SOME m.
+Proof.
+  intros ? xs f n m Hn. apply EL_In in Hn. revert f Hn; generalize (EL n xs) as k; clear.
+  intros k. induction xs as [|x xs IH] using rev_ind; intros f Hi; [destruct Hi|].
+  assert (E : ZIP (xs ++ [x], MAP (fun _ : K => m) (xs ++ [x]))
+              = ZIP (xs, MAP (fun _ => m) xs) ++ [(x, m)]).
+  { clear. induction xs as [|y xs IH]; [reflexivity|]. cbn. f_equal. exact IH. }
+  rewrite E, FUPDATE_LIST_APPEND. change (?g |++ [(x, m)]) with (g |+ (x, m)).
+  rewrite FLOOKUP_UPDATE. destruct (decide (x = k)) as [|Hne]; [reflexivity|].
+  apply IH. apply in_app_or in Hi as [Hi|[Hi|[]]]; [exact Hi|congruence].
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "map_flookup_fupdate_zip_not_mem" *)
+Theorem map_flookup_fupdate_zip_not_mem : forall (xs : list K) ys (f : fmap K V) (zs : list V),
+  is_true (distinct_lists xs ys) /\ LENGTH xs = LENGTH zs ->
+  MAP (FLOOKUP (f |++ ZIP (xs, zs))) ys = MAP (FLOOKUP f) ys.
+Proof.
+  intros xs ys f zs [Hd Hl]. apply map_ext_in. intros y Hy.
+  apply FLOOKUP_FUPDATE_LIST_notin. rewrite map_fst_ZIP_aux by exact Hl.
+  rewrite distinct_lists_iff in Hd. intros Hx; exact (Hd y Hx Hy).
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "FUPDATE_LIST_APPLY_NOT_MEM_ZIP" *)
+Theorem FUPDATE_LIST_APPLY_NOT_MEM_ZIP : forall `{Inhabited V} l1 (l2 : list V) (f : fmap K V) k,
+  LENGTH l1 = LENGTH l2 /\ ~ is_true (MEM k l1) -> (f |++ ZIP (l1, l2)) ' k = f ' k.
+Proof.
+  intros ? l1 l2 f k [Hl Hn]. unfold FAPPLY. rewrite flookup_fupdate_zip_not_mem; [reflexivity|tauto].
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_multi_update" *)
+Theorem fm_multi_update : forall (xs : list K) (ys : list V) a b c d fm,
+  ~ is_true (MEM a xs) /\ ~ is_true (MEM c xs) /\ a <> c /\ LENGTH xs = LENGTH ys ->
+  fm |++ ((a, b) :: (c, d) :: ZIP (xs, ys)) |++ ((a, b) :: ZIP (xs, ys)) =
+  fm |++ ((a, b) :: (c, d) :: ZIP (xs, ys)).
+Proof.
+  intros xs ys a b c d fm (Ha & Hc & Hne & Hl). unfold is_true in *; rewrite MEM_In in *.
+  apply fmap_ext; intros k.
+  change (?f |++ ((a, b) :: (c, d) :: ZIP (xs, ys))) with ((f |+ (a, b) |+ (c, d)) |++ ZIP (xs, ys)).
+  change (?f |++ ((a, b) :: ZIP (xs, ys))) with ((f |+ (a, b)) |++ ZIP (xs, ys)).
+  destruct (in_dec (fun a b => decide (a = b)) k (map fst (ZIP (xs, ys)))) as [Hi|Hi].
+  - apply FLOOKUP_FUPDATE_LIST_in, Hi.
+  - rewrite FLOOKUP_FUPDATE_LIST_notin by exact Hi. rewrite FLOOKUP_UPDATE.
+    rewrite !FLOOKUP_FUPDATE_LIST_notin by exact Hi. rewrite !FLOOKUP_UPDATE.
+    destruct (decide (a = k)), (decide (c = k)); congruence.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_alist" *)
+Theorem fm_empty_zip_alist : forall (xs : list K) (ys : list V),
+  LENGTH xs = LENGTH ys /\ is_true (ALL_DISTINCT xs) ->
+  FEMPTY |++ ZIP (xs, ys) = alist_to_fmap (ZIP (xs, ys)).
+Proof.
+  intros xs ys [Hl Hd]. apply ALL_DISTINCT_NoDup in Hd. apply fmap_ext; intros k.
+  rewrite FLOOKUP_alist_to_fmap. pose proof (map_fst_ZIP_aux xs ys Hl) as E.
+  destruct (ALOOKUP (ZIP (xs, ys)) k) as [v|] eqn:Ea.
+  - apply FLOOKUP_FUPDATE_LIST_NoDup; [rewrite E; exact Hd|apply ALOOKUP_In, Ea].
+  - apply ALOOKUP_None_iff in Ea. rewrite FLOOKUP_FUPDATE_LIST_notin by exact Ea. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_flookup" *)
+Theorem fm_empty_zip_flookup : forall `{Inhabited K} `{Inhabited V} (xs : list K) (ys : list V) x y,
+  LENGTH xs = LENGTH ys /\ is_true (ALL_DISTINCT xs) /\
+  FLOOKUP (FEMPTY |++ ZIP (xs, ys)) x = SOME y ->
+  exists n, n < LENGTH xs /\ EL n (ZIP (xs, ys)) = (x, y).
+Proof.
+  intros ? ? xs ys x y (Hl & Hd & Hf). rewrite fm_empty_zip_alist in Hf by tauto.
+  rewrite FLOOKUP_alist_to_fmap in Hf. apply ALOOKUP_In in Hf.
+  destruct (In_ZIP_EL xs ys _ (proj1 (LENGTH_eq_length _ _) Hl) Hf) as (n & Hn & E).
+  exists n. split; [exact Hn|]. rewrite E. apply EL_ZIP_pair; assumption.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "not_mem_fst_zip_flookup_empty" *)
+Theorem not_mem_fst_zip_flookup_empty : forall (xs : list K) (ys : list V) x,
+  ~ is_true (MEM x xs) /\ is_true (ALL_DISTINCT xs) /\ LENGTH xs = LENGTH ys ->
+  FLOOKUP (FEMPTY |++ ZIP (xs, ys)) x = NONE.
+Proof. intros xs ys x (Hn & _ & Hl). rewrite flookup_fupdate_zip_not_mem by tauto. reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fupdate_flookup_zip_elim" *)
+Theorem fupdate_flookup_zip_elim : forall (xs : list K) (ys : list V) zs (as_ : list V) x,
+  FLOOKUP (FEMPTY |++ ZIP (xs, ys)) x = NONE /\
+  LENGTH zs = LENGTH as_ /\ LENGTH xs = LENGTH ys /\ is_true (ALL_DISTINCT xs) ->
+  FLOOKUP (FEMPTY |++ ZIP (xs, ys) |++ ZIP (zs, as_)) x = FLOOKUP (FEMPTY |++ ZIP (zs, as_)) x.
+Proof.
+  intros xs ys zs as_ x (Hn & Hl1 & Hl2 & Hd).
+  destruct (in_dec (fun a b => decide (a = b)) x (map fst (ZIP (zs, as_)))) as [Hi|Hi].
+  - apply FLOOKUP_FUPDATE_LIST_in, Hi.
+  - rewrite !(FLOOKUP_FUPDATE_LIST_notin (ZIP (zs, as_))) by exact Hi. rewrite Hn. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_zip_append_take_drop" *)
+Theorem fm_zip_append_take_drop : forall (xs : list K) (ys zs : list V) f,
+  is_true (ALL_DISTINCT xs) /\ LENGTH xs = LENGTH (ys ++ zs) ->
+  f |++ ZIP (xs, ys ++ zs) =
+  f |++ ZIP (TAKE (LENGTH ys) xs, ys) |++ ZIP (DROP (LENGTH ys) xs, zs).
+Proof.
+  intros xs ys zs f [_ Hl]. rewrite <- FUPDATE_LIST_APPEND. f_equal.
+  rewrite TAKE_firstn, DROP_skipn, (LENGTH_length ys), Nat2N.id. apply LENGTH_eq_length in Hl.
+  revert xs Hl; induction ys as [|y ys IH]; intros xs Hl; [reflexivity|].
+  destruct xs as [|x xs]; [discriminate|]. cbn in *. f_equal. apply IH. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_update_diff_vars" *)
+Theorem fm_update_diff_vars : forall (a b : K) (fm : fmap K V) a' b' b'',
+  a <> b ->
+  fm |+ (a, a') |+ (b, b') |+ (a, a') |+ (b, b'') = fm |+ (a, a') |+ (b, b'').
+Proof.
+  intros a b fm a' b' b'' Hne. apply fmap_ext; intros k. rewrite !FLOOKUP_UPDATE.
+  destruct (decide (b = k)), (decide (a = k)); congruence.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fmap_to_alist_eq_fm" *)
+Theorem fmap_to_alist_eq_fm : forall fm : fmap K V,
+  FEMPTY |++ MAP (fun '(x, y) => (x, y)) (fmap_to_alist fm) = fm.
+Proof.
+  intros fm. rewrite (map_ext _ (fun p => p)) by (intros []; reflexivity). rewrite map_id.
+  apply fmap_ext; intros k. rewrite <- (ALOOKUP_fmap_to_alist fm k).
+  assert (G : forall l : list (K * V), NoDup (map fst l) -> FLOOKUP (FEMPTY |++ l) k = ALOOKUP l k).
+  { intros l Hd. destruct (ALOOKUP l k) as [v|] eqn:Ea.
+    - apply FLOOKUP_FUPDATE_LIST_NoDup; [exact Hd|apply ALOOKUP_In, Ea].
+    - apply ALOOKUP_None_iff in Ea. rewrite FLOOKUP_FUPDATE_LIST_notin by exact Ea. reflexivity. }
+  apply G. exact (proj1 (fmap_to_alist_spec fm)).
+Qed.
+
+End FmapZip.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_flookup_el" *)
+Theorem fm_empty_zip_flookup_el : forall {A B C} `{EqDecision A} `{Inhabited A} `{Inhabited B} `{Inhabited C}
+    (xs : list A) (ys : list B) (zs : list C) n x,
+  is_true (ALL_DISTINCT xs) /\ LENGTH xs = LENGTH ys /\ LENGTH ys = LENGTH zs /\
+  n < LENGTH xs /\ EL n xs = x ->
+  FLOOKUP (FEMPTY |++ ZIP (xs, ZIP (ys, zs))) x = SOME (EL n ys, EL n zs).
+Proof.
+  intros A B C ? ? ? ? xs ys zs n x (Hd & H1 & H2 & Hn & <-).
+  assert (E : LENGTH (ZIP (ys, zs)) = LENGTH ys).
+  { apply LENGTH_eq_length, length_ZIP_aux, LENGTH_eq_length, H2. }
+  rewrite <- (EL_ZIP_pair ys zs n) by congruence.
+  apply update_eq_zip_flookup. split; [exact Hd|split; [congruence|exact Hn]].
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "genlist_distinct_max'" *)
+Theorem genlist_distinct_max' : forall n (ys : list N) m p,
+  (forall y, is_true (MEM y ys) -> y <= m) ->
+  is_true (distinct_lists (GENLIST (fun x => SUC x + (m + p)) n) ys).
+Proof.
+  intros n ys m p H. apply genlist_distinct_max. intros y Hy. specialize (H y Hy). lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "zero_not_mem_genlist_offset" *)
+Theorem zero_not_mem_genlist_offset : forall {A} (t : list A),
+  LENGTH t <= 31 ->
+  ~ is_true (MEM (n2w 0 : word 5) (MAP (n2w : num -> word 5) (GENLIST (fun i => i + 1) (LENGTH t)))).
+Proof.
+  intros A t Hl H. apply MEM_In in H. apply in_map_iff in H as (k & Hk & Hi).
+  apply In_GENLIST_iff in Hi as (i & Hi & ->). apply n2w_11 in Hk.
+  assert (E : dimword 5 = 32) by reflexivity. rewrite E in Hk.
+  rewrite !N.mod_small in Hk by lia. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_same_insert_subspt" *)
+Theorem subspt_same_insert_subspt : forall (p q : num_set) n,
+  is_true (subspt p q) -> is_true (subspt (insert n tt p) (insert n tt q)).
+Proof.
+  intros p q n; rewrite !subspt_lookup; intros H x y; rewrite !lookup_insert.
+  destruct (decide (x = n)); auto.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_insert" *)
+Theorem subspt_insert : forall (p : num_set) n, is_true (subspt p (insert n tt p)).
+Proof.
+  intros p n; rewrite subspt_lookup; intros x [] H; rewrite lookup_insert.
+  destruct (decide (x = n)); auto.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_right_insert_subspt" *)
+Theorem subspt_right_insert_subspt : forall (p q : num_set) n,
+  is_true (subspt p q) -> is_true (subspt p (insert n tt q)).
+Proof. intros p q n H. eapply subspt_trans; split; [exact H|apply subspt_insert]. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_same_insert_cancel" *)
+Theorem subspt_same_insert_cancel : forall (p q : num_set) n m,
+  is_true (subspt p q) ->
+  is_true (subspt (insert n tt (insert m tt (insert n tt p))) (insert m tt (insert n tt q))).
+Proof.
+  intros p q n m; rewrite !subspt_lookup; intros H x y; rewrite !lookup_insert.
+  destruct (decide (x = n)), (decide (x = m)); auto.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "MAX_LIST_i_genlist" *)
+Theorem MAX_LIST_i_genlist : forall n, MAX_LIST (GENLIST I n) = n - 1.
+Proof.
+  assert (G : forall l x, MAX_LIST (l ++ [x]) = N.max (MAX_LIST l) x).
+  { induction l as [|y l IH]; intros x; cbn [app MAX_LIST]; unfold MAX in *.
+    - cbn [MAX_LIST]. destruct (N.ltb_spec x 0); lia.
+    - rewrite IH. destruct (N.ltb_spec y (N.max (MAX_LIST l) x)), (N.ltb_spec y (MAX_LIST l)); lia. }
+  induction n as [|n IH] using N.peano_ind; [reflexivity|].
+  rewrite (proj2 (GENLIST_thm I n)), SNOC_app, G, IH. unfold I. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "el_pair_map_fst_el" *)
+Theorem el_pair_map_fst_el : forall {A B C} `{Inhabited A} `{Inhabited B} `{Inhabited C}
+    (xs : list (A * (B * C))) n x y z,
+  n < LENGTH xs /\ EL n xs = (x, (y, z)) -> x = EL n (MAP FST xs).
+Proof. intros A B C ? ? ? xs n x y z [Hn E]. rewrite EL_MAP_aux by exact Hn. rewrite E. reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "all_distinct_el_fst_same_eq" *)
+Theorem all_distinct_el_fst_same_eq : forall {A B} `{EqDecision A} `{Inhabited A} `{Inhabited B}
+    (xs : list (A * B)) n n' x y y',
+  is_true (ALL_DISTINCT (MAP FST xs)) /\ n < LENGTH xs /\ n' < LENGTH xs /\
+  EL n xs = (x, y) /\ EL n' xs = (x, y') -> n = n'.
+Proof.
+  intros A B ? ? ? xs n n' x y y' (Hd & Hn & Hn' & E & E'). apply ALL_DISTINCT_NoDup in Hd.
+  rewrite EL_nth in E, E' by assumption. rewrite LENGTH_length in Hn, Hn'.
+  assert (N.to_nat n = N.to_nat n'); [|lia].
+  apply (proj1 (NoDup_nth (MAP FST xs) (FST (ARB : A * B))) Hd); rewrite ?length_map; try lia.
+  change (@MAP) with (@map); rewrite !map_nth. rewrite E, E'; reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "lookup_some_el" *)
+Theorem lookup_some_el : forall {A} `{Inhabited A} (xs : list (N * A)) n x,
+  lookup n (fromAList xs) = SOME x -> exists m, m < LENGTH xs /\ EL m xs = (n, x).
+Proof.
+  intros A ? xs n x H. rewrite lookup_fromAList in H. apply ALOOKUP_In in H.
+  apply (In_nth _ _ (ARB : N * A)) in H as (m & Hm & E). exists (N.of_nat m).
+  assert (N.of_nat m < LENGTH xs) by (rewrite LENGTH_length; lia).
+  split; [assumption|]. rewrite EL_nth by assumption. rewrite Nat2N.id. exact E.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "max_foldr_lt" *)
+Theorem max_foldr_lt : forall (xs : list N) x n m,
+  is_true (MEM x xs) /\ n <= x /\ 0 < m -> x < FOLDR MAX n xs + m.
+Proof.
+  intros xs x n m (Hi & Hn & Hm). apply MEM_In in Hi.
+  assert (x <= FOLDR MAX n xs); [|lia]. clear Hn Hm.
+  induction xs as [|y xs IH]; [destruct Hi|]. cbn [FOLDR]. unfold MAX at 1.
+  destruct Hi as [->|Hi]; [|specialize (IH Hi)];
+    match goal with |- context [N.ltb ?a ?b] => destruct (N.ltb_spec a b) end; lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_commonPropsScript.sml" "MAP3_MAP2" *)
+Theorem MAP3_MAP2 : forall {A B C D} (l1 : list A) (l2 : list B) (l3 : list C) (f : A -> B -> C -> D),
+  LENGTH l1 = LENGTH l3 /\ LENGTH l2 = LENGTH l3 ->
+  MAP3 f l1 l2 l3 = MAP2 (UNCURRY f) (ZIP (l1, l2)) l3.
+Proof.
+  intros A B C D l1 l2 l3 f [H1 H2]. rewrite LENGTH_eq_length in *.
+  revert l2 l3 H1 H2; induction l1 as [|x l1 IH]; intros [|y l2] [|z l3] H1 H2; cbn in *;
+    try discriminate; try reflexivity. f_equal. apply IH; lia.
 Qed.
