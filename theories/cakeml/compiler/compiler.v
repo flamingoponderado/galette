@@ -2,7 +2,7 @@
 
     Partial port of [cakeml/compiler/compilerScript.sml]: everything that
     the [cake] executable reaches for Pancake input ([--pancake]), on the
-    RISC-V target.
+    x86-64, ARMv8 and RISC-V targets.
 
     Ported (tagged when identical to HOL): [help_string], [compile_error],
     [find_next_newline], [safe_substring], [get_nth_line],
@@ -14,10 +14,9 @@
 
     Deviations (untagged, documented at each declaration):
     - [parse_target_64]: HOL's selects one of the x64/arm8/mips/riscv
-      backends (default x64).  Only ARMv8 and RISC-V are ported, so the
-      Galette version accepts [--target=arm8] and [--target=riscv] and
-      reports every other choice (including the default) as a
-      configuration error.
+      backends (default x64).  The MIPS backend is not ported, so the
+      Galette version reports [--target=mips] as a configuration error;
+      everything else is HOL's.
     - [full_compile_64] works on the basis library's file-system model
       ([add_stdout], [add_stderr], [fastForwardFD] over [IO_fs]), which is
       not ported.  [compiler_main] below follows the dispatch of the
@@ -58,6 +57,8 @@ From Galette.cakeml.compiler.backend Require Import backend_common presLang back
 From Galette.cakeml.compiler.backend.riscv Require Import riscv_config export_riscv.
 From Galette.cakeml.compiler.encoders.arm8 Require arm8_target.
 From Galette.cakeml.compiler.backend.arm8 Require arm8_config export_arm8.
+From Galette.cakeml.compiler.encoders.x64 Require x64_target.
+From Galette.cakeml.compiler.backend.x64 Require x64_config export_x64.
 From Galette.cakeml.pancake Require panLang panStatic pan_passes.
 From Galette.cakeml.pancake.parser Require panPtreeConversion.
 From Galette.cakeml.pancake Require Import news.
@@ -649,24 +650,25 @@ Definition extend_conf (ls : list mlstring) (conf : config) : config + mlstring 
   end.
 
 (** The type of the target-specific exporters ([riscv_export],
-    [arm8_export]). *)
+    [arm8_export], [x64_export]). *)
 Definition exporter : Type :=
   list mlstring -> list word8 -> list word64 -> list (mlstring * (N * N)) ->
   list mlstring -> bool -> bool -> app_list mlstring.
 
-(** HOL [parse_target_64] (untagged, see the header): only the ARMv8 and
-    RISC-V branches are ported; every other choice, including the default
-    ([x64] when no [--target=] is given), is a configuration error. *)
+(** HOL [parse_target_64] (untagged, see the header): the MIPS branch is not
+    ported and is a configuration error.  As in HOL, the default is x64. *)
 Definition parse_target_64 (ls : list mlstring)
     : (config * (exporter * asm_config 64)) + mlstring :=
+  let x64 := inl (x64_config.x64_backend_config, (export_x64.x64_export, x64_target.x64_config)) in
   match find_str (strlit "--target=") ls with
-  | None => inr (strlit "No --target= given: only --target=arm8 and --target=riscv are supported by Galette (CakeML's default is x64)")
+  | None => x64
   | Some rest =>
-      if decide (rest = strlit "arm8") then
+      if decide (rest = strlit "x64") then x64
+      else if decide (rest = strlit "arm8") then
         inl (arm8_config.arm8_backend_config, (export_arm8.arm8_export, arm8_target.arm8_config))
       else if decide (rest = strlit "riscv") then inl (riscv_backend_config, (riscv_export, riscv_config))
-      else if bool_decide (rest = strlit "x64") || bool_decide (rest = strlit "mips")
-      then inr (concat [strlit "Unsupported 64-bit target option (Galette supports only arm8 and riscv): "; rest])
+      else if decide (rest = strlit "mips")
+      then inr (strlit "Unsupported 64-bit target option (Galette supports only x64, arm8 and riscv): mips")
       else inr (concat [strlit "Unrecognized 64-bit target option: "; rest])
   end.
 
@@ -730,7 +732,7 @@ Definition pancake_backend_conf (c : config) : config :=
        data_to_word.gc_kind := data_to_word.gc_kind_None |} c.
 
 (** HOL's [compile_pancake_64]; tagged since its text is HOL's, but note
-    that it calls the RISC-V-only [parse_target_64] above. *)
+    that it calls the [parse_target_64] above, which has no MIPS branch. *)
 (*! HOL "cakeml/compiler/compilerScript.sml" "compile_pancake_64_def" *)
 Definition compile_pancake_64 (cl : list mlstring) (input : string)
     : app_list mlstring * mlstring :=

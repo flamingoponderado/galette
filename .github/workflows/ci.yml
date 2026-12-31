@@ -74,6 +74,7 @@ jobs:
         run: |
           python3 scripts/parity.py --kernel
           python3 scripts/parity.py --kernel --target=arm8
+          python3 scripts/parity.py --kernel --target=x64
 
       - name: Upload the compiler
         uses: actions/upload-artifact@v7
@@ -92,7 +93,7 @@ jobs:
     timeout-minutes: 45
     env:
       FLAPJACK: ${{ github.workspace }}/_flapjack
-      # The original compiler, for the ARMv8 comparison (the RISC-V one uses
+      # The original compiler, for the ARMv8 and x86-64 comparisons (the RISC-V one uses
       # digests recorded in flapjack).
       CAKE_VERSION: v3479
       CAKE_SHA256: e110bfcba19d6524ee4748608a67a275647445a048928cf623c2c9a973e31c9a
@@ -116,11 +117,11 @@ jobs:
           name: galette-linux-x64
           path: ${{ runner.temp }}/galette
 
-      - name: Compile the README's example for both targets
+      - name: Compile the README's example for every target
         run: |
           galette="$RUNNER_TEMP/galette/galette.exe"
           chmod +x "$galette"
-          for target in riscv arm8; do
+          for target in riscv arm8 x64; do
             printf 'fun 1 main() { return 7; }' |
               "$galette" --pancake --target=$target > "$RUNNER_TEMP/ret7-$target.S"
             grep -q cml_main "$RUNNER_TEMP/ret7-$target.S"
@@ -145,4 +146,9 @@ jobs:
       - name: Compare the ARMv8 output with cake
         run: |
           python3 scripts/parity.py --target=arm8 \
+            --compiler "$RUNNER_TEMP/galette/galette.exe" --cake "$RUNNER_TEMP/cake-x64-64/cake"
+
+      - name: Compare the x86-64 output with cake
+        run: |
+          python3 scripts/parity.py --target=x64 \
             --compiler "$RUNNER_TEMP/galette/galette.exe" --cake "$RUNNER_TEMP/cake-x64-64/cake"

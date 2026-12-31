@@ -11,9 +11,15 @@
     - the special values ([fp32_posInf], [fp64_negZero], ...) are the
       standard IEEE-754 bit patterns, i.e. the values HOL's definitions
       compute;
-    - every other operation is [ARB] (an unspecified value of the right
-      type): nothing can be proved about its result, and evaluation stops
-      there.
+    - the operations that HOL defines without the real-valued semantics are
+      defined as in HOL: [fp64_to_float] and [float_to_fp64] (the encoding),
+      [fp64_abs] and [fp64_negate] (on the sign bit), the comparisons
+      ([fp64_lessThan a b] is [fp64_compare a b = LT], ...) and the versions
+      without flags of the arithmetic operations ([fp64_add mode a b] is
+      [SND (fp64_add_with_flags mode a b)], ...); the same for [fp32];
+    - every other operation ([fp64_compare], [fp64_add_with_flags],
+      [fp64_to_int], ...) is [ARB] (an unspecified value of the right type):
+      nothing can be proved about its result, and evaluation stops there.
 
     None of these declarations is tagged.  Replacing this file by a real
     port of [machine_ieee] (keeping the names and types) makes the
@@ -40,77 +46,13 @@ Definition fp64_negZero : word64 := n2w 0x8000000000000000.
 Section Ops.
 Context {w : N}.
 
-Definition fp_unop_arb : word w -> word w := fun _ => ARB.
 Definition fp_pred_arb : word w -> bool := fun _ => ARB.
-Definition fp_rel_arb : word w -> word w -> bool := fun _ _ => ARB.
 Definition fp_rnd_unop_arb : rounding -> word w -> word w := fun _ _ => ARB.
-Definition fp_rnd_binop_arb : rounding -> word w -> word w -> word w :=
-  fun _ _ _ => ARB.
-Definition fp_rnd_triop_arb : rounding -> word w -> word w -> word w -> word w :=
-  fun _ _ _ _ => ARB.
 Definition fp_compare_arb : word w -> word w -> float_compare := fun _ _ => ARB.
 Definition fp_to_int_arb : rounding -> word w -> option Z := fun _ _ => ARB.
 Definition int_to_fp_arb : rounding -> Z -> word w := fun _ _ => ARB.
 
 End Ops.
-
-Definition fp32_abs : word32 -> word32 := fp_unop_arb.
-Definition fp32_negate : word32 -> word32 := fp_unop_arb.
-Definition fp32_isNan : word32 -> bool := fp_pred_arb.
-Definition fp32_isSignallingNan : word32 -> bool := fp_pred_arb.
-Definition fp32_isNormal : word32 -> bool := fp_pred_arb.
-Definition fp32_isSubnormal : word32 -> bool := fp_pred_arb.
-Definition fp32_isZero : word32 -> bool := fp_pred_arb.
-Definition fp32_isInfinite : word32 -> bool := fp_pred_arb.
-Definition fp32_isFinite : word32 -> bool := fp_pred_arb.
-Definition fp32_isIntegral : word32 -> bool := fp_pred_arb.
-Definition fp32_equal : word32 -> word32 -> bool := fp_rel_arb.
-Definition fp32_lessThan : word32 -> word32 -> bool := fp_rel_arb.
-Definition fp32_lessEqual : word32 -> word32 -> bool := fp_rel_arb.
-Definition fp32_greaterThan : word32 -> word32 -> bool := fp_rel_arb.
-Definition fp32_greaterEqual : word32 -> word32 -> bool := fp_rel_arb.
-Definition fp32_compare : word32 -> word32 -> float_compare := fp_compare_arb.
-Definition fp32_sqrt : rounding -> word32 -> word32 := fp_rnd_unop_arb.
-Definition fp32_roundToIntegral : rounding -> word32 -> word32 := fp_rnd_unop_arb.
-Definition fp32_add : rounding -> word32 -> word32 -> word32 := fp_rnd_binop_arb.
-Definition fp32_sub : rounding -> word32 -> word32 -> word32 := fp_rnd_binop_arb.
-Definition fp32_mul : rounding -> word32 -> word32 -> word32 := fp_rnd_binop_arb.
-Definition fp32_div : rounding -> word32 -> word32 -> word32 := fp_rnd_binop_arb.
-Definition fp32_mul_add : rounding -> word32 -> word32 -> word32 -> word32 :=
-  fp_rnd_triop_arb.
-Definition fp32_mul_sub : rounding -> word32 -> word32 -> word32 -> word32 :=
-  fp_rnd_triop_arb.
-Definition fp32_to_int : rounding -> word32 -> option Z := fp_to_int_arb.
-Definition int_to_fp32 : rounding -> Z -> word32 := int_to_fp_arb.
-
-Definition fp64_abs : word64 -> word64 := fp_unop_arb.
-Definition fp64_negate : word64 -> word64 := fp_unop_arb.
-Definition fp64_isNan : word64 -> bool := fp_pred_arb.
-Definition fp64_isSignallingNan : word64 -> bool := fp_pred_arb.
-Definition fp64_isNormal : word64 -> bool := fp_pred_arb.
-Definition fp64_isSubnormal : word64 -> bool := fp_pred_arb.
-Definition fp64_isZero : word64 -> bool := fp_pred_arb.
-Definition fp64_isInfinite : word64 -> bool := fp_pred_arb.
-Definition fp64_isFinite : word64 -> bool := fp_pred_arb.
-Definition fp64_isIntegral : word64 -> bool := fp_pred_arb.
-Definition fp64_equal : word64 -> word64 -> bool := fp_rel_arb.
-Definition fp64_lessThan : word64 -> word64 -> bool := fp_rel_arb.
-Definition fp64_lessEqual : word64 -> word64 -> bool := fp_rel_arb.
-Definition fp64_greaterThan : word64 -> word64 -> bool := fp_rel_arb.
-Definition fp64_greaterEqual : word64 -> word64 -> bool := fp_rel_arb.
-Definition fp64_compare : word64 -> word64 -> float_compare := fp_compare_arb.
-Definition fp64_sqrt : rounding -> word64 -> word64 := fp_rnd_unop_arb.
-Definition fp64_roundToIntegral : rounding -> word64 -> word64 := fp_rnd_unop_arb.
-Definition fp64_add : rounding -> word64 -> word64 -> word64 := fp_rnd_binop_arb.
-Definition fp64_sub : rounding -> word64 -> word64 -> word64 := fp_rnd_binop_arb.
-Definition fp64_mul : rounding -> word64 -> word64 -> word64 := fp_rnd_binop_arb.
-Definition fp64_div : rounding -> word64 -> word64 -> word64 := fp_rnd_binop_arb.
-Definition fp64_mul_add : rounding -> word64 -> word64 -> word64 -> word64 :=
-  fp_rnd_triop_arb.
-Definition fp64_mul_sub : rounding -> word64 -> word64 -> word64 -> word64 :=
-  fp_rnd_triop_arb.
-Definition fp64_to_int : rounding -> word64 -> option Z := fp_to_int_arb.
-Definition int_to_fp64 : rounding -> Z -> word64 := int_to_fp_arb.
 
 (** ** Flag-returning operations (unspecified stand-ins)
 
@@ -156,3 +98,84 @@ Definition fp64_to_fp32_with_flags : rounding -> word64 -> (flags * word32) :=
 (** Conversions. *)
 Definition fp32_to_fp64 : word32 -> word64 := fun _ => ARB.
 Definition fp64_to_fp32 : rounding -> word64 -> word32 := fun _ _ => ARB.
+
+(** ** Operations on encodings *)
+
+Definition fp32_to_float (w : word32) : float 23 8 :=
+  {| float_Sign := word_extract 31 31 w; float_Exponent := word_extract 30 23 w;
+     float_Significand := word_extract 22 0 w |}.
+Definition float_to_fp32 (x : float 23 8) : word32 :=
+  word_concat (float_Sign x) (word_concat (float_Exponent x) (float_Significand x) : word 31).
+
+Definition fp64_to_float (w : word64) : float 52 11 :=
+  {| float_Sign := word_extract 63 63 w; float_Exponent := word_extract 62 52 w;
+     float_Significand := word_extract 51 0 w |}.
+Definition float_to_fp64 (x : float 52 11) : word64 :=
+  word_concat (float_Sign x) (word_concat (float_Exponent x) (float_Significand x) : word 63).
+
+Definition fp32_abs (w : word32) : word32 := float_to_fp32 (float_abs (fp32_to_float w)).
+Definition fp32_negate (w : word32) : word32 := float_to_fp32 (float_negate (fp32_to_float w)).
+Definition fp32_isNan : word32 -> bool := fp_pred_arb.
+Definition fp32_isSignallingNan : word32 -> bool := fp_pred_arb.
+Definition fp32_isNormal : word32 -> bool := fp_pred_arb.
+Definition fp32_isSubnormal : word32 -> bool := fp_pred_arb.
+Definition fp32_isZero : word32 -> bool := fp_pred_arb.
+Definition fp32_isInfinite : word32 -> bool := fp_pred_arb.
+Definition fp32_isFinite : word32 -> bool := fp_pred_arb.
+Definition fp32_isIntegral : word32 -> bool := fp_pred_arb.
+Definition fp32_compare : word32 -> word32 -> float_compare := fp_compare_arb.
+Definition fp32_equal (a b : word32) : bool := bool_decide (fp32_compare a b = EQ).
+Definition fp32_lessThan (a b : word32) : bool := bool_decide (fp32_compare a b = LT).
+Definition fp32_lessEqual (a b : word32) : bool := match fp32_compare a b with LT => true | EQ => true | _ => false end.
+Definition fp32_greaterThan (a b : word32) : bool := bool_decide (fp32_compare a b = GT).
+Definition fp32_greaterEqual (a b : word32) : bool := match fp32_compare a b with GT => true | EQ => true | _ => false end.
+Definition fp32_sqrt (mode : rounding) (a : word32) : word32 := snd (fp32_sqrt_with_flags mode a).
+Definition fp32_roundToIntegral : rounding -> word32 -> word32 := fp_rnd_unop_arb.
+Definition fp32_add (mode : rounding) (a b : word32) : word32 :=
+  snd (fp32_add_with_flags mode a b).
+Definition fp32_sub (mode : rounding) (a b : word32) : word32 :=
+  snd (fp32_sub_with_flags mode a b).
+Definition fp32_mul (mode : rounding) (a b : word32) : word32 :=
+  snd (fp32_mul_with_flags mode a b).
+Definition fp32_div (mode : rounding) (a b : word32) : word32 :=
+  snd (fp32_div_with_flags mode a b).
+Definition fp32_mul_add (mode : rounding) (a b c : word32) : word32 :=
+  snd (fp32_mul_add_with_flags mode a b c).
+Definition fp32_mul_sub (mode : rounding) (a b c : word32) : word32 :=
+  snd (fp32_mul_sub_with_flags mode a b c).
+Definition fp32_to_int : rounding -> word32 -> option Z := fp_to_int_arb.
+Definition int_to_fp32 : rounding -> Z -> word32 := int_to_fp_arb.
+
+Definition fp64_abs (w : word64) : word64 := float_to_fp64 (float_abs (fp64_to_float w)).
+Definition fp64_negate (w : word64) : word64 := float_to_fp64 (float_negate (fp64_to_float w)).
+Definition fp64_isNan : word64 -> bool := fp_pred_arb.
+Definition fp64_isSignallingNan : word64 -> bool := fp_pred_arb.
+Definition fp64_isNormal : word64 -> bool := fp_pred_arb.
+Definition fp64_isSubnormal : word64 -> bool := fp_pred_arb.
+Definition fp64_isZero : word64 -> bool := fp_pred_arb.
+Definition fp64_isInfinite : word64 -> bool := fp_pred_arb.
+Definition fp64_isFinite : word64 -> bool := fp_pred_arb.
+Definition fp64_isIntegral : word64 -> bool := fp_pred_arb.
+Definition fp64_compare : word64 -> word64 -> float_compare := fp_compare_arb.
+Definition fp64_equal (a b : word64) : bool := bool_decide (fp64_compare a b = EQ).
+Definition fp64_lessThan (a b : word64) : bool := bool_decide (fp64_compare a b = LT).
+Definition fp64_lessEqual (a b : word64) : bool := match fp64_compare a b with LT => true | EQ => true | _ => false end.
+Definition fp64_greaterThan (a b : word64) : bool := bool_decide (fp64_compare a b = GT).
+Definition fp64_greaterEqual (a b : word64) : bool := match fp64_compare a b with GT => true | EQ => true | _ => false end.
+Definition fp64_sqrt (mode : rounding) (a : word64) : word64 := snd (fp64_sqrt_with_flags mode a).
+Definition fp64_roundToIntegral : rounding -> word64 -> word64 := fp_rnd_unop_arb.
+Definition fp64_add (mode : rounding) (a b : word64) : word64 :=
+  snd (fp64_add_with_flags mode a b).
+Definition fp64_sub (mode : rounding) (a b : word64) : word64 :=
+  snd (fp64_sub_with_flags mode a b).
+Definition fp64_mul (mode : rounding) (a b : word64) : word64 :=
+  snd (fp64_mul_with_flags mode a b).
+Definition fp64_div (mode : rounding) (a b : word64) : word64 :=
+  snd (fp64_div_with_flags mode a b).
+Definition fp64_mul_add (mode : rounding) (a b c : word64) : word64 :=
+  snd (fp64_mul_add_with_flags mode a b c).
+Definition fp64_mul_sub (mode : rounding) (a b c : word64) : word64 :=
+  snd (fp64_mul_sub_with_flags mode a b c).
+Definition fp64_to_int : rounding -> word64 -> option Z := fp_to_int_arb.
+Definition int_to_fp64 : rounding -> Z -> word64 := int_to_fp_arb.
+

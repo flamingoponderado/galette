@@ -170,6 +170,19 @@ fun zbin name =
    subpattern is then matched against its fresh variable.  This handles
    constructor patterns with literal subterms (e.g. [Znop 1]) that cannot
    appear in a Rocq pattern. *)
+(* Splitting of very large definitions: while [split_name] is set, every
+   [case] row larger than [split_size] becomes an auxiliary definition of its
+   free variables ([x64_decode_1], ...), printed before the definition. *)
+val split_defs = ref ([] : string list)       (* names of definitions to split *)
+val split_size = ref 60
+val split_name = ref (NONE : string option)
+val split_out = ref ([] : string list)
+
+(* When set, a [case] on a datatype that has rows with literals is printed
+   as a [match] on the outermost constructor, with the rows of each
+   constructor inside it, instead of one if-chain. *)
+val group_rows = ref false
+
 val patvar_counter = ref 0
 fun fresh_patvar ty =
   let val n = !patvar_counter
@@ -226,10 +239,96 @@ and has_lit p =
   ((is_comb p) andalso not (pairSyntax.is_pair p) andalso
      List.exists has_lit (snd (strip_comb p)))
 
+and prow r =
+  case !split_name of
+    NONE => pt r
+  | SOME name =>
+      if term_size r <= !split_size then pt r
+      else
+        let
+          val body = pt r
+          val fvs = free_vars_lr r
+          val n = name ^ "_" ^ Int.toString (length (!split_out) + 1)
+          val _ = split_out := ("Definition " ^ n ^
+                    concatS (map (fn v => " (" ^ pvar v ^ " : " ^ pty (type_of v) ^ ")") fvs) ^
+                    " : " ^ pty (type_of r) ^ " :=\n  " ^ body ^ ".\n") :: !split_out
+        in if null fvs then n else "(" ^ joinWith " " (n :: map pvar fvs) ^ ")" end
+
+(* rows grouped by outermost constructor; a variable row belongs to every
+   later-tested group and to the default *)
+and pgroups scrut_s rows =
+  let
+    val sty = type_of (#1 (hd rows))
+    val rty = pty (type_of (#2 (hd rows)))
+    fun head p = #1 (strip_comb p)
+    val cons = List.foldl (fn ((p, _), acc) =>
+                 if is_var p orelse List.exists (fn c => same_const c (head p)) acc then acc
+                 else acc @ [head p]) [] rows
+    fun group c =
+      let
+        val argtys = #1 (strip_fun (type_of c))
+        val fresh = map fresh_patvar argtys
+        val mine = List.filter (fn (p, _) => is_var p orelse same_const c (head p)) rows
+        val lits = List.exists (fn (p, _) => has_lit p) mine
+        val pat = list_mk_comb (c, fresh)
+        fun plain (p, b) = "\n | " ^ with_used b (fn () => ppat p) ^ " => " ^ prow b
+      in
+        if not lits then
+          (if List.exists (is_var o #1) mine then NONE else SOME (concatS (map plain mine)))
+          |> (fn SOME s => s | NONE => die "pgroups: variable row")
+        else
+          let
+            fun go [] = "(ARB : " ^ rty ^ ")"
+              | go ((p, b) :: rest) =
+                  if is_var p then die "pgroups: variable row" else
+                  let val args = #2 (strip_comb p)
+                      val cbs = ListPair.map (fn (a, v) => pat_conds a (pvar v)) (args, fresh)
+                      val cs = List.concat (map #1 cbs) val bs = List.concat (map #2 cbs)
+                      val body = List.foldr (fn ((v, e), acc) =>
+                                    "(let " ^ pvar v ^ " := " ^ e ^ " in " ^ acc ^ ")") (prow b) bs
+                  in if null cs then body
+                     else "(if " ^ joinWith " && " cs ^ " then " ^ body ^ " else " ^ go rest ^ ")" end
+          in "\n | " ^ with_used pat (fn () => ppat pat) ^ " => " ^ go mine end
+      end
+    val n = length (TypeBase.constructors_of sty)
+  in
+    if List.exists (is_var o #1) rows then
+      (* a variable row in last position is the default of every group *)
+      let val (last, front) = (List.last rows, List.take (rows, length rows - 1))
+          val _ = if List.exists (is_var o #1) front then die "pgroups: inner variable row" else ()
+          val (v, b) = last
+          val d = "default'"
+          fun go c =
+            let
+              val argtys = #1 (strip_fun (type_of c))
+              val fresh = map fresh_patvar argtys
+              val pat = list_mk_comb (c, fresh)
+              val mine = List.filter (fn (p, _) => same_const c (head p)) front
+              fun chain [] = d
+                | chain ((p, b) :: rest) =
+                    let val cbs = ListPair.map (fn (a, v) => pat_conds a (pvar v)) (#2 (strip_comb p), fresh)
+                        val cs = List.concat (map #1 cbs) val bs = List.concat (map #2 cbs)
+                        val body = List.foldr (fn ((v, e), acc) =>
+                                      "(let " ^ pvar v ^ " := " ^ e ^ " in " ^ acc ^ ")") (prow b) bs
+                    in if null cs then body
+                       else "(if " ^ joinWith " && " cs ^ " then " ^ body ^ " else " ^ chain rest ^ ")" end
+            in "\n | " ^ with_used pat (fn () => ppat pat) ^ " => " ^ chain mine end
+      in "(let " ^ pvar v ^ " := " ^ scrut_s ^ " in let " ^ d ^ " := " ^ prow b ^ " in match " ^ pvar v ^ " with" ^
+         concatS (map go cons) ^ (if length cons < n then "\n | _ => " ^ d else "") ^ "\n end)" end
+    else
+      "(match " ^ scrut_s ^ " with" ^ concatS (map group cons) ^
+      (if length cons < n then "\n | _ => (ARB : " ^ rty ^ ")" else "") ^ "\n end)"
+  end
+
 and pcase t =
   let val (scrut, rows) = TypeBase.strip_case t
+      fun is_con p = not (is_var p orelse is_lit p orelse pairSyntax.is_pair p orelse
+                          aconv p T orelse aconv p F)
   in
-    if List.exists (fn (p, _) => has_lit p orelse aconv p T orelse aconv p F) rows
+    if !group_rows andalso List.exists (has_lit o #1) rows andalso
+       List.exists (is_con o #1) rows andalso List.all (fn (p, _) => is_con p orelse is_var p) rows
+    then pgroups (pt scrut) rows
+    else if List.exists (fn (p, _) => has_lit p orelse aconv p T orelse aconv p F) rows
        andalso not (type_of scrut = bool)
     then
       (* HOL's first-match semantics over literal patterns: an if-chain *)
@@ -241,14 +340,14 @@ and pcase t =
               let val (cs, bs) = pat_conds p sv
                   val body = List.foldr (fn ((v, e), acc) =>
                                 "(let " ^ pvar v ^ " := " ^ e ^ " in " ^ acc ^ ")")
-                               (pt r) bs
+                               (prow r) bs
               in if null cs then body
                  else "(if " ^ joinWith " && " cs ^ " then " ^ body ^ " else " ^ go rest ^ ")"
               end
       in "(let " ^ sv ^ " := " ^ pt scrut ^ " in " ^ go rows ^ ")" end
     else
       "(match " ^ pt scrut ^ " with" ^
-      concatS (map (fn (p, r) => "\n | " ^ with_used r (fn () => ppat p) ^ " => " ^ pt r) rows) ^ "\n end)"
+      concatS (map (fn (p, r) => "\n | " ^ with_used r (fn () => ppat p) ^ " => " ^ prow r) rows) ^ "\n end)"
   end
 
 and pabs_s t =
@@ -414,8 +513,15 @@ fun pdef hol_path (defname, th) =
       else if aconv a oneSyntax.one_tm then " (_ : unit)"
       else die ("lhs arg " ^ term_to_string a)
     val recursive = List.exists (fn x => same_const x c) (find_terms is_const rhs)
+    val _ = split_out := []
+    val _ = split_name := (if mem Name (!split_defs) then SOME (constname Name) else NONE)
     val body = pt rhs
+    val _ = split_name := NONE
+    val aux = List.rev (!split_out)
     val txt =
+      (if null aux then "" else
+         "(** The larger [case] branches of HOL's [" ^ Name ^ "], named (Galette only). *)\n" ^
+         joinWith "\n" aux ^ "\n") ^
       hol_tag hol_path defname ^
       (if recursive then "(* RECURSIVE: needs hand translation *)\n" else "") ^
       "Definition " ^ constname Name ^ implicits ^ concatS (map parg largs) ^
@@ -499,6 +605,15 @@ fun enum_helpers tname =
       concatS (map (fn (i, c) => "  | " ^ c ^ " => " ^ Int.toString i ^ "\n") idx) ^ "  end.\n" ^
       "Definition num2" ^ tname ^ " (n : N) : " ^ rn ^ " :=\n  " ^
       concatS (map (fn (i, c) => "if n =? " ^ Int.toString i ^ " then " ^ c ^ "\n  else ") idx) ^ "ARB.\n"
+  end
+
+(* HOL's [t2string] (defined by [stringLib.Define_enum2string]): the name of
+   the constructor. *)
+fun enum2string tname =
+  let val cs = map (fst o dest_const) (TypeBase.constructors_of (mk_thy_type {Thy = !THY, Tyop = tname, Args = []}))
+  in
+    "Definition " ^ tname ^ "2string (x : " ^ tyname tname ^ ") : (list ascii) :=\n  match x with\n" ^
+    concatS (map (fn c => "  | " ^ constname c ^ " => \"" ^ c ^ "\"\n") cs) ^ "  end.\n"
   end
 
 end
