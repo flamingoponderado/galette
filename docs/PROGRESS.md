@@ -112,6 +112,7 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 | backend/proofs/backendProof (Pancake-relevant part), wordConvsProof | done (10 backendProof declarations used by pan_to_target; wordConvsProof complete) |
 | pancake/proofs/pan_itreeEquivProof | done (`evaluate_to_itree`; by one simulation instead of HOL's separate inductions, see header); not on the path of the top-level theorem |
 | pancake/proofs/pan_to_targetProof | **done** (`pan_to_target_compile_semantics`, exact HOL statement; Base axioms only) |
+| pancake/parser/panConcreteExamplesScript, static_checker/panStaticExamplesScript | done (the example programs and checks, run by `vm_compute`; the HOL scripts declare no theorems, so there are no tags) |
 | backend/proofs/data_to_word_gcProof | partial (init_store_ok, gc_fun_ok_word_gc_fun, gc_fun_const_ok_word_gc_fun: what pan_to_target needs) |
 
 Flapjack-specific (no HOL original): `backend/riscv/proofs/riscv_pancake_config`,
