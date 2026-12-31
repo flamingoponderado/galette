@@ -44,6 +44,9 @@ Record context : Type := {
   globals : list (varname * shape)
 }.
 
+#[global] Instance context_inhabited : Inhabited context :=
+  {| structs := []; locals := []; globals := [] |}.
+
 (*! HOL "cakeml/pancake/pan_structsScript.sml" "afindi_def" *)
 Fixpoint afindi {K V} `{EqDecision K} (x : K) (l : list (K * V)) : option N :=
   match l with
