@@ -9,7 +9,7 @@
     - [any_pan_prog]'s constructor [Cake] carries [backend_passes]'
       [any_prog], which is restricted to its [Word]/[Stack]/[Lab]
       constructors (see [backend_passes]); [any_pan_prog] and
-      [any_pan_prog_pp] are therefore not tagged.
+      [any_pan_prog_pp] therefore differ from HOL's.
     - The languages ([panLang], [crepLang], [loopLang]) are required,
       not imported (their constructor names clash) and written qualified.
       [displayLang]'s constructors [String] and [List] shadow Rocq's and
@@ -21,10 +21,7 @@
       and the displays of the elements of [append (pan_seqs p)]; HOL's
       equations are the tagged [pan_prog_to_display_def] theorem.  The same
       is done for [crep_prog_to_display] and [loop_prog_to_display].
-    - Record updates use [backend]'s [set_*] helpers.
-
-    Not ported: the local lemmas [MEM_append_*_seqs] (HOL uses them for
-    termination). *)
+    - Record updates use [backend]'s [set_*] helpers. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -49,6 +46,7 @@ Open Scope hol_string_scope.
 Local Set Warnings "-register-all".
 
 (** HOL's [any_pan_prog] with the restricted [any_prog] (see the header). *)
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "any_pan_prog" *)
 Inductive any_pan_prog (a : N) : Type :=
 | Pan : list (panLang.decl a) -> any_pan_prog a
 | Crep : list (mlstring * (list N * crepLang.prog a)) -> any_pan_prog a
@@ -254,6 +252,17 @@ Fixpoint pan_seqs (z : panLang.prog a) : app_list (panLang.prog a) :=
       end
   | _ => misc.List [z]
   end.
+
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "MEM_append_pan_seqs" *)
+Theorem MEM_append_pan_seqs : forall {X : Type} `{EqDecision (panLang.prog a)} (prog1 x : panLang.prog a),
+  MEM x (append (pan_seqs prog1)) ->
+  panLang.prog_size (ARB : X -> N) x <= panLang.prog_size (ARB : X -> N) prog1.
+Proof.
+  intros X D prog1 x H. apply MEM_In in H. revert H.
+  induction prog1; intros H; try (destruct H as [<-|[]]; reflexivity).
+  cbn [pan_seqs] in H. destruct (dest_annot prog1_1); [destruct H as [<-|[]]; reflexivity|]. rewrite (proj1 (append_thm _ _ [])), in_app_iff in H.
+  cbn [panLang.prog_size]. destruct H as [H|H]; [apply IHprog1_1 in H|apply IHprog1_2 in H]; lia.
+Qed.
 
 (** [pan_prog_to_display_aux p] is the pair of [pan_prog_to_display p] and
     [MAP pan_prog_to_display (append (pan_seqs p))] (see the header). *)
@@ -502,6 +511,17 @@ Fixpoint crep_seqs (z : crepLang.prog a) : app_list (crepLang.prog a) :=
   | _ => misc.List [z]
   end.
 
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "MEM_append_crep_seqs" *)
+Theorem MEM_append_crep_seqs : forall {X : Type} `{EqDecision (crepLang.prog a)} (prog1 x : crepLang.prog a),
+  MEM x (append (crep_seqs prog1)) ->
+  crepLang.prog_size (ARB : X -> N) x <= crepLang.prog_size (ARB : X -> N) prog1.
+Proof.
+  intros X D prog1 x H. apply MEM_In in H. revert H.
+  induction prog1; intros H; try (destruct H as [<-|[]]; reflexivity).
+  cbn [crep_seqs] in H. rewrite (proj1 (append_thm _ _ [])), in_app_iff in H.
+  cbn [crepLang.prog_size]. destruct H as [H|H]; [apply IHprog1_1 in H|apply IHprog1_2 in H]; lia.
+Qed.
+
 (** [crep_prog_to_display_aux p] is the pair of [crep_prog_to_display p]
     and [MAP crep_prog_to_display (append (crep_seqs p))]. *)
 Fixpoint crep_prog_to_display_aux (p : crepLang.prog a) : sExp * list sExp :=
@@ -718,6 +738,17 @@ Fixpoint loop_seqs (z : loopLang.prog a) : app_list (loopLang.prog a) :=
   | _ => misc.List [z]
   end.
 
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "MEM_append_loop_seqs" *)
+Theorem MEM_append_loop_seqs : forall {X : Type} `{EqDecision (loopLang.prog a)} (prog1 x : loopLang.prog a),
+  MEM x (append (loop_seqs prog1)) ->
+  loopLang.prog_size (ARB : X -> N) x <= loopLang.prog_size (ARB : X -> N) prog1.
+Proof.
+  intros X D prog1 x H. apply MEM_In in H. revert H.
+  induction prog1; intros H; try (destruct H as [<-|[]]; reflexivity).
+  cbn [loop_seqs] in H. rewrite (proj1 (append_thm _ _ [])), in_app_iff in H.
+  cbn [loopLang.prog_size]. destruct H as [H|H]; [apply IHprog1_1 in H|apply IHprog1_2 in H]; lia.
+Qed.
+
 (** [loop_prog_to_display_aux ns p] is the pair of [loop_prog_to_display ns p]
     and [MAP (loop_prog_to_display ns) (append (loop_seqs p))]. *)
 Fixpoint loop_prog_to_display_aux (ns : num_map mlstring) (p : loopLang.prog a)
@@ -926,8 +957,9 @@ End LoopL.
 
 (** ** Printing and the tap *)
 
-(** HOL's [any_pan_prog_pp] on the restricted [any_pan_prog] (untagged,
-    see the header). *)
+(** HOL's [any_pan_prog_pp] on the restricted [any_pan_prog] (see the
+    header). *)
+(*! HOL "cakeml/pancake/pan_passesScript.sml" "any_pan_prog_pp_def" *)
 Definition any_pan_prog_pp {a : N} (x : any_pan_prog a) : app_list mlstring :=
   match x with
   | Pan p => pan_to_strs p

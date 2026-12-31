@@ -6,10 +6,7 @@
     tuples nest to the right.  [panLang] is required but not imported; its
     [primop] is [panLang.primop].  The [asm] constructors [Const], [Load],
     [Load32], [Shift], [Skip], [Call], [Arith] are shadowed by this module's
-    and are written qualified.
-
-    Not ported: [MEM_IMP_exp_size] (about HOL's generated [exp_size], for
-    termination only). *)
+    and are written qualified. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.list.src Require Import list.
@@ -102,6 +99,75 @@ Arguments Fail {a}.
 Arguments LocValue {a} _ _.
 Arguments Call {a} _ _ _ _.
 Arguments FFI {a} _ _ _ _ _ _.
+
+(** ** HOL's generated size functions
+
+    The definition package generates a size function for each datatype,
+    used in termination proofs.  The argument [f] is HOL's size function of
+    the type variable of the word width; as in HOL it is never used.
+    Constructors without arguments have size 0, and so have all elements of
+    the enumerations (their sizes are left out of the sums). *)
+
+Fixpoint exp_size {a : N} {X} (f : X -> N) (e : exp a) : N :=
+  match e with
+  | Const w => 1 + w2n w
+  | Var v => 1 + v
+  | Lookup w => 1 + w2n w
+  | Load e => 1 + exp_size f e
+  | Op _ es => 1 + list_size (exp_size f) es
+  | Shift _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | BaseAddr | TopAddr => 0
+  end.
+
+(** HOL's auxiliary function on the argument lists of [exp]. *)
+Definition exp1_size {a : N} {X} (f : X -> N) : list (exp a) -> N := list_size (exp_size f).
+
+Definition loop_arith_size (x : loop_arith) : N :=
+  match x with
+  | LLongMul n1 n2 n3 n4 => 1 + (n1 + (n2 + (n3 + n4)))
+  | LLongDiv n1 n2 n3 n4 n5 => 1 + (n1 + (n2 + (n3 + (n4 + n5))))
+  | LDiv n1 n2 n3 => 1 + (n1 + (n2 + n3))
+  end.
+
+#[local] Definition set_size : num_set -> N := spt_size (fun _ => 0).
+
+Fixpoint prog_size {a : N} {X} (f : X -> N) (p : prog a) : N :=
+  match p with
+  | Skip | Tick | Fail => 0
+  | Assign n e => 1 + (n + exp_size f e)
+  | Primitive ns _ ms => 1 + (list_size (fun x => x) ns + list_size (fun x => x) ms)
+  | Arith x => 1 + loop_arith_size x
+  | Store e n => 1 + (exp_size f e + n)
+  | SetGlobal w e => 1 + (w2n w + exp_size f e)
+  | Load32 n m | LoadByte n m | Store32 n m | StoreByte n m | LocValue n m => 1 + (n + m)
+  | Seq p1 p2 => 1 + (prog_size f p1 + prog_size f p2)
+  | If _ n ri p1 p2 l =>
+      1 + (n + (match ri with Reg r => 1 + r | Imm w => 1 + w2n w end +
+                (prog_size f p1 + (prog_size f p2 + set_size l))))
+  | Loop l1 p l2 => 1 + (set_size l1 + (prog_size f p + set_size l2))
+  | Break n | Continue n | Raise n => 1 + n
+  | Return ns => 1 + list_size (fun x => x) ns
+  | ShMem _ n e => 1 + (n + exp_size f e)
+  | Mark p => 1 + prog_size f p
+  | Call r d ns h =>
+      1 + (match r with
+           | None => 0
+           | Some (vs, l) => 1 + (1 + (list_size (fun x => x) vs + set_size l))
+           end +
+           (match d with None => 0 | Some n => 1 + n end +
+            (list_size (fun x => x) ns +
+             match h with
+             | None => 0
+             | Some (n, (p1, (p2, l))) =>
+                 1 + (1 + (n + (1 + (prog_size f p1 + (1 + (prog_size f p2 + set_size l))))))
+             end)))
+  | FFI n n1 n2 n3 n4 l => 1 + (mlstring_size n + (n1 + (n2 + (n3 + (n4 + set_size l)))))
+  end.
+
+(*! HOL "cakeml/pancake/loopLangScript.sml" "MEM_IMP_exp_size" *)
+Theorem MEM_IMP_exp_size : forall {a : N} {X} `{EqDecision (exp a)} (l : X -> N) xs (e : exp a),
+  MEM e xs -> exp_size l e < exp1_size l xs.
+Proof. intros a X D l. exact (list_size_MEM_lt (exp_size l)). Qed.
 
 #[global] Instance exp_inhabited {a} : Inhabited (exp a) := BaseAddr.
 #[global] Instance prog_inhabited {a} : Inhabited (prog a) := Skip.

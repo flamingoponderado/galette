@@ -89,18 +89,25 @@ Proof.
   - injection H as <-; split; [lia|]; rewrite N.sub_diag; reflexivity.
 Qed.
 
+(*! HOL "cakeml/pancake/crep_arithScript.sml" "dest_2exp_lemma" *)
+Theorem dest_2exp_lemma : forall i (w : word a) n,
+  dest_2exp i w = SOME n -> i <= n /\ w = word_lsl (n2w 1) (n - i).
+Proof.
+  intros i w n; unfold dest_2exp; destruct (w2n w) as [|p] eqn:Hw; [discriminate|].
+  intros H; apply dest_2exp_pos_lemma in H as [Hle H]; split; [exact Hle|].
+  pose proof (w2n_lt w) as Hlt; rewrite Hw, H in Hlt; unfold dimword in Hlt.
+  unfold word_lsl.
+  assert (Hn : n - i < dimindex a) by (apply (N.pow_lt_mono_r_iff 2); lia).
+  destruct (N.ltb_spec (dimindex a - 1) (n - i)); [lia|].
+  apply word_eq_w2n; rewrite w2n_1, w2n_n2w, Hw, H, N.mul_1_l, N.mod_small; [reflexivity|].
+  unfold dimword; exact Hlt.
+Qed.
+
 (*! HOL "cakeml/pancake/crep_arithScript.sml" "dest_2exp_thm" *)
 Theorem dest_2exp_thm : forall (w : word a) n2,
   dest_2exp 0 w = Some n2 -> w = word_lsl (n2w 1) n2.
 Proof.
-  intros w n2; unfold dest_2exp; destruct (w2n w) as [|p] eqn:Hw; [discriminate|].
-  intros H; apply dest_2exp_pos_lemma in H as [_ H]; rewrite N.sub_0_r in H.
-  pose proof (w2n_lt w) as Hlt; rewrite Hw, H in Hlt; unfold dimword in Hlt.
-  unfold word_lsl.
-  assert (Hn : n2 < dimindex a) by (apply (N.pow_lt_mono_r_iff 2); lia).
-  destruct (N.ltb_spec (dimindex a - 1) n2); [lia|].
-  apply word_eq_w2n; rewrite w2n_1, w2n_n2w, Hw, H, N.mul_1_l, N.mod_small; [reflexivity|].
-  unfold dimword; exact Hlt.
+  intros w n2 H. apply dest_2exp_lemma in H as [_ H]. rewrite N.sub_0_r in H. exact H.
 Qed.
 
 (*! HOL "cakeml/pancake/crep_arithScript.sml" "mul_const_def" *)

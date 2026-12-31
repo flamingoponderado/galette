@@ -16,11 +16,7 @@
 
     HOL definitions with missing patterns are completed by HOL with [ARB]
     right-hand sides; [global_var_exp] has such cases and they are [ARB]
-    here too.
-
-    Not ported: [MEM_IMP_shape_size] and [MEM_IMP_exp_size] (statements
-    about HOL's generated [*_size] functions, used for HOL termination
-    proofs only). *)
+    here too. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -201,6 +197,96 @@ Record struct_info : Type := {
   fields : list (fldname * shape);
   size : N
 }.
+
+(** ** HOL's generated size functions
+
+    The definition package generates a size function for each datatype,
+    used in termination proofs.  The argument [f] is HOL's size function of
+    the type variable of the word width; as in HOL it is never used.
+    Constructors without arguments have size 0, and so have all elements of
+    the enumerations (their sizes are left out of the sums). [exp1_size]
+    and [exp3_size] are HOL's auxiliary functions on the argument lists of
+    [exp], [prog1_size] the one on the first argument of [Call]. *)
+Fixpoint shape_size (sh : shape) : N :=
+  match sh with
+  | One => 0
+  | Comb l => 1 + list_size shape_size l
+  | Named n => 1 + mlstring_size n
+  end.
+
+Definition shape1_size : list shape -> N := list_size shape_size.
+
+Fixpoint exp_size {a : N} {X} (f : X -> N) (e : exp a) : N :=
+  match e with
+  | Const w => 1 + w2n w
+  | Var _ v => 1 + mlstring_size v
+  | RStruct es => 1 + list_size (exp_size f) es
+  | RField n e => 1 + (n + exp_size f e)
+  | NStruct n es => 1 + (mlstring_size n + list_size (fun p => 1 + (mlstring_size (fst p) + exp_size f (snd p))) es)
+  | NField n e => 1 + (mlstring_size n + exp_size f e)
+  | Load sh e => 1 + (shape_size sh + exp_size f e)
+  | Load32 e => 1 + exp_size f e
+  | LoadByte e => 1 + exp_size f e
+  | Op _ es => 1 + list_size (exp_size f) es
+  | Panop _ es => 1 + list_size (exp_size f) es
+  | Cmp _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | Shift _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | BaseAddr | TopAddr | BytesInWord => 0
+  end.
+
+Definition exp2_size {a : N} {X} (f : X -> N) (p : fldname * exp a) : N :=
+  1 + (mlstring_size (fst p) + exp_size f (snd p)).
+Definition exp1_size {a : N} {X} (f : X -> N) : list (fldname * exp a) -> N := list_size (exp2_size f).
+Definition exp3_size {a : N} {X} (f : X -> N) : list (exp a) -> N := list_size (exp_size f).
+
+Fixpoint prog_size {a : N} {X} (f : X -> N) (p : prog a) : N :=
+  match p with
+  | Skip | Break | Continue | Tick => 0
+  | Dec v sh e p => 1 + (mlstring_size v + (shape_size sh + (exp_size f e + prog_size f p)))
+  | Assign _ v e => 1 + (mlstring_size v + exp_size f e)
+  | Primitive v _ es => 1 + (mlstring_size v + list_size (exp_size f) es)
+  | Store e1 e2 | Store32 e1 e2 | StoreByte e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | Seq p1 p2 => 1 + (prog_size f p1 + prog_size f p2)
+  | If e p1 p2 => 1 + (exp_size f e + (prog_size f p1 + prog_size f p2))
+  | While e p => 1 + (exp_size f e + prog_size f p)
+  | Call c n es =>
+      1 + (match c with
+           | None => 0
+           | Some (r, h) =>
+               1 + (1 + (match r with None => 0 | Some (_, v) => 1 + (1 + mlstring_size v) end +
+                         match h with
+                         | None => 0
+                         | Some (eid, (v, p)) =>
+                             1 + (1 + (mlstring_size eid + (1 + (mlstring_size v + prog_size f p))))
+                         end))
+           end + (mlstring_size n + list_size (exp_size f) es))
+  | DecCall v sh n es p =>
+      1 + (mlstring_size v + (shape_size sh + (mlstring_size n + (list_size (exp_size f) es + prog_size f p))))
+  | ExtCall n e1 e2 e3 e4 =>
+      1 + (mlstring_size n + (exp_size f e1 + (exp_size f e2 + (exp_size f e3 + exp_size f e4))))
+  | Raise eid e => 1 + (mlstring_size eid + exp_size f e)
+  | Return e => 1 + exp_size f e
+  | ShMemLoad _ _ v e => 1 + (mlstring_size v + exp_size f e)
+  | ShMemStore _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | Annot k s => 1 + (mlstring_size k + mlstring_size s)
+  end.
+
+(*! HOL "cakeml/pancake/panLangScript.sml" "MEM_IMP_shape_size" *)
+Theorem MEM_IMP_shape_size : forall `{EqDecision shape} shapes a,
+  MEM a shapes -> shape_size a < 1 + shape1_size shapes.
+Proof. intros D shapes a H. apply (list_size_MEM_lt shape_size) in H. unfold shape1_size. lia. Qed.
+
+(*! HOL "cakeml/pancake/panLangScript.sml" "MEM_IMP_exp_size" *)
+Theorem MEM_IMP_exp_size : forall {a : N} {X} `{EqDecision (exp a)} (l : X -> N),
+  (forall xs (e : exp a), MEM e xs -> exp_size l e < exp3_size l xs) /\
+  (forall xs (e : fldname * exp a), MEM e xs -> exp_size l (SND e) < exp1_size l xs).
+Proof.
+  intros a X D l. split; intros xs e H.
+  - exact (list_size_MEM_lt (exp_size l) xs e H).
+  - pose proof (list_size_MEM_lt (exp2_size l) xs e H) as K.
+    change (1 + (mlstring_size (fst e) + exp_size l (snd e)) < exp1_size l xs) in K.
+    change (exp_size l (snd e) < exp1_size l xs). lia.
+Qed.
 
 #[global] Instance varkind_eq_dec : EqDecision varkind.
 Proof. intros x y; unfold Decision; decide equality. Defined.
