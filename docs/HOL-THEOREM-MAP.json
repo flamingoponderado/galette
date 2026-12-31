@@ -10390,6 +10390,1166 @@
   "rocq_name": "unique_lprefix_lub"
  },
  {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Ret_spin_F",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Ret_spin_F"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_Ret_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_Ret_eq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_SUC_cyclic_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_SUC_cyclic_spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_Vis_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_Vis_eq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_abs_cyclic_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_abs_cyclic_spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_bind"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_imp_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_imp_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_neq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_neq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_neq2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_neq2"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Tau_wbisim_intro",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Tau_wbisim_intro"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "FUNPOW_Vis_spin_F",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "FUNPOW_Vis_spin_F"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Ret_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Ret_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Ret_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Ret"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Ret_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Ret_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Ret_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Ret_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Tau_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_INJ",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Tau_INJ"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Tau_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Tau_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Vis_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Vis_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Vis_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Vis_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Vis_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Vis_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "Vis_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_FUNPOW_TauL",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_FUNPOW_TauL"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_FUNPOW_TauR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_FUNPOW_TauR"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_itree_strong_bisim_spin_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_itree_strong_bisim_spin_spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_itree_strong_bisim_strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_itree_strong_bisim_strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_itree_wbisim_itree_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_itree_wbisim_itree_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "after_taus_itree_wbisim_spin_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "after_taus_itree_wbisim_spin_spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL conjoins Ret_11, Tau_11, Vis_11, whose type variables are named independently; here each conjunct has its own type variables, which covers HOL's instance",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_CASE",
+  "hol_line": 322,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_CASE"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_CASE",
+  "hol_line": 330,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_CASE_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_CASE_cong",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_CASE_cong"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_CASE_elim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_CASE_elim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_CASE_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_CASE_eq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_abs_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_abs_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_assoc",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_assoc"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; the case function is the auxiliary definition bind_step, same branches",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_resp_k_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_resp_k_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_resp_t_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_resp_t_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_resp_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_resp_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_ret_inv",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_ret_inv"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_right_identity",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_right_identity"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_strip_tau_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_strip_tau_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_vis_strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_vis_strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_vis_tau_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bind_vis_tau_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bisimulation",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_bisimulation"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_cases",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_cases"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_distinct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_distinct"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_distinct_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; extra EqDecision instance argument for ALL_DISTINCT",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_distinct_lemma"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_el",
+  "hol_line": 32,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_el"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_el_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; the ten type variables HOL infers (checked in HOL)",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_el_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_body_seed_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter_body_seed_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; the case function is the auxiliary definition iter_step, same branches",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_resp_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter_resp_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_ret_tau_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter_ret_tau_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_seed_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter_seed_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_iter_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_loop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_loop"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_next",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_next"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_path",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_abs_itree_unfold_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_ok_Ret"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_ok_Tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_ok_Vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_ok"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_itree_rep",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_rep_ok_itree_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_strong_bisimulation",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_strong_bisimulation"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 403,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_unfold"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 429,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_unfold_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_unfold_bind_INR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_unfold_bind_INR"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_unfold_path_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_unfold_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_Ret_FUNPOW",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_Ret_FUNPOW"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_Vis_FUNPOW",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_Vis_FUNPOW"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_coind_upto",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_coind_upto"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_coind_upto_equiv",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_coind_upto_equiv"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_refl",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_refl"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strip_tau_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strip_tau_Ret"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strip_tau_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strip_tau_Vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strip_tau_cases",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strip_tau_cases"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strip_tau_sym",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strip_tau_sym"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_strong_coind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_strong_coind"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_sym",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_sym"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_tau_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_tau_eq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_tau_eqn",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_tau_eqn"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_tau_eqn0",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_tau_eqn0"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_trans",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_trans"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_vis_vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "itree_wbisim_vis_vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "path_ok_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "path_ok"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "rep_exists",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "rep_exists"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "spin",
+  "hol_line": 1285,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "spin",
+  "hol_line": 1289,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "spin_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "spin_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "spin_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "spin_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "spin_bind"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "spin_strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "spin_strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_FUNPOW",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_FUNPOW"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_FUNPOW_cancel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_FUNPOW_cancel"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_FUNPOW_strip_tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_FUNPOW_strip_tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_inj",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_inj"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; the two groups of conjuncts have separate type variables, as HOL infers (checked in HOL)",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_simps"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_simps2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_simps2"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_simps3",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_simps3"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_spin"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "strip_tau_vis_wbisim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "strip_tau_vis_wbisim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "type_inhabited",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "type_inhabited"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "wbisim_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "wbisim_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "wbisim_spin_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeTauScript.sml; itree as the subtype of itree_rep with itree_rep_ok, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type variables as general as HOL's inferred ones",
+  "rocq_path": "theories/HOL/src/coalgebras/itreeTau.v",
+  "rocq_name": "wbisim_spin_eq"
+ },
+ {
   "hol_path": "HOL/src/coalgebras/llistScript.sml",
   "hol_name": "LAPPEND",
   "hol_line": null,
@@ -10478,6 +11638,36 @@
   "note": "reviewer: compared with llistScript.sml; llist as subtype of num -> 'a option with lrep_ok (documented in header), llist_abs as llist_abs_ok with proof, [||]/::: as LNIL/LCONS, LUNFOLD's FUNPOW as num_rec, @n as select, classical_dec for LFINITE test, extra Inhabited/EqDecision instance args (EL/THE/isPREFIX), new_specification LAPPEND as LAPPEND_thm",
   "rocq_path": "theories/HOL/src/coalgebras/llist.v",
   "rocq_name": "LFINITE"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "LFLATTEN",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; HOL introduces LFLATTEN by new_specification; here it is defined as an LUNFOLD and this theorem is HOL's specification; conditionals through classical_dec, extra Inhabited argument for THE",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "LFLATTEN_spec"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "LFLATTEN_EQ_NIL",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; same statement",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "LFLATTEN_EQ_NIL"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "LFLATTEN_THM",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; separate type variables for the conjuncts, as HOL infers",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "LFLATTEN_THM"
  },
  {
   "hol_path": "HOL/src/coalgebras/llistScript.sml",
@@ -10651,6 +11841,26 @@
  },
  {
   "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "LUNFOLD",
+  "hol_line": 377,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; case expression as match",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "LUNFOLD_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "LUNFOLD_BISIMULATION",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; same statement",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "LUNFOLD_BISIMULATION"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
   "hol_name": "LUNFOLD_def",
   "hol_line": null,
   "case": null,
@@ -10658,6 +11868,56 @@
   "note": "reviewer: compared with llistScript.sml; llist as subtype of num -> 'a option with lrep_ok (documented in header), llist_abs as llist_abs_ok with proof, [||]/::: as LNIL/LCONS, LUNFOLD's FUNPOW as num_rec, @n as select, classical_dec for LFINITE test, extra Inhabited/EqDecision instance args (EL/THE/isPREFIX), new_specification LAPPEND as LAPPEND_thm",
   "rocq_path": "theories/HOL/src/coalgebras/llist.v",
   "rocq_name": "LUNFOLD"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "every_coind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; same statement",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "every_coind"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "every_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; every as the negation of lexists of the negation",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "every"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "every_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; same statement",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "every_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "exists",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; HOL's inductive exists, renamed because exists is a keyword",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "lexists"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/llistScript.sml",
+  "hol_name": "exists_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with llistScript.sml; exists as lexists",
+  "rocq_path": "theories/HOL/src/coalgebras/llist/lflatten.v",
+  "rocq_name": "exists_thm"
  },
  {
   "hol_path": "HOL/src/coalgebras/llistScript.sml",
@@ -22098,6 +23358,16 @@
   "note": "reviewer: compared with WhileScript.sml; HOL num predicates as num -> Prop, $LEAST P as LEAST P, LEAST binder as LEAST (fun x => ...)",
   "rocq_path": "theories/HOL/src/num/theories/While.v",
   "rocq_name": "LESS_LEAST"
+ },
+ {
+  "hol_path": "HOL/src/num/theories/WhileScript.sml",
+  "hol_name": "WHILE",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL introduces WHILE by new_specification from ITERATION; here it is defined (ARB if the loop does not end) and this theorem is HOL's specification; extra Inhabited argument",
+  "rocq_path": "theories/HOL/src/num/theories/While.v",
+  "rocq_name": "WHILE_thm"
  },
  {
   "hol_path": "HOL/src/num/theories/arithmeticScript.sml",
@@ -88048,6 +89318,1216 @@
   "note": "reviewer: same hypotheses, conclusion and binders as HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "zero_not_mem_genlist_offset"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "comp_ffi_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "comp_ffi_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "comp_ffi_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "comp_ffi_bind"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_bind1",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_bind1"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_bind2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_bind2"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_bind_cases",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_bind_cases"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_eq_ltree_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_eq_ltree_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_imp_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "div_imp_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "itree_unfold_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "itree_unfold_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "lnil",
+  "hol_line": 380,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "lnil_thm"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "lnil_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "lnil"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "ltree_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "ltree_bind"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_div_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "ltree_div_bind"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_not_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "ltree_not_Vis"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "ltree_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_INR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "nondiv_INR"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_ltree_bind_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "nondiv_ltree_bind_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_ltree_bind_lemma'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "nondiv_ltree_bind_lemma'"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_eq_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_eq_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix0_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix0_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix0_eq_trace_prefix",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix0_eq_trace_prefix"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix0_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix0_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix_bind_append",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix_bind_append"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix_bind_div",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix_bind_div"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreePropsScript.sml; same hypotheses, conclusion and type annotations ('a ptree where HOL fixes it, arbitrary answer and event types elsewhere), function composition written pointwise",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeProps.v",
+  "rocq_name": "trace_prefix_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Ret_simp",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Ret_simp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Ret_simp2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same equations, each with its own type variables as HOL infers",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Ret_simp2"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Ret_strip",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Ret_strip"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Tau_Ret_eq_simp",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Tau_Ret_eq_simp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Tau_Vis_eq_simp",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Tau_Vis_eq_simp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Vis_simp",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Vis_simp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "FUNPOW_Vis_strip",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "FUNPOW_Vis_strip"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "Skip_loop_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "Skip_loop_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bind_FUNPOW_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bind_FUNPOW_Ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bind_FUNPOW_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bind_FUNPOW_Vis"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bst_access",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bst_access"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bst_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bst"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bst_ext_id",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same conjuncts in the same order; separate types for the separate FFI-state variables, and HOL's type-changing update of ffi as with_ffi",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bst_ext_id"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bst_normalise",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bst_normalise"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "bstate",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "bstate"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "comp_ffi_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; extra Inhabited argument for the oracle state, needed by WHILE",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "comp_ffi"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "comp_ffi_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; separate word sizes for the three equations as HOL infers; extra Inhabited argument for the oracle state",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "comp_ffi_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "div_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "div_Ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "div_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "div_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "div_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "div"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "empty_locals_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "empty_locals"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ev",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ev"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "eval_bst",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "eval_bst"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "eval_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's equations proved of the structurally recursive eval; missing case of the MAP over words as ARB; same clauses in the same order",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "eval_def"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "eval_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "eval_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "eval_ext",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "eval_ext"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ext_access",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ext_access"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ext_bst_id",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same conjuncts in the same order; separate types for the separate FFI-state variables, and HOL's type-changing update of ffi as with_ffi",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ext_bst_id"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ext_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ext"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ext_normalise",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same conjuncts in the same order; separate types for the separate FFI-state variables, and HOL's type-changing update of ffi as with_ffi",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ext_normalise"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "fst",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL type abbreviation fst, renamed because fst is the projection in Rocq",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "oracle_fst"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_handle_call_ret_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_handle_call_ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_handle_deccall_ret_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_handle_deccall_ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_assign_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_assign"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_call_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_call"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_cond_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_cond"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_dec_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_dec"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_deccall_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_deccall"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_ext_call_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_ext_call"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_primitive_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_primitive"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_raise_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_raise"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_return_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_return"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_seq_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_seq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_sh_mem_load_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_sh_mem_load"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_sh_mem_store_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_sh_mem_store"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_store_32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_store_32"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_store_byte_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_store_byte"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_store_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_store"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "h_prog_while_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "h_prog_while"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "is_valid_value_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "is_valid_value"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "itree_bind_cases",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "itree_bind_cases"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "itree_evaluate_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "itree_evaluate"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "itree_unfold_FUNPOW_Tau",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "itree_unfold_FUNPOW_Tau"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "lookup_kvar_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "lookup_kvar"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ltree_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ltree"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ltree_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same equations, each with its own type variables as HOL infers",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ltree_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Assign",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Assign"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Call",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Call"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Dec",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Dec"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_DecCall",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_DecCall"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_ExtCall",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_ExtCall"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_FUNPOW_Ret_INR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_FUNPOW_Ret_INR"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_If",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_If"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Primitive",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Primitive"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Raise",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Raise"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Ret_INR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Ret_INR"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Return",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Return"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Seq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Seq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_ShMemLoad",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_ShMemLoad"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_ShMemStore",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_ShMemStore"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Skip_loop_spin",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Skip_loop_spin"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Store",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Store"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_Store32",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_Store32"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_StoreByte",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_StoreByte"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_While",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_While"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_bind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_bind"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_h_handle_call_ret_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_h_handle_call_ret_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_h_handle_deccall_ret_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_h_handle_deccall_ret_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_prog_triv",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_prog_triv"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_sem",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL overload mrec_sem, as a definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_sem"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "mrec_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same equations, each with its own type variables as HOL infers",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "mrec_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "nondiv_eq_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "nondiv_eq_Ret"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "opt_mmap_eval_bst",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "opt_mmap_eval_bst"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "opt_mmap_eval_ext",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "opt_mmap_eval_ext"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "ptree",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "ptree"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_global_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_global"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_kvar_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_kvar"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "set_var_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "set_var"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "trace_prefix0_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "trace_prefix0"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "trace_prefix0_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same equations, each with its own type variables as HOL infers",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "trace_prefix0_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "trace_prefix_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "trace_prefix"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "trace_prefix_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; same equations, each with its own type variables as HOL infers",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
+  "rocq_name": "trace_prefix_simps"
  },
  {
   "hol_path": "cakeml/semantics/astScript.sml",
