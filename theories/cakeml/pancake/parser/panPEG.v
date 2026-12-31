@@ -16,11 +16,10 @@
     obtained from [PEG_wellformed]), and HOL's definitions are the tagged
     theorems [parse_statement_def]/[parse_def], proved for every input.
 
-    Not ported: the ML-generated rewrite lists ([FDOM_pancake_peg],
-    [pancake_peg_applied], [pancake_exec_thm], [pancake_wfpeg_thm],
-    [pancake_wfpeg_FunNT_thm] and the [peg0_]/[peg1_] nonterminal
-    lemmas), which are proof infrastructure for the HOL proof of
-    [PEG_wellformed]. *)
+    HOL's ML code also saves one theorem for each nonterminal
+    ([peg0_<nt>], [peg1_<nt>]) and the rewrites [pancake_peg_applied(')];
+    the former are [peg0_topo_nts], the latter compute ([pancake_rule],
+    [pancake_lookup_eq]). *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -81,7 +80,7 @@ Definition mksubtree {A B} (x : B) (ts : list (parsetree A B locs))
   [mknode x ts].
 
 (*! HOL "cakeml/pancake/parser/panPEGScript.sml" "consume_tok_def" *)
-Definition consume_tok {B C E} (t : token) : pegsym token B (list C) E :=
+Definition consume_tok {A B C E} `{EqDecision A} (t : A) : pegsym A B (list C) E :=
   tok (fun x => bool_decide (t = x)) (fun t => []).
 
 (*! HOL "cakeml/pancake/parser/panPEGScript.sml" "keep_tok_def" *)
@@ -754,6 +753,199 @@ Proof.
            pancake_nn_ok pancake_wf_order_ok pancake_rules_range pancake_wf_check).
 Qed.
 
+Lemma pancake_lookup_eq : forall n, pancake_lookup n = FLOOKUP (rules pancake_peg) n.
+Proof. intros [x|m]; [destruct x|]; vm_compute; reflexivity. Qed.
+
+(** *** HOL's lemmas for the proof of well-formedness
+
+    HOL proves the lemma for each nonterminal by ML code and collects them;
+    here the check above proves them all at once.  HOL's conjunctions over a
+    list of nonterminals are quantified over [In n l]. *)
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "FDOM_pancake_peg" *)
+Theorem FDOM_pancake_peg :
+  FDOM (rules pancake_peg) =
+  (fun n => In n (MAP inl
+    [TopDecListNT; StructNameNT; FieldNameListNT; FunNT; ParamListNT; ProgNT; BlockNT; StmtNT;
+     DecCallNT; DecNT; GlobalDecNT; ExnDecNT; AssignNT; StoreNT; StoreByteNT; Store32NT; IfNT;
+     WhileNT; CallNT; RetNT; HandleNT; ExtCallNT; ThrowNT; RetCallNT; ReturnNT; ArgListNT; ExpNT;
+     EBoolAndNT; EEqNT; ECmpNT; ELoadNT; ELoadByteNT; ELoad32NT; EOrNT; EXorNT; EAndNT; EShiftNT;
+     EAddNT; EMulNT; ENotNT; EFieldNT; EBaseNT; RawStructNT; NmdStructNT; NmdFieldListNT;
+     NmdFieldNT; ShapedIdentNT; ShapeNT; ShapeCombNT; EqOpsNT; CmpOpsNT; ShiftOpsNT; AddOpsNT;
+     MulOpsNT; SharedLoadNT; SharedLoadByteNT; SharedLoad16NT; SharedLoad32NT; SharedStoreNT;
+     SharedStoreByteNT; SharedStore16NT; SharedStore32NT])).
+Proof.
+  apply EXTENSION. intros [n|m].
+  - split; intros _.
+    + destruct n; cbn; repeat first [left; reflexivity|right].
+    + destruct n; unfold FDOM; unfold_sets; vm_compute; discriminate.
+  - split; intros H.
+    + exfalso. apply H. vm_compute. reflexivity.
+    + apply in_map_iff in H as (x & H & _). discriminate H.
+Qed.
+
+Lemma peg_exec_nt {A B C E} `{EqDecision B} (G : peg A B C E) n e f i r eo errs k fk :
+  FLOOKUP (rules G) n = SOME e ->
+  peg_exec G (nt n f) i r eo errs k fk = peg_exec G e i r eo errs (appf1 f k) fk.
+Proof.
+  intros Hl. rewrite !peg_exec_run, run_EV. cbn [coreloop_step].
+  destruct (decide (n IN FDOM (rules G))) as [_|Hn].
+  - unfold FAPPLY, THE. rewrite Hl. reflexivity.
+  - exfalso. apply Hn. unfold FDOM; unfold_sets. rewrite Hl. discriminate.
+Qed.
+
+(** HOL's conjunction has one equation for each nonterminal [t]. *)
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "pancake_exec_thm" *)
+Theorem pancake_exec_thm : forall t f i r eo errs k fk,
+  peg_exec pancake_peg (nt (inl t) f) i r eo errs k fk =
+  peg_exec pancake_peg (pancake_rule t) i r eo errs (appf1 f k) fk.
+Proof.
+  intros. exact (peg_exec_nt pancake_peg _ _ f i r eo errs k fk (eq_sym (pancake_lookup_eq (inl t)))).
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "frange_image" *)
+Theorem frange_image : forall {K V} `{Inhabited V} (fm : fmap K V),
+  FRANGE fm = IMAGE (FAPPLY fm) (FDOM fm).
+Proof.
+  intros. apply EXTENSION. intros v. rewrite IN_FRANGE, IN_IMAGE.
+  split; intros (k & H1 & H2); exists k; auto.
+Qed.
+
+Section Peg0.
+Context {A B X E : Type}.
+Implicit Types (G : peg A B (list X) E).
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_pegf" *)
+Theorem peg0_pegf : forall G s f, peg0 G (pegf s f) <-> peg0 G s.
+Proof. intros. unfold pegf. rewrite peg0_seq_thm. pose proof (peg0_empty_thm G []). tauto. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_seql" *)
+Theorem peg0_seql : forall G f h t,
+  (peg0 G (seql [] f) <-> True) /\
+  (peg0 G (seql (h :: t) f) <-> peg0 G h /\ peg0 G (seql t I)).
+Proof.
+  intros. unfold seql. rewrite !peg0_pegf. cbn [FOLDR]. rewrite peg0_seq_thm.
+  pose proof (peg0_empty_thm G []). tauto.
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_choicel" *)
+Theorem peg0_choicel : forall G h t,
+  (peg0 G (choicel []) <-> False) /\
+  (peg0 G (choicel (h :: t)) <-> peg0 G h \/ pegfail G h /\ peg0 G (choicel t)).
+Proof.
+  intros. cbn [choicel]. rewrite peg0_not_thm, peg0_choice_thm. pose proof (pegfail_empty G []). tauto.
+Qed.
+End Peg0.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_tok" *)
+Theorem peg0_keep_tok : forall {A B C E} `{EqDecision A} (G : peg A B (list (parsetree A C locs)) E) t,
+  peg0 G (keep_tok t) <-> False.
+Proof. intros. pose proof (peg0_tok G (fun x => bool_decide (t = x)) mkleaf). tauto. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_consume_tok" *)
+Theorem peg0_consume_tok : forall {A B C E} `{EqDecision A} (G : peg A B (list C) E) (t : A),
+  peg0 G (consume_tok t) <-> False.
+Proof. intros. split; [intros Hp; inversion Hp|contradiction]. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_consume_kw" *)
+Theorem peg0_consume_kw : forall {B C E} (G : peg token B (list C) E) k,
+  peg0 G (consume_kw k) <-> False.
+Proof. intros. apply peg0_consume_tok. Qed.
+
+Section Peg0Keep.
+Context {B C E : Type}.
+Implicit Types (G : peg token B (list (parsetree token C locs)) E).
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_kw" *)
+Theorem peg0_keep_kw : forall G k, peg0 G (keep_kw k) <-> False.
+Proof. intros. apply peg0_keep_tok. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_int" *)
+Theorem peg0_keep_int : forall G, peg0 G keep_int <-> False.
+Proof. intros. split; [intros H; inversion H|contradiction]. Qed.
+
+(** As in HOL, this is about [keep_int]; [keep_nat] is [peg0_keep_nat'] below. *)
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_nat" *)
+Theorem peg0_keep_nat : forall G, peg0 G keep_int <-> False.
+Proof. exact peg0_keep_int. Qed.
+
+Lemma peg0_keep_nat' : forall G, peg0 G keep_nat <-> False.
+Proof. intros. split; [intros H; inversion H|contradiction]. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_ident" *)
+Theorem peg0_keep_ident : forall G, peg0 G keep_ident <-> False.
+Proof. intros. split; [intros H; inversion H|contradiction]. Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "peg0_keep_ffi_ident" *)
+Theorem peg0_keep_ffi_ident : forall G, peg0 G keep_ffi_ident <-> False.
+Proof. intros. split; [intros H; inversion H|contradiction]. Qed.
+End Peg0Keep.
+
+(** HOL's ML list [topo_nts]. *)
+Definition topo_nts : list pancakeNT :=
+  [MulOpsNT; AddOpsNT; ShiftOpsNT; CmpOpsNT; EqOpsNT; ShapeNT;
+   ShapeCombNT; ShapedIdentNT; RawStructNT; NmdFieldNT; NmdFieldListNT; NmdStructNT;
+   EBaseNT; EFieldNT; ENotNT; EMulNT; EAddNT; EShiftNT; EAndNT; EXorNT; EOrNT;
+   ELoad32NT; ELoadByteNT; ELoadNT; ECmpNT; EEqNT; EBoolAndNT;
+   ExpNT; ArgListNT; ReturnNT; ThrowNT; ExtCallNT;
+   HandleNT; RetNT; RetCallNT; CallNT; WhileNT; IfNT; StoreByteNT; Store32NT;
+   StoreNT; AssignNT;
+   SharedLoadByteNT; SharedLoad16NT; SharedLoad32NT; SharedLoadNT;
+   SharedStoreByteNT; SharedStore16NT; SharedStore32NT; SharedStoreNT; DecNT;
+   DecCallNT; StmtNT; BlockNT; ParamListNT; GlobalDecNT; FunNT; FieldNameListNT;
+   StructNameNT; ExnDecNT].
+
+(** HOL's [pancake_peg with start := mknt FunNT]. *)
+Definition pancake_peg_FunNT : peg token pancakeNT (list ptree) string := {|
+  start := mknt FunNT;
+  anyEOF := anyEOF pancake_peg;
+  tokFALSE := tokFALSE pancake_peg;
+  tokEOF := tokEOF pancake_peg;
+  notFAIL := notFAIL pancake_peg;
+  rules := rules pancake_peg
+|}.
+
+Lemma topo_nts_nonnull :
+  forallb (fun n => MEM (inl n) pancake_nonnull) topo_nts = true /\
+  nn_ok pancake_peg_FunNT pancake_nonnull = true /\
+  wf_order pancake_peg_FunNT pancake_nonnull [] pancake_wf_order = true.
+Proof. vm_compute. repeat split. Qed.
+
+(** The theorems HOL's ML code saves as [peg0_<nt>] and [peg1_<nt>]: the
+    nonterminals of [topo_nts] always consume input. *)
+Theorem peg0_topo_nts : forall n, In n topo_nts ->
+  ~ peg0 pancake_peg (mknt n) /\ ~ peg0 pancake_peg_FunNT (mknt n).
+Proof.
+  intros n Hn. destruct topo_nts_nonnull as (N0 & N1 & _). rewrite forallb_forall in N0. specialize (N0 n Hn).
+  split; intros H.
+  - pose proof (proj1 (np0_sound _ _ pancake_nn_ok) _ H) as K.
+    change (MEM (inl n) pancake_nonnull = false) in K. congruence.
+  - pose proof (proj1 (np0_sound _ _ N1) _ H) as K.
+    change (MEM (inl n) pancake_nonnull = false) in K. congruence.
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "pancake_wfpeg_thm" *)
+Theorem pancake_wfpeg_thm : forall n, In n (topo_nts ++ [ProgNT; TopDecListNT]) ->
+  wfpeg pancake_peg (mknt n).
+Proof.
+  intros n Hn. apply (wf_order_sound _ _ [] pancake_wf_order pancake_nn_ok); [contradiction|exact pancake_wf_order_ok|].
+  exact (in_map inl _ n Hn).
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "pancake_wfpeg_FunNT_thm" *)
+Theorem pancake_wfpeg_FunNT_thm : forall n, In n (topo_nts ++ [ProgNT]) ->
+  wfpeg pancake_peg_FunNT (mknt n).
+Proof.
+  intros n Hn. destruct topo_nts_nonnull as (_ & N1 & N2).
+  apply (wf_order_sound _ _ [] pancake_wf_order N1); [contradiction|exact N2|].
+  apply (in_map inl (topo_nts ++ [ProgNT; TopDecListNT]) n). rewrite in_app_iff in Hn |- *. cbn in *. tauto.
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPEGScript.sml" "subexprs_mknt" *)
+Theorem subexprs_mknt : forall {A C E} n,
+  subexprs (mknt n : pegsym A pancakeNT C E) = mknt n INSERT EMPTY.
+Proof. reflexivity. Qed.
+
 (** ** Parsing *)
 
 Lemma pancake_nt_dom n : inl n IN FDOM (rules pancake_peg).
@@ -762,9 +954,6 @@ Proof. destruct n; unfold FDOM; unfold_sets; vm_compute; discriminate. Qed.
 (** The executable interpreter run on a nonterminal of the Pancake grammar
     (Galette; see [pegexec.v]): it terminates on every input by
     [PEG_wellformed], and computes HOL's [peg_exec] ([pancake_exec_eq]). *)
-Lemma pancake_lookup_eq : forall n, pancake_lookup n = FLOOKUP (rules pancake_peg) n.
-Proof. intros [x|m]; [destruct x|]; vm_compute; reflexivity. Qed.
-
 Definition pancake_exec (n : pancakeNT) (s : list (token * locs))
     : evalcase token pancakeNT (list ptree) string :=
   coreloop_acc pancake_lookup pancake_peg pancake_lookup_eq (EV (mknt n) s [] NONE [] done failed)

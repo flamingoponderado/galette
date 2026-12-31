@@ -75461,6 +75461,16 @@
  },
  {
   "hol_path": "cakeml/pancake/crepLangScript.sml",
+  "hol_name": "MEM_IMP_exp_size",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crepLangScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/crepLang.v",
+  "rocq_name": "MEM_IMP_exp_size"
+ },
+ {
+  "hol_path": "cakeml/pancake/crepLangScript.sml",
   "hol_name": "assign_ret_def",
   "hol_line": null,
   "case": null,
@@ -75638,6 +75648,16 @@
   "note": "reviewer: compared with crep_arithScript.sml; computational dest_2exp via binary digits, tagged theorem states HOL equation",
   "rocq_path": "theories/cakeml/pancake/crep_arith.v",
   "rocq_name": "dest_2exp_def"
+ },
+ {
+  "hol_path": "cakeml/pancake/crep_arithScript.sml",
+  "hol_name": "dest_2exp_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with crep_arithScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/crep_arith.v",
+  "rocq_name": "dest_2exp_lemma"
  },
  {
   "hol_path": "cakeml/pancake/crep_arithScript.sml",
@@ -76001,6 +76021,16 @@
  },
  {
   "hol_path": "cakeml/pancake/loopLangScript.sml",
+  "hol_name": "MEM_IMP_exp_size",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with loopLangScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/loopLang.v",
+  "rocq_name": "MEM_IMP_exp_size"
+ },
+ {
+  "hol_path": "cakeml/pancake/loopLangScript.sml",
   "hol_name": "acc_vars_def",
   "hol_line": null,
   "case": null,
@@ -76118,6 +76148,16 @@
   "note": "reviewer: compared with loop_liveScript.sml; shrink/fixedpoint via fuel, tagged shrink_def states HOL's mutual equations incl. fixedpoint; HOL catch-all = Tick clause; spt lemmas polymorphic",
   "rocq_path": "theories/cakeml/pancake/loop_live.v",
   "rocq_name": "comp"
+ },
+ {
+  "hol_path": "cakeml/pancake/loop_liveScript.sml",
+  "hol_name": "exp_ind",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with loop_liveScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/loop_live.v",
+  "rocq_name": "exp_ind"
  },
  {
   "hol_path": "cakeml/pancake/loop_liveScript.sml",
@@ -76328,6 +76368,26 @@
   "note": "reviewer: Overload as Abbreviation; Call (Some (Some s, h))",
   "rocq_path": "theories/cakeml/pancake/panLang.v",
   "rocq_name": "AssignCall"
+ },
+ {
+  "hol_path": "cakeml/pancake/panLangScript.sml",
+  "hol_name": "MEM_IMP_exp_size",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panLangScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/panLang.v",
+  "rocq_name": "MEM_IMP_exp_size"
+ },
+ {
+  "hol_path": "cakeml/pancake/panLangScript.sml",
+  "hol_name": "MEM_IMP_shape_size",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panLangScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/panLang.v",
+  "rocq_name": "MEM_IMP_shape_size"
  },
  {
   "hol_path": "cakeml/pancake/panLangScript.sml",
@@ -77571,6 +77631,56 @@
  },
  {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MEM_append_crep_seqs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_passesScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MEM_append_crep_seqs"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MEM_append_loop_seqs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_passesScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MEM_append_loop_seqs"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MEM_append_pan_seqs",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with pan_passesScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MEM_append_pan_seqs"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "any_pan_prog",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: compared with pan_passesScript.sml; the Cake constructor carries any_prog, which lacks the constructors for the CakeML source to data languages, as documented in the file header; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "any_pan_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "any_pan_prog_pp_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: compared with pan_passesScript.sml; the Cake clause calls the printer of any_prog, which lacks the constructors for the CakeML source to data languages, as documented in the file header; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "any_pan_prog_pp"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
   "hol_name": "compile_alt",
   "hol_line": null,
   "case": null,
@@ -78511,6 +78621,16 @@
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "FDOM_pancake_peg",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "FDOM_pancake_peg"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
   "hol_name": "PEG_wellformed",
   "hol_line": null,
   "case": null,
@@ -78558,6 +78678,16 @@
   "note": "reviewer: same",
   "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
   "rocq_name": "extract_sum"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "frange_image",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "frange_image"
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
@@ -78681,6 +78811,16 @@
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_exec_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "pancake_exec_thm"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
   "hol_name": "pancake_peg_def",
   "hol_line": null,
   "case": null,
@@ -78688,6 +78828,26 @@
   "note": "reviewer: rules factored into rule_* defs + pancake_rules list (documented); token-level comparison of all 62 rules in same order matches HOL ($ -> parens, flip -> C); same start/error strings; FEMPTY |++ = FUPDATE_LIST FEMPTY",
   "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
   "rocq_name": "pancake_peg"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_FunNT_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "pancake_wfpeg_FunNT_thm"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "pancake_wfpeg_thm"
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
@@ -78711,6 +78871,116 @@
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_choicel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_choicel"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_kw",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_consume_kw"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_tok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_consume_tok"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ffi_ident",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_ffi_ident"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ident",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_ident"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_int",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_int"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_kw",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_kw"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_nat",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_nat"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_tok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_keep_tok"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_pegf",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_pegf"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_seql",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "peg0_seql"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
   "hol_name": "pegf_def",
   "hol_line": null,
   "case": null,
@@ -78728,6 +78998,16 @@
   "note": "reviewer: (++) as lambda",
   "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
   "rocq_name": "seql"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "subexprs_mknt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPEGScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPEG.v",
+  "rocq_name": "subexprs_mknt"
  },
  {
   "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
@@ -79178,6 +79458,26 @@
   "note": "reviewer: same",
   "rocq_path": "theories/cakeml/pancake/parser/panPtreeConversion.v",
   "rocq_name": "kw"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "list_size_MEM",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPtreeConversionScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPtreeConversion.v",
+  "rocq_name": "list_size_MEM"
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "list_size_butlast",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with panPtreeConversionScript.sml; same statement; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/pancake/parser/panPtreeConversion.v",
+  "rocq_name": "list_size_butlast"
  },
  {
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",

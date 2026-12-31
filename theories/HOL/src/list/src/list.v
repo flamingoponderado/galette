@@ -241,6 +241,12 @@ Proof.
   rewrite orb_true_iff, IH, bool_decide_spec; split; intros [Hx|Hx]; auto.
 Qed.
 
+Lemma list_size_MEM_lt {A} `{EqDecision A} (f : A -> N) : forall l x, MEM x l -> f x < list_size f l.
+Proof.
+  intros l x hm. apply MEM_In in hm. induction l as [|y l IH]; [contradiction|].
+  cbn [list_size]. destruct hm as [->|hm]; [|apply IH in hm]; lia.
+Qed.
+
 Lemma EVERY_Forall {A} (P : A -> bool) l : EVERY P l = true <-> Forall (fun x => P x = true) l.
 Proof.
   induction l as [|h t IH]; cbn; [split; constructor|].

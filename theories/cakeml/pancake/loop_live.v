@@ -14,10 +14,7 @@
     [vars_of_exp_def].
 
     [oEL] ([listScript]) and [list_delete] ([backend_commonScript]) are
-    Galette-local copies until those are ported.
-
-    Not ported: [exp_ind] (a specialisation of HOL's generated induction
-    theorem). *)
+    Galette-local copies until those are ported. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -305,6 +302,36 @@ Proof.
   destruct (decide (size (inter live_in l0) <= size l1)) as [|Hlt]; [reflexivity|].
   pose proof (size_inter live_in l0).
   unfold fixedpoint, fixedpoint_fuel; apply fixedpoint_f_fuel; lia.
+Qed.
+
+(** HOL's induction theorem of [vars_of_exp] without the [num_set]. *)
+(*! HOL "cakeml/pancake/loop_liveScript.sml" "exp_ind" *)
+Theorem exp_ind : forall (P : exp a -> Prop) (Q : list (exp a) -> Prop),
+  (forall v, P (Var v)) /\ (forall v0, P (Const v0)) /\ P BaseAddr /\ P TopAddr /\
+  (forall v1, P (Lookup v1)) /\ (forall e, P e -> P (Load e)) /\
+  (forall x vs, Q vs -> P (Op x vs)) /\
+  (forall v2 x y, P x /\ P y -> P (Shift v2 x y)) /\
+  (forall xs, (forall x xs', xs = x :: xs' -> P x) /\ (forall x xs', xs = x :: xs' -> Q xs') -> Q xs) ->
+  (forall v0, P v0) /\ (forall v0, Q v0).
+Proof.
+  intros P Q (HV & HC & HB & HT & HL & HLd & HO & HS & HQ).
+  assert (Hlist : forall (F : forall e, P e) xs, Q xs).
+  { intros F xs. induction xs as [|x xs IH]; apply HQ; split; intros y ys E; try discriminate.
+    - apply F.
+    - injection E as <- <-. exact IH. }
+  assert (HP : forall e, P e).
+  { fix F 1. intros [w|v|w|e|x vs|v2 x y| |].
+    - apply HC.
+    - apply HV.
+    - apply HL.
+    - apply HLd, F.
+    - apply HO. induction vs as [|x' vs IH]; apply HQ; split; intros y ys E; try discriminate.
+      + injection E as E _. rewrite <- E. apply F.
+      + injection E as _ E. rewrite <- E. exact IH.
+    - apply HS. split; apply F.
+    - apply HB.
+    - apply HT. }
+  split; [exact HP|exact (Hlist HP)].
 Qed.
 
 (*! HOL "cakeml/pancake/loop_liveScript.sml" "fixedpoint_thm" *)

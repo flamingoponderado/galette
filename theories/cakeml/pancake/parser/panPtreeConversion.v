@@ -17,10 +17,7 @@
       all children before taking [LAST]/[butlast] of the results.  HOL's
       defining equations are the tagged [*_def] theorems.
     - [OPT_MMAP] ([listScript]) is not yet in [list.v]; a local copy is
-      defined here (as in [crep_to_loop.v]).
-
-    Not ported: the [list_size] lemmas ([list_size_butlast],
-    [list_size_MEM]), which serve HOL's termination proofs only. *)
+      defined here (as in [crep_to_loop.v]). *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -742,6 +739,19 @@ Proof.
     destruct ys as [|y ys]; cbn [NULL]; [rewrite app_nil_r; reflexivity|].
     destruct xs; reflexivity.
 Qed.
+
+(*! HOL "cakeml/pancake/parser/panPtreeConversionScript.sml" "list_size_butlast" *)
+Theorem list_size_butlast : forall {A} (xs : list A) f, list_size f (butlast xs) <= list_size f xs.
+Proof.
+  intros A xs f. induction xs as [|x xs IH]; [reflexivity|].
+  destruct xs as [|y ys]; [apply N.le_0_l|].
+  change (butlast (x :: y :: ys)) with (x :: butlast (y :: ys)).
+  remember (y :: ys) as l. cbn [list_size]. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/parser/panPtreeConversionScript.sml" "list_size_MEM" *)
+Theorem list_size_MEM : forall {A} `{EqDecision A} (f : A -> N) xs x, MEM x xs -> f x <= list_size f xs.
+Proof. intros A D f xs x H. apply (list_size_MEM_lt f) in H. lia. Qed.
 
 (*! HOL "cakeml/pancake/parser/panPtreeConversionScript.sml" "parsetree_locs_def" *)
 Definition parsetree_locs {A B} (tree : parsetree A B locs) : locn * locn :=

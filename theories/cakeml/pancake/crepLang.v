@@ -12,9 +12,7 @@
     [load_shape] and [load_globals] recurse on [SUC]; they are defined with
     [num_rec] and HOL's equations are the tagged [_def] theorems.
 
-    Not ported: [MEM_IMP_exp_size] (about HOL's generated [exp_size], for
-    termination only) and the overload [shift] (of
-    [backend_common$word_shift], not ported yet). *)
+    Not ported: the overload [shift] (of [backend_common$word_shift]). *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -109,6 +107,63 @@ Arguments Raise {a} _.
 Arguments Return {a} _.
 Arguments ShMem {a} _ _ _.
 Arguments Tick {a}.
+
+(** ** HOL's generated size functions
+
+    The definition package generates a size function for each datatype,
+    used in termination proofs.  The argument [f] is HOL's size function of
+    the type variable of the word width; as in HOL it is never used.
+    Constructors without arguments have size 0, and so have all elements of
+    the enumerations (their sizes are left out of the sums). *)
+
+Fixpoint exp_size {a : N} {X} (f : X -> N) (e : exp a) : N :=
+  match e with
+  | Const w => 1 + w2n w
+  | Var v => 1 + v
+  | Load e | Load32 e | LoadByte e => 1 + exp_size f e
+  | LoadGlob w => 1 + w2n w
+  | Op _ es => 1 + list_size (exp_size f) es
+  | Crepop _ es => 1 + list_size (exp_size f) es
+  | Cmp _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | Shift _ e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | BaseAddr | TopAddr => 0
+  end.
+
+(** HOL's auxiliary function on the argument lists of [exp]. *)
+Definition exp1_size {a : N} {X} (f : X -> N) : list (exp a) -> N := list_size (exp_size f).
+
+Fixpoint prog_size {a : N} {X} (f : X -> N) (p : prog a) : N :=
+  match p with
+  | Skip | Tick => 0
+  | Dec v e p => 1 + (v + (exp_size f e + prog_size f p))
+  | Assign v e => 1 + (v + exp_size f e)
+  | Primitive vs _ ws => 1 + (list_size (fun x => x) vs + list_size (fun x => x) ws)
+  | Store e1 e2 | Store32 e1 e2 | StoreByte e1 e2 => 1 + (exp_size f e1 + exp_size f e2)
+  | StoreGlob w e => 1 + (w2n w + exp_size f e)
+  | Seq p1 p2 => 1 + (prog_size f p1 + prog_size f p2)
+  | If e p1 p2 => 1 + (exp_size f e + (prog_size f p1 + prog_size f p2))
+  | While e p => 1 + (exp_size f e + prog_size f p)
+  | Break n | Continue n => 1 + n
+  | Call c n es =>
+      1 + (match c with
+           | None => 0
+           | Some (vs, h) =>
+               1 + (1 + (list_size (fun x => x) vs +
+                         match h with
+                         | None => 0
+                         | Some (w, p) => 1 + (1 + (w2n w + prog_size f p))
+                         end))
+           end + (mlstring_size n + list_size (exp_size f) es))
+  | ExtCall n v1 v2 v3 v4 => 1 + (mlstring_size n + (v1 + (v2 + (v3 + v4))))
+  | Raise w => 1 + w2n w
+  | Return es => 1 + list_size (exp_size f) es
+  | ShMem _ v e => 1 + (v + exp_size f e)
+  end.
+
+(*! HOL "cakeml/pancake/crepLangScript.sml" "MEM_IMP_exp_size" *)
+Theorem MEM_IMP_exp_size : forall {a : N} {X} `{EqDecision (exp a)} (l : X -> N) xs (e : exp a),
+  MEM e xs -> exp_size l e < exp1_size l xs.
+Proof. intros a X D l. exact (list_size_MEM_lt (exp_size l)). Qed.
 
 #[global] Instance crepop_eq_dec : EqDecision crepop.
 Proof. intros x y; unfold Decision; decide equality. Defined.

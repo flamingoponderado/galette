@@ -12,8 +12,8 @@ HOL clause for clause, and `Print Assumptions` shows only the Base axioms
 (propositional/functional extensionality, proof irrelevance, classic,
 constructive indefinite description). Rows marked partial below are library
 theories that are only partly ported; everything the theorem depends on is
-ported and proved. Review: all 9264 tags in `docs/HOL-THEOREM-MAP.json` have
-been compared line by line with HOL (9010 `reviewed_exact`, 254
+ported and proved. Review: all 9294 tags in `docs/HOL-THEOREM-MAP.json` have
+been compared line by line with HOL (9038 `reviewed_exact`, 256
 `documented_mismatch`, 0 `pending_review`); each documented mismatch is
 noted in its file header. Parity: the extracted compiler matches
 `cake --pancake --target=riscv` byte for byte on all 166 corpus programs,
@@ -26,7 +26,9 @@ Legend: **done** (all declarations needed by the chain ported), **partial**,
 ## Compiler (definitions)
 
 All definitions on the `compile_pancake_64` path: **done**, byte-identical to
-`cake` on the 166-file corpus and on both stateless-pancaketh guest builds.
+`cake` on the 166-file corpus and on both stateless-pancaketh guest builds. Every
+declaration of the Pancake language, pass and parser scripts is ported,
+including the `[local]` lemmas and those HOL uses only for termination.
 
 For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 `backend/x64/export_x64Script` and `encoders/x64/x64_targetScript` are

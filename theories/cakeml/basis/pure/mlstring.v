@@ -82,6 +82,9 @@ Defined.
 
 #[global] Instance mlstring_inhabited : Inhabited mlstring := implode [].
 
+(** HOL's generated [mlstring_size]. *)
+Definition mlstring_size (s : mlstring) : N := match s with implode s => 1 + list_size char_size s end.
+
 (*! HOL "cakeml/basis/pure/mlstringScript.sml" "strlen_def" *)
 Definition strlen (s : mlstring) : N := match s with implode s => LENGTH s end.
 
