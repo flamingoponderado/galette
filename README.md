@@ -243,9 +243,16 @@ HOL (parser, static checker, Pancake passes, word/stack/lab backend,
 register allocation, assembler, RISC-V, ARMv8 and x86-64 encoders, exporters) and
 tagged.
 
-**Review: complete for all tagged declarations.** All 8,873 tags in
+**Interaction-tree semantics.** CakeML's second semantics of Pancake,
+`itree_evaluate` (`pan_itreeSemScript`), and its lemmas (`pan_itreePropsScript`)
+are ported in
+[`pan_itreeSem.v`](theories/cakeml/pancake/semantics/pan_itreeSem.v) and
+[`pan_itreeProps.v`](theories/cakeml/pancake/semantics/pan_itreeProps.v). HOL's
+proof that it agrees with `panSem` (`pan_itreeEquivProofScript`) is not ported.
+
+**Review: complete for all tagged declarations.** All 9,121 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,619 are `reviewed_exact`, 254 are
+line by line with HOL: 8,867 are `reviewed_exact`, 254 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers. The
 generated x86-64 model was compared partly by script and by evaluation against
