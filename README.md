@@ -42,6 +42,10 @@ The reference checkout at `../flapjack` is needed for the HOL-reference
 checks and parity tests. The parity script also accepts its location through
 `FLAPJACK`.
 
+CI (`.github/workflows/ci.yml`) builds everything on Linux x64 and runs these
+checks, the axiom check `scripts/ci/check-axioms.sh` and the parity tests. The
+executable is not tested on macOS.
+
 Galette is a public dune/opam package named `rocq-galette`. Install it locally
 with `opam install .`; downstream dune projects can then depend on the
 `Galette` theory via `(theories Galette)` in their `rocq.theory` stanza.

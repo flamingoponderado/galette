@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Check that the main theorems depend only on the axioms Base.v imports
+# (docs/SOUNDNESS.md): in particular that no `Admitted` proof is used.
+# Requires a built _build/default/theories.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+cat > "$tmp/axioms.v" <<'V'
+From Galette.cakeml.pancake.proofs Require pan_to_targetProof.
+From Galette.cakeml.compiler.encoders.riscv.proofs Require riscv_targetProof.
+From Galette.cakeml.compiler.encoders.arm8.proofs Require arm8_targetProof.
+Print Assumptions pan_to_targetProof.pan_to_target_compile_semantics.
+Print Assumptions riscv_targetProof.riscv_encoder_correct.
+Print Assumptions arm8_targetProof.arm8_encoder_correct.
+V
+sort > "$tmp/allowed" <<'A'
+classic
+constructive_indefinite_description
+functional_extensionality_dep
+proof_irrelevance
+propositional_extensionality
+A
+
+rocq c -R _build/default/theories Galette "$tmp/axioms.v" > "$tmp/out"
+if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 3 ]; then
+  cat "$tmp/out"
+  echo "error: expected the assumptions of 3 theorems"
+  exit 1
+fi
+# An assumption is printed at the start of a line, its type after a colon.
+{ grep -oE '^[A-Za-z_][A-Za-z0-9_.'"'"']*' "$tmp/out" || true; } |
+  grep -vxE 'Axioms|Closed' | sed 's/.*\.//' | sort -u > "$tmp/used"
+echo "Axioms used:"; sed 's/^/  /' "$tmp/used"
+extra=$(comm -23 "$tmp/used" "$tmp/allowed")
+if [ -n "$extra" ]; then
+  cat "$tmp/out"
+  echo "error: not among the axioms of Base.v:" $extra
+  exit 1
+fi
