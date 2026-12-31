@@ -13,20 +13,11 @@
     is handled by a Galette-only lemma [nc_<Stmt>] about the predicate
     [nc_P] (the theorem's conclusion with [rels], [nc_res] and [nc_post]
     naming its parts).  Likewise [rels], [pe_exp], [keep_eval], [mf_list],
-    [cp_list] and the other untagged lemmas are Galette-only helpers; the
-    HOL [local] lemmas [opt_mmap_rhss_locals_rel], [opt_mmap_lhss_locals_rel]
-    and [not_mem_nlhss_lemma] are covered by [rhss_rel] and [lhss_rel].
+    [cp_list] and the other untagged lemmas are Galette-only helpers, and
+    [rhss_rel] and [lhss_rel] are used where HOL uses its [local] lemmas
+    [opt_mmap_rhss_locals_rel] and [opt_mmap_lhss_locals_rel].
 
-    Not ported (index-based list lemmas off the path to
-    [state_rel_imp_semantics], or HOL [local] lemmas whose role is played
-    by Galette-only helpers): [ALOOKUP_EQ_EL], [alookup_el_pair_eq_el],
-    [initial_prog_make_funcs_el], [evaluate_less_clock_cases],
-    [evaluate_twice_cases], [evaluate_io_mono_rephrases],
-    [PAIR_MAP_EQ_UNCURRY], [member_cutset_survives_comp_exp(s)_flip],
-    [evaluate_none_nested_seq_append_eq], [find_code_collapse_cases],
-    [OPT_MMAP_APPEND], [case_le], [crep_eval_upd_clock],
-    [loop_eval_upd_clock], [UNCURRY_eq_case], [locals_rel_lookup_same],
-    [locals_rel_inter_helper].  [mem_lookup_fromalist_some] needs
+    [mem_lookup_fromalist_some] needs
     [EqDecision] on the value type for HOL's [MEM]. *)
 
 From Galette Require Import Base Classical.
@@ -1425,6 +1416,18 @@ Theorem member_cutset_survives_comp_exps : forall ct tmp l (e : list (crepLang.e
   survives n (nested_seq p).
 Proof. exact (proj2 member_cutset_survives_comp_exp_cases). Qed.
 
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "member_cutset_survives_comp_exp_flip" *)
+Theorem member_cutset_survives_comp_exp_flip : forall ct tmp l (e : crepLang.exp a) p le ntmp nl n,
+  compile_exp ct tmp l e = (p, (le, (ntmp, nl))) /\ n IN domain l ->
+  survives n (nested_seq p).
+Proof. intros ct tmp l e p le ntmp nl n [H1 H2]. exact (member_cutset_survives_comp_exp ct tmp l e p le ntmp nl n (conj H2 H1)). Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "member_cutset_survives_comp_exps_flip" *)
+Theorem member_cutset_survives_comp_exps_flip : forall ct tmp l (e : list (crepLang.exp a)) p le ntmp nl n,
+  compile_exps ct tmp l e = (p, (le, (ntmp, nl))) /\ n IN domain l ->
+  survives n (nested_seq p).
+Proof. intros ct tmp l e p le ntmp nl n [H1 H2]. exact (member_cutset_survives_comp_exps ct tmp l e p le ntmp nl n (conj H2 H1)). Qed.
+
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "not_mem_assigned_mem_gt_comp_exp_cases" *)
 Theorem not_mem_assigned_mem_gt_comp_exp_cases :
   (forall ctxt tmp l (e : crepLang.exp a) p le ntmp nl n,
@@ -2336,6 +2339,63 @@ Proof.
     apply MEM_In in Em. destruct (OPT_MMAP_In_res _ _ _ _ Enl Em) as (v' & Hv' & Hf).
     pose proof (proj1 Hl v v' n n (conj Hn (conj Hf eq_refl))) as ->.
     apply MEM_In in Hv'. rewrite Hv' in Hd1. discriminate.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "opt_mmap_rhss_locals_rel" *)
+Theorem opt_mmap_rhss_locals_rel : forall {ffi_b ffi_c : Type} rhss ws
+    (s : crepSem.state a ffi_b) (t : loopSem.state a ffi_c) ctxt l,
+  OPT_MMAP (FLOOKUP (crepSem.locals s)) rhss = SOME ws /\
+  locals_rel ctxt l (crepSem.locals s) (locals t) ->
+  exists nrhss,
+    OPT_MMAP (FLOOKUP (vars ctxt)) rhss = SOME nrhss /\
+    LENGTH nrhss = LENGTH rhss /\
+    EVERY (fun n => ⌜n IN domain l⌝) nrhss /\
+    get_vars nrhss t = SOME (MAP wlab_wloc ws).
+Proof.
+  intros ffi_b ffi_c rhss ws s t ctxt l [H Hl]. revert ws H.
+  induction rhss as [|r rs IHr]; intros ws H.
+  - injection H as <-. exists []. repeat split.
+  - cbn [OPT_MMAP OPTION_BIND] in H.
+    destruct (FLOOKUP (crepSem.locals s) r) as [x|] eqn:Ex; [|discriminate]. cbn [OPTION_BIND] in H.
+    destruct (OPT_MMAP (FLOOKUP (crepSem.locals s)) rs) as [xs|] eqn:Exs; [|discriminate].
+    injection H as <-.
+    destruct (proj2 (proj2 (proj2 Hl)) r x Ex) as (n & Hn & Hd & Hlk).
+    destruct (IHr xs eq_refl) as (nr & Enr & Hlen & Hev & Hg).
+    exists (n :: nr). cbn [OPT_MMAP OPTION_BIND get_vars MAP LENGTH EVERY].
+    rewrite Hn, Enr, Hlk, Hg, Hlen. repeat split.
+    unfold is_true. apply Bool.andb_true_iff. split; [|exact Hev].
+    apply bool_decide_spec, Hd.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "opt_mmap_lhss_locals_rel" *)
+Theorem opt_mmap_lhss_locals_rel : forall {ffi_b ffi_c : Type} lhss
+    (s : crepSem.state a ffi_b) (t : loopSem.state a ffi_c) ctxt l,
+  EVERY (fun v => IS_SOME (FLOOKUP (crepSem.locals s) v)) lhss /\ ALL_DISTINCT lhss /\
+  locals_rel ctxt l (crepSem.locals s) (locals t) ->
+  exists nlhss,
+    OPT_MMAP (FLOOKUP (vars ctxt)) lhss = SOME nlhss /\
+    LENGTH nlhss = LENGTH lhss /\ EVERY (fun n => ⌜n IN domain l⌝) nlhss /\
+    ALL_DISTINCT nlhss.
+Proof.
+  intros ffi_b ffi_c lhss s t ctxt l (He & Hd & Hl).
+  destruct (lhss_rel lhss _ _ ctxt l He Hd Hl) as (nl & H1 & H2 & H3 & H4).
+  exists nl. split; [exact H1|]. split; [exact H2|]. split; [|exact H4].
+  clear -H3. induction H3 as [|n nl Hn _ IH]; [reflexivity|].
+  cbn [EVERY]. unfold is_true. apply Bool.andb_true_iff. split; [|exact IH].
+  apply bool_decide_spec, Hn.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "not_mem_nlhss_lemma" *)
+Theorem not_mem_nlhss_lemma : forall ctxt vname lhss n nlhss,
+  distinct_vars (vars ctxt) /\
+  ~ MEM vname lhss /\
+  FLOOKUP (vars ctxt) vname = SOME n /\
+  OPT_MMAP (FLOOKUP (vars ctxt)) lhss = SOME nlhss ->
+  ~ MEM n nlhss.
+Proof.
+  intros ctxt vname lhss n nlhss (Hd & Hm & Hv & Ho) Hn. apply Hm.
+  apply MEM_In in Hn. destruct (OPT_MMAP_In_res _ _ _ _ Ho Hn) as (v' & Hv' & Hf).
+  rewrite (Hd vname v' n n (conj Hv (conj Hf eq_refl))). apply MEM_In, Hv'.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "crep_primop_loop_primop" *)
@@ -3615,6 +3675,190 @@ Qed.
 
 End NCompile.
 
+(** ** Lemmas about calls and clocks (HOL [local] lemmas) *)
+
+Section Rephrase.
+Context {a : N} {ffi_t : Type}.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_none_nested_seq_append_eq" *)
+Theorem evaluate_none_nested_seq_append_eq : forall (p : list (loopLang.prog a))
+    (s : state a ffi_t) s1 q res_s,
+  evaluate (nested_seq p, s) = (NONE, s1) /\
+  evaluate (nested_seq q, s1) = res_s ->
+  evaluate (nested_seq (p ++ q), s) = res_s.
+Proof. intros p s s1 q res_s [H1 <-]. exact (evaluate_none_nested_seq_append p s s1 q H1). Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "find_code_collapse_cases" *)
+Theorem find_code_collapse_cases : forall {b : N} dest loc (args1 : list (word_loc a)) (st : state b ffi_t),
+  (dest <> NONE -> dest = SOME loc) ->
+  find_code dest (args1 ++ TAKE (match dest with NONE => 1 | SOME _ => 0 end) [Loc loc 0]) (code st) =
+  match lookup loc (code st) with
+  | NONE => NONE
+  | SOME (params, exp) =>
+      if LENGTH args1 =? LENGTH params then
+        SOME (fromAList (ZIP (params, args1)), exp)
+      else NONE
+  end.
+Proof.
+  intros b [d|] loc args1 st H.
+  - injection (H ltac:(discriminate)) as ->. cbn [TAKE]. rewrite app_nil_r. reflexivity.
+  - change (TAKE 1 [Loc loc 0]) with [@Loc a loc 0]. unfold find_code.
+    destruct (bool_decide _) eqn:E.
+    { apply bool_decide_spec in E. destruct args1; discriminate. }
+    assert (Ls : forall l (x : word_loc a), LAST (l ++ [x]) = x /\ FRONT (l ++ [x]) = l).
+    { intros l x. induction l as [|y [|z l] [IH1 IH2]]; [split; reflexivity..|].
+      cbn [app LAST FRONT] in *. rewrite IH1, IH2. split; reflexivity. }
+    rewrite (proj1 (Ls _ _)), (proj2 (Ls _ _)).
+    destruct (lookup loc (code st)) as [[params exp]|]; [|reflexivity].
+    replace (LENGTH (args1 ++ [Loc loc 0]) =? LENGTH params + 1) with (LENGTH args1 =? LENGTH params);
+      [reflexivity|].
+    rewrite !LENGTH_length, length_app. cbn [length].
+    destruct (N.eqb_spec (N.of_nat (length args1)) (N.of_nat (length params))),
+      (N.eqb_spec (N.of_nat (length args1 + 1)) (N.of_nat (length params) + 1)); (reflexivity || lia).
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "OPT_MMAP_APPEND" *)
+Theorem OPT_MMAP_APPEND : forall {A B} (f : A -> option B) xs ys,
+  OPT_MMAP f (xs ++ ys) =
+  OPTION_BIND (OPT_MMAP f xs) (fun xsv => OPTION_BIND (OPT_MMAP f ys) (fun ysv => SOME (xsv ++ ysv))).
+Proof.
+  intros A B f xs ys. induction xs as [|x xs IH]; cbn [app OPT_MMAP OPTION_BIND].
+  - destruct (OPT_MMAP f ys); reflexivity.
+  - rewrite IH. destruct (f x); [|reflexivity]. cbn [OPTION_BIND].
+    destruct (OPT_MMAP f xs); [|reflexivity]. cbn [OPTION_BIND].
+    destruct (OPT_MMAP f ys); reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "case_le" *)
+Theorem case_le : forall {A} (dest : option A), match dest with NONE => 1 | SOME v1 => 0 end <= 1.
+Proof. intros A []; lia. Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "crep_eval_upd_clock" *)
+Theorem crep_eval_upd_clock : forall (s : crepSem.state a ffi_t) v,
+  crepSem.eval (crepSem.set_clock v s) = crepSem.eval s.
+Proof. intros; apply functional_extensionality; intros e; apply crepProps.eval_upd_clock_eq. Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "loop_eval_upd_clock" *)
+Theorem loop_eval_upd_clock : forall (s : state a ffi_t) v, eval (set_clock v s) = eval s.
+Proof. intros; apply functional_extensionality; intros e; apply eval_upd_clock_eq. Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "UNCURRY_eq_case" *)
+Theorem UNCURRY_eq_case : forall {A B C} (f : A -> B -> C) x, UNCURRY f x = let '(a, b) := x in f a b.
+Proof. intros A B C f []; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "locals_rel_lookup_same" *)
+Theorem locals_rel_lookup_same : forall ctxt l (locs1 : fmap N (panSem.word_lab a)) locs2 locs3,
+  locals_rel ctxt l locs1 locs2 ->
+  (forall n, lookup n locs2 = lookup n locs3) ->
+  locals_rel ctxt l locs1 locs3.
+Proof.
+  intros ctxt l locs1 locs2 locs3 (H1 & H2 & H3 & H4) E.
+  split; [exact H1|]. split; [exact H2|]. split.
+  - intros n Hn. specialize (H3 n Hn). unfold pred_set.IN in *.
+    apply domain_lookup in H3. rewrite E in H3. apply domain_lookup, H3.
+  - intros vn v Hv. destruct (H4 vn v Hv) as (n & Hn & Hd & Hl).
+    exists n. rewrite <- E. repeat split; assumption.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "locals_rel_inter_helper" *)
+Theorem locals_rel_inter_helper : forall ctxt l (locs1 : fmap N (panSem.word_lab a)) locs2 xs ys,
+  locals_rel ctxt l locs1 locs2 ->
+  EVERY (fun i => bool_decide (lookup i l = NONE)) xs ->
+  LENGTH xs = LENGTH ys ->
+  locals_rel ctxt l locs1 (inter (alist_insert xs ys locs2) l).
+Proof.
+  intros ctxt l locs1 locs2 xs ys (H1 & H2 & H3 & H4) Hx Hlen.
+  assert (K : forall n, n IN domain l -> lookup n (inter (alist_insert xs ys locs2) l) = lookup n locs2).
+  { intros n Hn. unfold pred_set.IN in Hn. apply domain_lookup in Hn as [u Hu].
+    rewrite lookup_inter, Hu, lookup_alist_insert by exact Hlen.
+    destruct (ALOOKUP (ZIP (xs, ys)) n) as [w|] eqn:Ez.
+    - exfalso. assert (Hz : In n (MAP fst (ZIP (xs, ys)))).
+      { apply ALOOKUP_In in Ez. exact (in_map fst _ _ Ez). }
+      rewrite map_fst_ZIP in Hz by exact Hlen. clear Ez. rename Hz into Ez.
+      apply EVERY_Forall in Hx. rewrite Forall_forall in Hx. specialize (Hx n Ez).
+      apply bool_decide_spec in Hx. congruence.
+    - destruct (lookup n locs2); reflexivity. }
+  split; [exact H1|]. split; [exact H2|]. split.
+  - intros n Hn. specialize (H3 n Hn). unfold pred_set.IN in *.
+    apply domain_lookup. rewrite (K n Hn). apply domain_lookup, H3.
+  - intros vn v Hv. destruct (H4 vn v Hv) as (n & Hn & Hd & Hl).
+    exists n. rewrite (K n Hd). repeat split; assumption.
+Qed.
+
+Lemma evaluate_lower_clock (prog : loopLang.prog a) (s : state a ffi_t) res s2 ck res2 s3 :
+  evaluate (prog, s) = (res, s2) -> ck <= clock s ->
+  evaluate (prog, set_clock ck s) = (res2, s3) ->
+  (res = res2 /\ exists ck2, s3 = set_clock ck2 s2) \/ res2 = SOME TimeOut.
+Proof.
+  intros H Hck E. destruct (classic (res2 = SOME TimeOut)) as [Ht|Ht]; [right; exact Ht|left].
+  pose proof (evaluate_add_clock_eq prog _ _ _ (clock s - ck) (conj E Ht)) as K.
+  replace (set_clock (clock (set_clock ck s) + (clock s - ck)) (set_clock ck s)) with s in K.
+  2: { destruct s; cbn in *. unfold set_clock; cbn. f_equal. lia. }
+  rewrite H in K. injection K as -> ->. split; [reflexivity|].
+  exists (clock s3). destruct s3; reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_less_clock_cases" *)
+Theorem evaluate_less_clock_cases : forall prog (s : state a ffi_t) res s2 ck,
+  evaluate (prog, s) = (res, s2) ->
+  ck <= clock s ->
+  exists res2 s3,
+    evaluate (prog, set_clock ck s) = (res2, s3) /\
+    ((res = res2 /\ (exists ck2, s3 = set_clock ck2 s2)) \/
+     (res2 = SOME TimeOut)).
+Proof.
+  intros prog s res s2 ck H Hck. destruct (evaluate (prog, set_clock ck s)) as [res2 s3] eqn:E.
+  exists res2, s3. split; [reflexivity|]. exact (evaluate_lower_clock prog s res s2 ck res2 s3 H Hck E).
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_twice_cases" *)
+Theorem evaluate_twice_cases : forall prog (s : state a ffi_t) res s2 s3 res2 s4,
+  evaluate (prog, s) = (res, s2) ->
+  evaluate (prog, s3) = (res2, s4) ->
+  set_clock 0 s = set_clock 0 s3 ->
+  (clock s <= clock s3 /\ (res = SOME TimeOut \/
+     (res = res2 /\ (exists ck, s2 = set_clock ck s4)))) \/
+  (clock s3 <= clock s /\ (res2 = SOME TimeOut \/
+     (res2 = res /\ (exists ck, s4 = set_clock ck s2)))).
+Proof.
+  intros prog s res s2 s3 res2 s4 H1 H2 E.
+  assert (E1 : s = set_clock (clock s) s3).
+  { apply (f_equal (set_clock (clock s))) in E. destruct s, s3; exact E. }
+  assert (E2 : s3 = set_clock (clock s3) s).
+  { symmetry in E. apply (f_equal (set_clock (clock s3))) in E. destruct s, s3; exact E. }
+  destruct (N.le_ge_cases (clock s) (clock s3)) as [Hc|Hc].
+  - left. split; [exact Hc|]. rewrite E1 in H1.
+    destruct (evaluate_lower_clock prog s3 res2 s4 (clock s) res s2 H2 Hc H1) as [[-> K]|K];
+      [right; split; [reflexivity|exact K]|left; exact K].
+  - right. split; [exact Hc|]. rewrite E2 in H2.
+    destruct (evaluate_lower_clock prog s res s2 (clock s3) res2 s4 H1 Hc H2) as [[-> K]|K];
+      [right; split; [reflexivity|exact K]|left; exact K].
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "evaluate_io_mono_rephrases" *)
+Theorem evaluate_io_mono_rephrases :
+  forall (exs : crepLang.prog a) (s : crepSem.state a ffi_t) k (exs' : loopLang.prog a) (s' : state a ffi_t) k',
+  (forall extra,
+    is_true (isPREFIX
+      (io_events (crepSem.ffi (SND (crepSem.evaluate (exs, crepSem.set_clock k s)))))
+      (io_events (crepSem.ffi (SND (crepSem.evaluate (exs, crepSem.set_clock (k + extra) s))))))) /\
+  (forall extra,
+    is_true (isPREFIX
+      (io_events (ffi (SND (evaluate (exs', set_clock k' s')))))
+      (io_events (ffi (SND (evaluate (exs', set_clock (k' + extra) s'))))))).
+Proof.
+  intros exs s k exs' s' k'. split; intros extra.
+  - exact (crepProps.evaluate_add_clock_io_events_mono exs (crepSem.set_clock k s) extra).
+  - exact (evaluate_add_clock_io_events_mono exs' (set_clock k' s') extra).
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "PAIR_MAP_EQ_UNCURRY" *)
+Theorem PAIR_MAP_EQ_UNCURRY : forall {A B C D} (f : A -> C) (g : B -> D),
+  (f ## g) = (fun '(x, y) => (f x, g y)).
+Proof. intros; apply functional_extensionality; intros []; reflexivity. Qed.
+
+End Rephrase.
+
 (** ** Whole programs *)
 
 Section Programs.
@@ -3692,6 +3936,60 @@ Qed.
 Lemma make_funcs_mf {A B C} `{EA : EqDecision A} (prog : list (A * (list B * C))) f :
   FLOOKUP (make_funcs prog) f = ALOOKUP (mf_list prog first_name) f.
 Proof. unfold make_funcs. cbv zeta. rewrite FLOOKUP_alist_to_fmap. reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "ALOOKUP_EQ_EL" *)
+Theorem ALOOKUP_EQ_EL : forall {K V} `{EqDecision K} `{Inhabited (K * V)} n (xs : list (K * V)) nm y,
+  n < LENGTH xs ->
+  FST (EL n xs) = nm ->
+  ALL_DISTINCT (MAP FST xs) ->
+  y = SND (EL n xs) ->
+  ALOOKUP xs nm = SOME y.
+Proof.
+  intros K V dK iKV n xs nm y Hn <- Hd ->. apply ALOOKUP_NoDup_In.
+  - apply ALL_DISTINCT_NoDup_list in Hd. exact Hd.
+  - rewrite <- surjective_pairing, EL_nth by exact Hn. apply nth_In.
+    rewrite LENGTH_length in Hn. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "alookup_el_pair_eq_el" *)
+Theorem alookup_el_pair_eq_el : forall {A B C} `{EqDecision A} `{Inhabited (A * (list B * C))}
+    (prog : list (A * (list B * C))) start cp n,
+  EL n prog = (start, ([], SND (SND (EL n prog)))) /\
+  ALL_DISTINCT (MAP FST prog) /\ n < LENGTH prog /\
+  ALOOKUP prog start = SOME ([], cp) ->
+  EL n prog = (start, ([], cp)).
+Proof.
+  intros A B C dA iA prog start cp n (H1 & H2 & H3 & H4).
+  pose proof (ALOOKUP_EQ_EL n prog start _ H3 (f_equal FST H1) H2 eq_refl) as K.
+  rewrite H4 in K. injection K as K. destruct (EL n prog) as [s x]. cbn in *.
+  injection H1 as -> _. rewrite <- K. reflexivity.
+Qed.
+
+Lemma mf_list_EL {A B C} `{EA : EqDecision A} `{Inhabited (A * (list B * C))} :
+  forall (prog : list (A * (list B * C))) c f m r,
+  ALOOKUP (mf_list prog c) f = SOME (m, r) ->
+  exists i, m = i + c /\ i < LENGTH prog /\ FST (EL i prog) = f /\ LENGTH (FST (SND (EL i prog))) = r.
+Proof.
+  induction prog as [|x prog IH]; intros c f m r Hm; [discriminate|].
+  rewrite mf_list_cons in Hm. cbn [ALOOKUP] in Hm.
+  destruct (decide (FST x = f)) as [<-|Hne].
+  - injection Hm as <- <-. exists 0. cbn [LENGTH]. repeat split; lia.
+  - destruct (IH _ _ _ _ Hm) as (i & -> & Hi & Hf & Hr). exists (SUC i).
+    rewrite EL_SUC. cbn [LENGTH TL]. repeat split; [lia|lia|exact Hf|exact Hr].
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "initial_prog_make_funcs_el" *)
+Theorem initial_prog_make_funcs_el : forall {A B C} `{EqDecision A} `{Inhabited (A * (list B * C))}
+    (prog : list (A * (list B * C))) start n,
+  FLOOKUP (make_funcs prog) start = SOME (n + first_name, 0) ->
+  (start, ([], (SND ∘ SND) (EL n prog))) = EL n prog /\ n < LENGTH prog.
+Proof.
+  intros A B C dA iA prog start n H. rewrite make_funcs_mf in H.
+  destruct (mf_list_EL _ _ _ _ _ H) as (i & Hi & Hl & Hf & Hr).
+  assert (i = n) as -> by lia. split; [|exact Hl].
+  destruct (EL n prog) as [s [ps b]]. cbn in *. subst s.
+  destruct ps; [reflexivity|cbn [LENGTH] in Hr; lia].
+Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "distinct_make_funcs" *)
 Theorem distinct_make_funcs : forall {A B C} `{EqDecision A} (crep_code : list (A * (list B * C))),

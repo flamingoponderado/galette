@@ -10,8 +10,8 @@
     [strlit "main"] and [first_name] is [crep_to_loop.first_name].
 
     Statement notes:
-    - [wloc_wlab] is HOL's partial [wloc_wlab_def] (only the [Word] case);
-      the [Loc] case, unspecified in HOL, is [ARB].
+    - HOL's [wloc_wlab_def] only specifies the [Word] case; it is the
+      tagged theorem about [wloc_wlab], whose [Loc] case is [ARB].
     - [distinct_params] is boolean ([EVERY] of [ALL_DISTINCT]).
     - HOL's [EVERY] of [Prop]-valued predicates is [EVERY] of [⌜...⌝].
     - [semantics_decls_has_main'] (an [∃] over the [ALOOKUP] of the
@@ -23,15 +23,13 @@
       [size_of_eids_structs_compile_decs_eq] here.
     - HOL's [get_eids_from_decls] only depends on the exception names, so
       the [FDOM] lemmas go through [exceptions] rather than [exp_ids].
-    - [ALL_DISTINCT_MAP_INJ_o] (a [local] derived rule) is not needed and
-      not ported.
     - HOL's predicate [λx. ∀op es. x = Panop op es ⇒ LENGTH es = 2] (and
       its [Crepop] twin) is [fun x => ⌜forall op es, ...⌝]; HOL's [⇔] and
       [=] between booleans are [<->].  [loop_state_simps] states HOL's
       [(...).be ⇔ s.be] as an equality.
-    - HOL's [every_inst_ok_less_pan_to_crep_compile] quantifies an unused
-      [e] and [every_inst_ok_less_pan_structs_compile_top] an unused
-      [ctxt]; both are dropped.
+    - The variables [e] of [every_inst_ok_less_pan_to_crep_compile] and
+      [ctxt] of [every_inst_ok_less_pan_structs_compile_top] are unused in
+      HOL too.
     - [compile_shape_no_name] is stated about
       [pan_structsProof.compile_shape_n], where HOL's [compile_shape_n]
       lives in the Galette port.
@@ -91,12 +89,15 @@ Definition crep_state (s : panSem.state a ffi_t) (pan_code : list (decl a))
      crepSem.base_addr := base_addr s;
      crepSem.top_addr := top_addr s |}.
 
-(*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "wloc_wlab_def" *)
 Definition wloc_wlab (w : wordLang.word_loc a) : word_lab a :=
   match w with
   | wordLang.Word w => Word w
   | _ => ARB
   end.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "wloc_wlab_def" *)
+Theorem wloc_wlab_def : forall w, wloc_wlab (wordLang.Word w) = Word w.
+Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "wloc_wlab_wlab_wloc" *)
 Theorem wloc_wlab_wlab_wloc : forall w, wloc_wlab (crep_to_loopProof.wlab_wloc w) = w.
@@ -515,6 +516,18 @@ Qed.
 Theorem compile_shape_no_name : forall ctxt n sh,
   is_wf_shape_nil (pan_structsProof.compile_shape_n ctxt n sh).
 Proof. exact pan_structsProof.compile_shape_n_no_name. Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "ALL_DISTINCT_MAP_INJ_o" *)
+Theorem ALL_DISTINCT_MAP_INJ_o : forall {A B E} `{EqDecision A} `{EqDecision B} (xs : list (A * E)) (f : A -> B),
+  (forall x y, MEM x (MAP FST xs) /\ MEM y (MAP FST xs) /\ f x = f y -> x = y) /\
+  ALL_DISTINCT (MAP FST xs) ->
+  ALL_DISTINCT (MAP (fun x => f (FST x)) xs).
+Proof.
+  intros A B E dA dB xs f [Hf Hd]. apply ALL_DISTINCT_NoDup_list in Hd. apply ALL_DISTINCT_NoDup_list.
+  replace (MAP (fun x => f (FST x)) xs) with (MAP f (MAP FST xs)) by (rewrite List.map_map; reflexivity).
+  apply NoDup_map_NoDup_ForallPairs; [|exact Hd].
+  intros x y Hx Hy E'. apply Hf. split; [apply MEM_In, Hx|]. split; [apply MEM_In, Hy|exact E'].
+Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "functions_compile_decs_exns" *)
 Theorem functions_compile_decs_exns : forall ctxt (prog : list (decl a)),
@@ -1538,7 +1551,7 @@ Proof.
   intros ce Hce. apply EVERY_crok, Hce.
 Qed.
 
-Lemma compile_exp_crok (ctxt : pan_to_crep.context a) : forall e,
+Lemma compile_exp_crok {b : N} (ctxt : pan_to_crep.context b) : forall e : panLang.exp a,
   pok e -> Forall crok (FST (pan_to_crep.compile_exp ctxt e)).
 Proof.
   intros e. induction e as [w|vk v0|es IH|i e IH|nm es IH|f e IH|sh e IH|e IH|e IH|op es IH|op es IH
@@ -1588,12 +1601,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_pan_to_crep_compile_exp" *)
-Theorem every_inst_ok_less_pan_to_crep_compile_exp : forall ctxt (e : panLang.exp a) es sh,
+Theorem every_inst_ok_less_pan_to_crep_compile_exp : forall {b : N} (ctxt : pan_to_crep.context b) (e : panLang.exp a) es sh,
   every_exp (fun x => ⌜forall op es, x = Panop op es -> LENGTH es = 2⌝) e /\
   pan_to_crep.compile_exp ctxt e = (es, sh) ->
   EVERY (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝)) es.
 Proof.
-  intros ctxt e es sh [H Hc]. apply EVERY_crok.
+  intros b ctxt e es sh [H Hc]. apply EVERY_crok.
   pose proof (compile_exp_crok ctxt e H) as Hf. rewrite Hc in Hf. exact Hf.
 Qed.
 
@@ -1723,14 +1736,14 @@ Proof.
   apply Forall_exps_of_nested_seq, exps_of_MAP2_Assign, Forall_crok_load_globals.
 Qed.
 
-Lemma Forall_FLAT_compile_exps (ctxt : pan_to_crep.context a) es :
+Lemma Forall_FLAT_compile_exps (ctxt : pan_to_crep.context a) (es : list (panLang.exp a)) :
   Forall pok es -> Forall crok (FLAT (MAP FST (MAP (pan_to_crep.compile_exp ctxt) es))).
 Proof.
   intros H. apply Forall_concat, Forall_map, Forall_map. eapply Forall_impl; [|exact H].
   intros e He. apply compile_exp_crok, He.
 Qed.
 
-Lemma crok_head (ctxt : pan_to_crep.context a) e x xs sh :
+Lemma crok_head (ctxt : pan_to_crep.context a) (e : panLang.exp a) x xs sh :
   pok e -> pan_to_crep.compile_exp ctxt e = (x :: xs, sh) -> crok x /\ Forall crok xs.
 Proof.
   intros H E. pose proof (compile_exp_crok ctxt e H) as Hf. rewrite E in Hf. inversion Hf; split; assumption.
@@ -1902,11 +1915,11 @@ Lemma EVERY_pok (es : list (panLang.exp a)) :
 Proof. unfold is_true. rewrite EVERY_Forall. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_pan_to_crep_compile" *)
-Theorem every_inst_ok_less_pan_to_crep_compile : forall ctxt (body : panLang.prog a),
+Theorem every_inst_ok_less_pan_to_crep_compile : forall {X} ctxt (body : panLang.prog a) (e : X),
   EVERY (every_exp (fun x => ⌜forall op es, x = Panop op es -> LENGTH es = 2⌝)) (exps_of body) ->
   EVERY (crepProps.every_exp (fun x => ⌜forall op es, x = crepLang.Crepop op es -> LENGTH es = 2⌝))
     (crepProps.exps_of (pan_to_crep.compile ctxt body)).
-Proof. intros ctxt body H. apply EVERY_crok, compile_crok, EVERY_pok, H. Qed.
+Proof. intros X ctxt body e H. apply EVERY_crok, compile_crok, EVERY_pok, H. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "good_panops_def" *)
 Definition good_panops (d : decl a) : bool :=
@@ -2265,10 +2278,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_wordProofScript.sml" "every_inst_ok_less_pan_structs_compile_top" *)
-Theorem every_inst_ok_less_pan_structs_compile_top : forall (pan_code : list (decl a)),
+Theorem every_inst_ok_less_pan_structs_compile_top : forall {X} (ctxt : X) (pan_code : list (decl a)),
   EVERY good_panops pan_code -> EVERY good_panops (pan_structs.compile_top pan_code).
 Proof.
-  intros pan_code H. unfold pan_structs.compile_top. cbv zeta.
+  intros X ctxt pan_code H. unfold pan_structs.compile_top. cbv zeta.
   apply every_inst_ok_less_pan_structs_compile_decs, H.
 Qed.
 
@@ -2512,7 +2525,7 @@ Proof.
   eapply loop_to_wordProof.loop_to_word_every_inst_ok_less.
   split; [reflexivity|]. split; [exact Hb|]. split; [exact Ha|].
   apply every_inst_ok_less_crep_to_loop_compile_prog, every_inst_ok_less_pan_to_crep_compile_prog,
-    every_inst_ok_less_pan_globals_compile_top, every_inst_ok_less_pan_structs_compile_top,
+    every_inst_ok_less_pan_globals_compile_top, (every_inst_ok_less_pan_structs_compile_top tt),
     every_inst_ok_less_pan_simp_compile_prog, H.
 Qed.
 

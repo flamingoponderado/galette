@@ -15,10 +15,7 @@
     analysis on the result).  [state_rel_imp_semantics] goes through
     [crep_to_loopProof.semantics_wrapper_eq] (the word semantics is put in
     wrapper form by the Galette-only [word_sem_is_wrapper]).  Other untagged
-    lemmas are Galette-only helpers; [tick_loop_tick] plays the role of the
-    HOL [local] lemmas [evaluate_tick_unfold] and
-    [evaluate_tick_loop_tick_unfold], and [loopProps.acc_vars_acc_iff] that
-    of [acc_vars_acc'].  HOL's boolean [EVERY] predicates ([λ(q,r). q = FST l
+    lemmas are Galette-only helpers.  HOL's boolean [EVERY] predicates ([λ(q,r). q = FST l
     ∧ ...]) are written with [=?], [<=?], [<?].
 
     [mem_prog_mem_compile_prog] uses [MEM] on programs, with a local
@@ -1392,6 +1389,12 @@ Ltac bdf :=
                    | rewrite (proj2 (bool_decide_spec (x = y)) eq_refl) ]
          end.
 
+(*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "evaluate_tick_unfold" *)
+Theorem evaluate_tick_unfold : forall s : state a c ffi_t,
+  evaluate (Tick, s) =
+  if clock s =? 0 then (SOME TimeOut, flush_state true s) else (NONE, dec_clock s).
+Proof. intros s. rewrite (evaluate_eqn Tick). reflexivity. Qed.
+
 Lemma tick_loop_tick (t1 : state a c ffi_t) names body exit_names :
   clock t1 <> 0 ->
   evaluate (Seq Tick (Seq (Loop names body exit_names) Tick), t1) =
@@ -1402,6 +1405,29 @@ Proof.
   destruct (N.eqb_spec (clock t1) 0) as [E|_]; [contradiction|].
   rewrite bool_decide_none_true. wstep. reflexivity.
 Qed.
+
+(*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "evaluate_tick_loop_tick_unfold" *)
+Theorem evaluate_tick_loop_tick_unfold : forall (t1 : state a c ffi_t) names body exit_names,
+  clock t1 <> 0 ->
+  evaluate (Seq Tick (Seq (Loop names body exit_names) Tick), t1) =
+  (fun '(res', s1) =>
+     if bool_decide (res' = NONE) then
+       if clock s1 =? 0 then (SOME TimeOut, flush_state true s1)
+       else (NONE, set_clock (clock s1 - 1) s1)
+     else (res', s1))
+    (evaluate (Loop names body exit_names, set_clock (clock t1 - 1) t1)).
+Proof.
+  intros t1 names body exit_names Hc. rewrite (tick_loop_tick t1 names body exit_names Hc).
+  change (dec_clock t1) with (set_clock (clock t1 - 1) t1).
+  destruct (evaluate (Loop names body exit_names, _)) as [r s1].
+  rewrite evaluate_tick_unfold. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "acc_vars_acc'" *)
+Theorem acc_vars_acc' : forall (q p : loopLang.prog a),
+  domain (loopLang.acc_vars p (loopLang.acc_vars q LN)) =
+  domain (loopLang.acc_vars p LN) UNION domain (loopLang.acc_vars q LN).
+Proof. intros q p. apply loopProps.acc_vars_acc. Qed.
 
 Lemma cc_Loop s live_in body live_out :
   (forall p' s', loopSem.eval_lt (p', s') (loopLang.Loop live_in body live_out, s) -> cc_P p' s') ->
