@@ -88625,7 +88625,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs; is_valid_value conjunct at any value width",
+  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs; is_valid_value conjunct at any value width and with its own FFI type, as in HOL's LIST_CONJ",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "kvar_defs"
  },

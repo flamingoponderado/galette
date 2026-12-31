@@ -1679,12 +1679,12 @@ Theorem is_valid_value_simps2 : forall {b : N} {ffi_b : Type} (s : state a ffi_t
 Proof. intros; destruct vk; repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "kvar_defs" *)
-Theorem kvar_defs : forall {b : N},
+Theorem kvar_defs : forall {b : N} {ffi_b : Type},
   (forall v0 value (s : state a ffi_t), set_var v0 value s = set_locals (locals s |+ (v0, value)) s) /\
   (forall v0 value (s : state a ffi_t), set_global v0 value s = set_globals (globals s |+ (v0, value)) s) /\
   (forall vk v0 value (s : state a ffi_t),
      set_kvar vk v0 value s = match vk with Local => set_var v0 value s | Global => set_global v0 value s end) /\
-  (forall (s : state a ffi_t) vk v0 (value : v b),
+  (forall (s : state a ffi_b) vk v0 (value : v b),
      is_valid_value s vk v0 value =
      match lookup_kvar vk v0 s with
      | SOME w => bool_decide (shape_of value = shape_of w)
@@ -1715,3 +1715,13 @@ Succeed Definition sh_mem_load_64_32 vk x addr nb (s : state 64 nat) : option (r
 Succeed Definition sh_mem_store_16_64_32 (w : word 16) addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
   sh_mem_store w addr nb s.
 Succeed Definition set_ffi_nat_unit (g : ffi_state unit) (s : state 64 nat) : state 64 unit := set_ffi g s.
+(** The [is_valid_value] conjunct of [kvar_defs] has its own FFI type. *)
+Succeed Definition kvar_defs_nat_unit :
+    (forall v0 value (s : state 64 nat), set_var v0 value s = set_locals (locals s |+ (v0, value)) s) /\
+    (forall (s : state 64 unit) vk v0 (value : v 32),
+       is_valid_value s vk v0 value =
+       match lookup_kvar vk v0 s with
+       | SOME w => bool_decide (shape_of value = shape_of w)
+       | NONE => false
+       end) :=
+  conj (proj1 (@kvar_defs 64 nat 32 unit)) (proj1 (proj2 (proj2 (proj2 (@kvar_defs 64 nat 32 unit))))).
