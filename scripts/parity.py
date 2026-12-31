@@ -8,12 +8,12 @@ compares the sha256 of stdout with the digest recorded from the original
 CakeML executable (`cake`, sha256 recorded in
 `../flapjack/scripts/guest-parity.json`).
 
-With `--target=arm8` there are no recorded corpus digests: every corpus
-fixture is compiled by both Galette and a live run of the oracle (`--cake`)
-and stdout, stderr and the exit code are compared; in addition, Flapjack's
-ARMv8 goldens (`../flapjack/scripts/arm8/parity/*.pnk`, the recorded output
-of `cake --pancake --target=arm8` in `*.cake.S`) are compared with Galette's
-stdout.
+With `--target=arm8` or `--target=x64` there are no recorded corpus digests:
+every corpus fixture is compiled by both Galette and a live run of the oracle
+(`--cake`) and stdout, stderr and the exit code are compared; in addition,
+Flapjack's goldens for the target (`../flapjack/scripts/<target>/parity/*.pnk`,
+the recorded output of `cake --pancake --target=<target>` in `*.cake.S`) are
+compared with Galette's stdout.
 
   scripts/parity.py                      # all fixtures
   scripts/parity.py -k ffi               # fixtures whose path contains "ffi"
@@ -26,8 +26,9 @@ stdout.
                                          # live run of the oracle (e.g. the
                                          # stateless-pancaketh guest programs)
   scripts/parity.py --target=arm8 --cake PATH
-                                         # ARMv8: corpus against the live
-                                         # oracle, plus Flapjack's goldens
+                                         # ARMv8 (or --target=x64): corpus
+                                         # against the live oracle, plus
+                                         # Flapjack's goldens
   scripts/parity.py --kernel [prog.pnk ...]
                                          # compare the compiler run in the Rocq
                                          # kernel (scripts/kernel-compile.py)
@@ -57,7 +58,9 @@ MANIFEST = REFERENCE / "scripts" / "parity-small-corpus.json"
 DEFAULT_COMPILER = ROOT / "_build" / "default" / "extraction" / "galette.exe"
 DEFAULT_CAKE = Path(os.environ.get(
     "CAKE", Path.home() / "pancake-lean" / "cakeml" / "developers" / "bin" / "cake"))
-ARM8_GOLDENS = REFERENCE / "scripts" / "arm8" / "parity"
+def goldens(target: str) -> list[Path]:
+    return sorted((REFERENCE / "scripts" / target / "parity").glob("*.pnk"))
+
 KERNEL_COMPILE = ROOT / "scripts" / "kernel-compile.py"
 KERNEL_FIXTURES = ROOT / "scripts" / "kernel-fixtures"
 TARGET = "riscv"
@@ -92,7 +95,7 @@ def kernel_parity(args) -> int:
             return "ok"
         return f"MISMATCH (exit {ours.returncode} vs {theirs.returncode})"
 
-    sources = args.kernel or [*sorted(KERNEL_FIXTURES.glob("*.pnk")), *sorted(ARM8_GOLDENS.glob("*.pnk"))]
+    sources = args.kernel or [*sorted(KERNEL_FIXTURES.glob("*.pnk")), *goldens("arm8")]
     sources = [s for s in sources if args.filter in str(s)]
     bad = 0
     with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
@@ -103,7 +106,7 @@ def kernel_parity(args) -> int:
     return 0 if sources and bad == 0 else 1
 
 
-def arm8_parity(args) -> int:
+def oracle_parity(args) -> int:
     ok = bad = 0
     fixtures = json.loads(MANIFEST.read_text())["fixtures"]
     for f in fixtures:
@@ -113,7 +116,7 @@ def arm8_parity(args) -> int:
         ok += status == "ok"
         bad += status != "ok"
         print(f"{status:24} {f['path']}")
-    for src in sorted(ARM8_GOLDENS.glob("*.pnk")):
+    for src in goldens(args.target):
         if args.filter not in str(src):
             continue
         golden = src.with_suffix(".cake.S").read_bytes()
@@ -137,7 +140,7 @@ def main() -> int:
     ap.add_argument("--diff", metavar="FIXTURE", help="diff one fixture against --cake output")
     ap.add_argument("--cake", type=Path, default=DEFAULT_CAKE)
     ap.add_argument("--vs-cake", nargs="+", type=Path, metavar="PNK")
-    ap.add_argument("--target", choices=["riscv", "arm8"], default="riscv")
+    ap.add_argument("--target", choices=["riscv", "arm8", "x64"], default="riscv")
     ap.add_argument("--kernel", nargs="*", type=Path, metavar="PNK",
                     help="compare the compiler run in the Rocq kernel with --compiler")
     args = ap.parse_args()
@@ -158,8 +161,8 @@ def main() -> int:
                   f"{len(ours.stdout)} bytes  {src}")
         return 1 if bad else 0
 
-    if args.target == "arm8" and not args.diff:
-        return arm8_parity(args)
+    if args.target != "riscv" and not args.diff:
+        return oracle_parity(args)
 
     fixtures = json.loads(MANIFEST.read_text())["fixtures"]
     if args.diff:

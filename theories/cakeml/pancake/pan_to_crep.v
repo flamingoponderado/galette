@@ -11,12 +11,13 @@
     The [finite_map] notations clash with the [words] notation [w ' i];
     [finite_map] is imported without its notations.
 
-    [oHD] and [MAP3] ([listScript]) are Galette-local copies until ported
-    in [list.v]. *)
+    [oHD] ([listScript]) is a Galette-local copy until ported in
+    [list.v]. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
 From Galette.HOL.src.list.src Require Import list rich_list.
+From Galette.HOL.src.list.src.list Require Import map3.
 From Galette.HOL.src.coretypes Require Import option pair.
 From Galette.HOL.src.combin Require combin.
 From Galette.HOL.src.n_bit Require Import words byte.
@@ -31,14 +32,6 @@ Open Scope N_scope.
 (** HOL [oHD] (from [listScript]; Galette-local until ported there). *)
 #[local] Definition oHD {A} (l : list A) : option A :=
   match l with [] => None | h :: _ => Some h end.
-
-(** HOL [MAP3] (from [listScript]; Galette-local until ported there). *)
-#[local] Fixpoint MAP3 {A B C D} (f : A -> B -> C -> D) (l1 : list A) (l2 : list B) (l3 : list C)
-    : list D :=
-  match l1, l2, l3 with
-  | h1 :: t1, h2 :: t2, h3 :: t3 => f h1 h2 h3 :: MAP3 f t1 t2 t3
-  | _, _, _ => []
-  end.
 
 (*! HOL "cakeml/pancake/pan_to_crepScript.sml" "context" *)
 Record context (a : N) : Type := {

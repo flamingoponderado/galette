@@ -25,6 +25,8 @@ From Galette.HOL.src.combin Require Import combin.
 From Galette.HOL.src.n_bit Require Import words alignment byte.
 From Galette.HOL.src.pred_set.src Require Import pred_set.
 From Galette.HOL.src.finite_maps Require Import finite_map alist.
+From Galette.HOL.src.coalgebras Require Import llist.
+From Galette.HOL.examples.pl_semantics.lprefix_lub Require Import lprefix_lub.
 From Galette.cakeml.basis.pure Require Import mlstring.
 From Galette.cakeml.misc Require Import misc.
 From Galette.cakeml.semantics.ffi Require Import ffi.
@@ -2092,3 +2094,804 @@ Fixpoint exps_of (p : prog a) : list (exp a) :=
   end.
 
 End ExpsOf.
+
+(** ** Shapes and flattened values *)
+
+(** Equality on shapes is decided classically (HOL's [MEM] on lists of
+    shapes). *)
+#[local] Instance shape_eq_dec_cl : EqDecision shape := fun x y => classical_dec (x = y).
+
+Section WithShape.
+
+Lemma size_Comb_cons sh shs : size_of_shape (Comb (sh :: shs)) = size_of_shape sh + size_of_shape (Comb shs).
+Proof. cbn [size_of_shape MAP List.map SUM]. reflexivity. Qed.
+
+Lemma size_Comb_split n shs : n < LENGTH shs ->
+  size_of_shape (Comb (TAKE n shs)) + size_of_shape (EL n shs) <= size_of_shape (Comb shs).
+Proof.
+  revert n; induction shs as [|sh shs IH]; intros n Hn; [cbn in Hn; lia|].
+  rewrite LENGTH_cons in Hn. rewrite size_Comb_cons. destruct (N.eq_dec n 0) as [->|Hz].
+  - rewrite EL_cons_0, TAKE_firstn. cbn [N.to_nat firstn]. change (size_of_shape (Comb [])) with 0. lia.
+  - rewrite EL_cons_pos by lia. specialize (IH (n - 1) ltac:(lia)). rewrite TAKE_firstn in *.
+    replace (N.to_nat n) with (Datatypes.S (N.to_nat (n - 1))) by lia. cbn [firstn]. rewrite size_Comb_cons. lia.
+Qed.
+
+Lemma size_Comb_mono n n' shs : n < n' -> n' <= LENGTH shs ->
+  size_of_shape (Comb (TAKE n shs)) + size_of_shape (EL n shs) <= size_of_shape (Comb (TAKE n' shs)).
+Proof.
+  revert n n'; induction shs as [|sh shs IH]; intros n n' Hn Hn'; [cbn in Hn'; lia|].
+  rewrite LENGTH_cons in Hn'. rewrite !TAKE_firstn.
+  replace (N.to_nat n') with (Datatypes.S (N.to_nat (n' - 1))) by lia. cbn [firstn]. rewrite size_Comb_cons.
+  destruct (N.eq_dec n 0) as [->|Hz].
+  - rewrite EL_cons_0. cbn [N.to_nat firstn]. change (size_of_shape (Comb [])) with 0. lia.
+  - rewrite EL_cons_pos by lia. specialize (IH (n - 1) (n' - 1) ltac:(lia) ltac:(lia)). rewrite !TAKE_firstn in IH.
+    replace (N.to_nat n) with (Datatypes.S (N.to_nat (n - 1))) by lia. cbn [firstn]. rewrite size_Comb_cons. lia.
+Qed.
+
+Context {A : Type}.
+
+Lemma LENGTH_with_shape sh (ns : list A) : LENGTH (with_shape sh ns) = LENGTH sh.
+Proof. revert ns; induction sh as [|s sh IH]; intros ns; [reflexivity|]. cbn [with_shape]. rewrite !LENGTH_cons, IH. reflexivity. Qed.
+
+Lemma EL_with_shape sh (ns : list A) n : n < LENGTH sh ->
+  EL n (with_shape sh ns) =
+  firstn (N.to_nat (size_of_shape (EL n sh))) (skipn (N.to_nat (size_of_shape (Comb (TAKE n sh)))) ns).
+Proof.
+  revert ns n; induction sh as [|s sh IH]; intros ns n Hn; [cbn in Hn; lia|].
+  rewrite LENGTH_cons in Hn. cbn [with_shape]. destruct (N.eq_dec n 0) as [->|Hz].
+  - rewrite !EL_cons_0, !TAKE_firstn. reflexivity.
+  - rewrite !EL_cons_pos by lia. rewrite IH by lia. rewrite !TAKE_firstn, DROP_skipn, skipn_skipn.
+    replace (N.to_nat n) with (Datatypes.S (N.to_nat (n - 1))) by lia. cbn [firstn]. rewrite size_Comb_cons.
+    do 2 f_equal. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "length_with_shape_eq_shape" *)
+Theorem length_with_shape_eq_shape : forall sh (ns : list A),
+  LENGTH ns = size_of_shape (Comb sh) -> LENGTH sh = LENGTH (with_shape sh ns).
+Proof. intros sh ns _. symmetry; apply LENGTH_with_shape. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "with_shape_el_take_drop_eq" *)
+Theorem with_shape_el_take_drop_eq : forall sh (ns : list A) n,
+  LENGTH ns = size_of_shape (Comb sh) /\ n < LENGTH sh ->
+  EL n (with_shape sh ns) =
+  TAKE (size_of_shape (EL n sh)) (DROP (size_of_shape (Comb (TAKE n sh))) ns).
+Proof. intros sh ns n [_ Hn]. rewrite EL_with_shape by exact Hn. rewrite !TAKE_firstn, DROP_skipn. reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "el_el_with_shape" *)
+Theorem el_el_with_shape : forall `{Inhabited A} (xs : list A) shs n n',
+  LENGTH xs = size_of_shape (Comb shs) /\
+  n < LENGTH shs /\ n' < size_of_shape (EL n shs) /\
+  is_true (EVERY is_wf_shape_nil shs) ->
+  EL n' (EL n (with_shape shs xs)) = EL (n' + size_of_shape (Comb (TAKE n shs))) xs.
+Proof.
+  intros ? xs shs n n' (Hl & Hn & Hn' & _). pose proof (size_Comb_split n shs Hn) as Hs.
+  rewrite EL_with_shape by exact Hn. rewrite LENGTH_length in Hl.
+  rewrite (EL_nth n'), (EL_nth (n' + _)) by (rewrite ?LENGTH_length, ?length_firstn, ?length_skipn; lia).
+  rewrite nth_firstn. destruct (Nat.ltb_spec (N.to_nat n') (N.to_nat (size_of_shape (EL n shs)))); [|lia].
+  rewrite nth_skipn. f_equal. lia.
+Qed.
+
+Context {HdecA : EqDecision A}.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_with_shape" *)
+Theorem all_distinct_with_shape : forall sh (ns : list A) n,
+  is_true (ALL_DISTINCT ns) /\ n < LENGTH sh /\ LENGTH ns = size_of_shape (Comb sh) ->
+  is_true (ALL_DISTINCT (EL n (with_shape sh ns))).
+Proof.
+  intros sh ns n (Hd & Hn & _). rewrite EL_with_shape by exact Hn. rewrite ALL_DISTINCT_NoDup in *.
+  eapply NoDup_app_remove_r. rewrite firstn_skipn. eapply NoDup_app_remove_l. rewrite firstn_skipn. exact Hd.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "el_mem_with_shape" *)
+Theorem el_mem_with_shape : forall sh (ns : list A) n x,
+  n < LENGTH (with_shape sh ns) /\ LENGTH ns = size_of_shape (Comb sh) /\
+  is_true (MEM x (EL n (with_shape sh ns))) -> is_true (MEM x ns).
+Proof.
+  intros sh ns n x (Hn & _ & H). rewrite LENGTH_with_shape in Hn. rewrite EL_with_shape in H by exact Hn.
+  unfold is_true in *; rewrite MEM_In in *. eapply In_skipn, In_firstn, H.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "mem_with_shape_length" *)
+Theorem mem_with_shape_length : forall sh (ns : list A) n,
+  LENGTH ns = size_of_shape (Comb sh) /\ n < LENGTH sh ->
+  is_true (MEM (EL n (with_shape sh ns)) (with_shape sh ns)).
+Proof. intros sh ns n [_ Hn]. apply MEM_In, EL_In. rewrite LENGTH_with_shape. exact Hn. Qed.
+
+Lemma with_shape_disj sh (ns : list A) n n' x : NoDup ns -> n < n' -> n' < LENGTH sh ->
+  In x (EL n (with_shape sh ns)) -> In x (EL n' (with_shape sh ns)) -> False.
+Proof.
+  intros Hd Hlt Hn' H1 H2. rewrite EL_with_shape in H1, H2 by lia.
+  pose proof (size_Comb_mono n n' sh Hlt ltac:(lia)) as Hm.
+  set (p := N.to_nat (size_of_shape (Comb (TAKE n sh)))) in *.
+  set (q := N.to_nat (size_of_shape (EL n sh))) in *.
+  set (r := N.to_nat (size_of_shape (Comb (TAKE n' sh)))) in *.
+  assert (Hr : (p + q <= r)%nat) by (subst p q r; lia).
+  apply In_firstn in H2. replace r with ((r - (p + q)) + (p + q))%nat in H2 by lia.
+  rewrite <- skipn_skipn in H2. apply In_skipn in H2.
+  rewrite <- (firstn_skipn (p + q) ns) in Hd. apply (NoDup_app_disj _ _ Hd x); [|exact H2].
+  rewrite firstn_skipn_comm in H1. exact (In_skipn _ _ _ H1).
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_disjoint_with_shape" *)
+Theorem all_distinct_disjoint_with_shape : forall sh (ns : list A) n n',
+  is_true (ALL_DISTINCT ns) /\ n < LENGTH sh /\ n' < LENGTH sh /\ n <> n' /\
+  LENGTH ns = size_of_shape (Comb sh) ->
+  DISJOINT (set (EL n (with_shape sh ns))) (set (EL n' (with_shape sh ns))).
+Proof.
+  intros sh ns n n' (Hd & Hn & Hn' & Hne & _). apply ALL_DISTINCT_NoDup in Hd. apply DISJOINT_set_iff.
+  intros x H1 H2. destruct (N.lt_total n n') as [Hlt|[He|Hlt]]; [|contradiction|].
+  - exact (with_shape_disj sh ns n n' x Hd Hlt Hn' H1 H2).
+  - exact (with_shape_disj sh ns n' n x Hd Hlt Hn H2 H1).
+Qed.
+
+Lemma In_EL_ex {B} `{Inhabited B} (l : list B) x : In x l -> exists n, n < LENGTH l /\ EL n l = x.
+Proof.
+  intros Hi. apply (In_nth _ _ ARB) in Hi as (m & Hm & E). exists (N.of_nat m).
+  assert (N.of_nat m < LENGTH l) by (rewrite LENGTH_length; lia). split; [assumption|].
+  rewrite EL_nth by assumption. rewrite Nat2N.id. exact E.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_with_shape_distinct" *)
+Theorem all_distinct_with_shape_distinct : forall sh (ns : list A) x y,
+  is_true (ALL_DISTINCT ns) /\ LENGTH ns = size_of_shape (Comb sh) /\
+  is_true (MEM x (with_shape sh ns)) /\ is_true (MEM y (with_shape sh ns)) /\ x <> y /\
+  x <> [] /\ y <> [] -> DISJOINT (set x) (set y).
+Proof.
+  intros sh ns x y (Hd & Hl & Hx & Hy & Hne & _). apply MEM_In, In_EL_ex in Hx as (n & Hn & <-).
+  apply MEM_In, In_EL_ex in Hy as (n' & Hn' & <-). rewrite LENGTH_with_shape in *.
+  apply all_distinct_disjoint_with_shape. repeat split; try assumption. intros ->; apply Hne; reflexivity.
+Qed.
+
+Lemma In_ZIP3 {B C D} `{Inhabited B} `{Inhabited C} `{Inhabited D} (l : list B) (m : list C) (r : list D) b c d :
+  LENGTH l = LENGTH m -> LENGTH m = LENGTH r -> In (b, (c, d)) (ZIP (l, ZIP (m, r))) ->
+  exists n, n < LENGTH l /\ EL n l = b /\ EL n m = c /\ EL n r = d.
+Proof.
+  intros Hlm Hmr Hi.
+  assert (E : LENGTH (ZIP (m, r)) = LENGTH m).
+  { apply LENGTH_eq_length, length_ZIP_aux, LENGTH_eq_length, Hmr. }
+  destruct (In_ZIP_EL l (ZIP (m, r)) _ (proj1 (LENGTH_eq_length _ _) (eq_trans Hlm (eq_sym E))) Hi) as (n & Hn & E').
+  rewrite (EL_ZIP_pair m r) in E' by congruence. injection E' as -> -> ->. exists n; auto.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_mem_zip_disjoint_with_shape" *)
+Theorem all_distinct_mem_zip_disjoint_with_shape :
+  forall {B} `{EqDecision B} `{Inhabited B} (l : list B) sh (ns : list A) x a0 xs y b ys,
+  LENGTH l = LENGTH sh /\ LENGTH sh = LENGTH (with_shape sh ns) /\
+  is_true (ALL_DISTINCT ns) /\ LENGTH ns = size_of_shape (Comb sh) /\
+  is_true (MEM (x, (a0, xs)) (ZIP (l, ZIP (sh, with_shape sh ns)))) /\
+  is_true (MEM (y, (b, ys)) (ZIP (l, ZIP (sh, with_shape sh ns)))) /\
+  x <> y -> DISJOINT (set xs) (set ys).
+Proof.
+  intros B ? ? l sh ns x a0 xs y b ys (H1 & H2 & Hd & Hl & Hx & Hy & Hne).
+  apply MEM_In, In_ZIP3 in Hx as (n & Hn & <- & _ & <-); [|assumption..].
+  apply MEM_In, In_ZIP3 in Hy as (n' & Hn' & <- & _ & <-); [|assumption..].
+  apply all_distinct_disjoint_with_shape. repeat split; try assumption; try congruence.
+Qed.
+
+End WithShape.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_alist_no_overlap" *)
+Theorem all_distinct_alist_no_overlap :
+  forall {K} `{EqDecision K} `{Inhabited K} (ns : list num) sh (vs : list K),
+  is_true (ALL_DISTINCT ns) /\ LENGTH ns = size_of_shape (Comb sh) /\ LENGTH vs = LENGTH sh ->
+  no_overlap (alist_to_fmap (ZIP (vs, ZIP (sh, with_shape sh ns)))).
+Proof.
+  intros K ? ? ns sh vs (Hd & Hl & Hv). split.
+  - intros x a0 xs Hf. rewrite FLOOKUP_alist_to_fmap in Hf. apply ALOOKUP_In, In_ZIP3 in Hf as (n & Hn & _ & _ & <-);
+      [|exact Hv|symmetry; apply LENGTH_with_shape].
+    apply all_distinct_with_shape. repeat split; [exact Hd|congruence|exact Hl].
+  - intros x y a0 b xs ys (Hx & Hy & Hnd). rewrite FLOOKUP_alist_to_fmap in Hx, Hy.
+    apply ALOOKUP_In, In_ZIP3 in Hx as (n & Hn & <- & _ & <-); [|exact Hv|symmetry; apply LENGTH_with_shape].
+    apply ALOOKUP_In, In_ZIP3 in Hy as (n' & Hn' & <- & _ & <-); [|exact Hv|symmetry; apply LENGTH_with_shape].
+    destruct (N.eq_dec n n') as [->|Hne]; [reflexivity|]. exfalso; apply Hnd.
+    apply all_distinct_disjoint_with_shape. repeat split; try assumption; congruence.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "all_distinct_alist_ctxt_max" *)
+Theorem all_distinct_alist_ctxt_max :
+  forall {K} `{EqDecision K} `{Inhabited K} (ns : list num) sh (vs : list K),
+  is_true (ALL_DISTINCT ns) /\ LENGTH ns = size_of_shape (Comb sh) /\ LENGTH vs = LENGTH sh ->
+  ctxt_max (MAX_LIST ns) (alist_to_fmap (ZIP (vs, ZIP (sh, with_shape sh ns)))).
+Proof.
+  intros K ? ? ns sh vs (Hd & Hl & Hv). split; [lia|].
+  intros x a0 xs Hf z Hz. rewrite FLOOKUP_alist_to_fmap in Hf.
+  apply ALOOKUP_In, In_ZIP3 in Hf as (n & Hn & _ & _ & <-); [|exact Hv|symmetry; apply LENGTH_with_shape].
+  assert (Hi : is_true (MEM z ns)).
+  { apply (el_mem_with_shape sh ns n z). repeat split; [rewrite LENGTH_with_shape; congruence|exact Hl|exact Hz]. }
+  apply MEM_In in Hi. clear -Hi. induction ns as [|y ns IH]; [destruct Hi|]. cbn [MAX_LIST]. unfold MAX.
+  destruct Hi as [->|Hi]; [|specialize (IH Hi)];
+    match goal with |- context [N.ltb ?a ?b] => destruct (N.ltb_spec a b) end; lia.
+Qed.
+
+Section FlattenShape.
+Context {a : N}.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "list_rel_length_shape_of_flatten_better" *)
+Theorem list_rel_length_shape_of_flatten_better : forall vshs (args : list (v a)),
+  LIST_REL (fun vsh arg => vsh = shape_of arg) vshs args /\ is_true (EVERY is_wf_shape_v_nil args) ->
+  size_of_shape (Comb vshs) = LENGTH (FLAT (MAP flatten args)).
+Proof.
+  intros vshs args [H Hw]. apply EVERY_Forall in Hw. revert Hw; induction H as [|sh x shs xs Hx Hxs IH]; intros Hw;
+    [reflexivity|]. inversion Hw; subst. rewrite size_Comb_cons, IH by assumption.
+  cbn [MAP List.map FLAT List.concat]. rewrite !LENGTH_length, length_app.
+  rewrite <- length_flatten_eq_size_of_shape by (apply is_wf_shape_of_v; assumption). rewrite LENGTH_length. lia.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "list_rel_length_shape_of_flatten" *)
+Theorem list_rel_length_shape_of_flatten : forall {B} (vshs : list (B * shape)) (args : list (v a)),
+  LIST_REL (fun vsh arg => SND vsh = shape_of arg) vshs args /\ is_true (EVERY is_wf_shape_v_nil args) ->
+  size_of_shape (Comb (MAP SND vshs)) = LENGTH (FLAT (MAP flatten args)).
+Proof.
+  intros B vshs args [H Hw]. apply list_rel_length_shape_of_flatten_better. split; [|exact Hw].
+  clear Hw. induction H; constructor; assumption.
+Qed.
+
+Lemma with_shape_flatten sh (args : list (v a)) :
+  LIST_REL (fun sh arg => sh = shape_of arg) sh args -> Forall (fun x => is_true (is_wf_shape_v_nil x)) args ->
+  with_shape sh (FLAT (MAP flatten args)) = MAP flatten args.
+Proof.
+  intros H; induction H as [|s x shs xs -> Hxs IH]; intros Hw; [reflexivity|]. inversion Hw; subst.
+  cbn [with_shape MAP List.map FLAT List.concat]. rewrite TAKE_firstn, DROP_skipn.
+  rewrite <- length_flatten_eq_size_of_shape by (apply is_wf_shape_of_v; assumption).
+  rewrite LENGTH_length, Nat2N.id. rewrite firstn_app, firstn_all, Nat.sub_diag, skipn_app, skipn_all, Nat.sub_diag.
+  cbn [firstn skipn app]. rewrite app_nil_r. f_equal. apply IH; assumption.
+Qed.
+
+Local Instance inh_v : Inhabited (v a) := Val (Word (n2w 0)).
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "list_rel_flatten_with_shape_length" *)
+Theorem list_rel_flatten_with_shape_length : forall {B} sh (ns : list B) (args : list (v a)) v0 n,
+  LENGTH ns = LENGTH (FLAT (MAP flatten args)) /\
+  size_of_shape (Comb sh) = LENGTH (FLAT (MAP flatten args)) /\
+  EL n args = v0 /\ n < LENGTH args /\ LENGTH args = LENGTH sh /\
+  LIST_REL (fun sh arg => sh = shape_of arg) sh args /\
+  is_true (EVERY is_wf_shape_v_nil args) ->
+  LENGTH (EL n (with_shape sh ns)) = LENGTH (flatten v0).
+Proof.
+  intros B sh ns args v0 n (Hl & Hs & <- & Hn & Hl' & Hr & Hw). apply EVERY_Forall in Hw.
+  rewrite <- (EL_MAP_aux flatten args) by exact Hn. rewrite <- (with_shape_flatten sh args Hr Hw).
+  rewrite !EL_with_shape by congruence. rewrite !LENGTH_length, !length_firstn, !length_skipn.
+  rewrite LENGTH_eq_length in Hl. rewrite Hl. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "list_rel_flatten_with_shape_flookup" *)
+Theorem list_rel_flatten_with_shape_flookup :
+  forall {K} `{EqDecision K} `{Inhabited K} sh (ns : list K) (args : list (v a)) v0 n n',
+  is_true (ALL_DISTINCT ns) /\ LENGTH ns = LENGTH (FLAT (MAP flatten args)) /\
+  size_of_shape (Comb sh) = LENGTH (FLAT (MAP flatten args)) /\
+  EL n args = v0 /\ n < LENGTH args /\ LENGTH args = LENGTH sh /\
+  LIST_REL (fun sh arg => sh = shape_of arg) sh args /\
+  is_true (EVERY is_wf_shape_v_nil args) /\
+  LENGTH (EL n (with_shape sh ns)) = LENGTH (flatten v0) /\
+  n' < LENGTH (EL n (with_shape sh ns)) ->
+  FLOOKUP (FEMPTY |++ ZIP (ns, FLAT (MAP flatten args))) (EL n' (EL n (with_shape sh ns))) =
+  SOME (EL n' (flatten v0)).
+Proof.
+  intros K ? ? sh ns args v0 n n' (Hd & Hl & Hs & <- & Hn & Hl' & Hr & Hw & Hf & Hn').
+  assert (Hns : n < LENGTH sh) by congruence. pose proof (size_Comb_split n sh Hns) as Hsp.
+  assert (Hsz : n' < size_of_shape (EL n sh)).
+  { rewrite EL_with_shape in Hn' by exact Hns. rewrite LENGTH_length, length_firstn in Hn'. lia. }
+  assert (Hwf : is_true (EVERY is_wf_shape_nil sh)).
+  { apply EVERY_Forall in Hw. apply EVERY_Forall. clear -Hr Hw.
+    induction Hr as [|s x ss xs -> Hx IH]; constructor; inversion Hw; subst; [|apply IH; assumption].
+    apply is_wf_shape_of_v; assumption. }
+  rewrite el_el_with_shape by (repeat split; try assumption; congruence).
+  etransitivity; [apply update_eq_zip_flookup; repeat split; [exact Hd|exact Hl|rewrite Hl, <- Hs; lia]|].
+  f_equal. rewrite <- el_el_with_shape by (repeat split; try assumption; congruence).
+  apply EVERY_Forall in Hw. rewrite (with_shape_flatten sh args Hr Hw), EL_MAP_aux by exact Hn. reflexivity.
+Qed.
+
+End FlattenShape.
+
+(** ** Further facts about lookups and evaluation *)
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "FEVERY_res_var_FLOOKUP" *)
+Theorem FEVERY_res_var_FLOOKUP : forall {K V} `{EqDecision K} P (fm fm2 : fmap K V) nm,
+  FEVERY P fm /\ FEVERY P fm2 -> FEVERY P (res_var fm (nm, FLOOKUP fm2 nm)).
+Proof.
+  intros K V ? P fm fm2 nm [H1 H2]. rewrite FEVERY_ALL_FLOOKUP in H1, H2 |- *. intros k v0 Hf.
+  destruct (FLOOKUP fm2 nm) as [w|] eqn:E; cbn [res_var] in Hf.
+  - rewrite FLOOKUP_UPDATE in Hf. destruct (decide (nm = k)) as [Ek|]; [subst k; injection Hf as <-; exact (H2 _ _ E)|exact (H1 _ _ Hf)].
+  - rewrite DOMSUB_FLOOKUP_THM in Hf. destruct (decide (nm = k)); [discriminate|auto].
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "not_mem_map_flat" *)
+Theorem not_mem_map_flat : forall {A B} `{EqDecision A} `{EqDecision B} (f : A -> list B) y xs,
+  ~ is_true (MEM y (FLAT (MAP f xs))) <-> (forall x, is_true (MEM x xs) -> ~ is_true (MEM y (f x))).
+Proof.
+  intros A B ? ? f y xs. rewrite MEM_is_true_In, In_FLAT_MAP. split.
+  - intros Hn x Hx Hy. apply Hn. exists x. split; apply MEM_is_true_In; assumption.
+  - intros Hn (x & Hx & Hy). apply (Hn x); rewrite MEM_is_true_In; assumption.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "opt_mmap_eq_some_helper" *)
+Theorem opt_mmap_eq_some_helper : forall {A B} `{EqDecision A} (f g : A -> option B) xs zs,
+  OPT_MMAP f xs = SOME zs /\
+  (forall x, is_true (MEM x xs) -> forall y, f x = SOME y -> g x = SOME y) ->
+  OPT_MMAP g xs = SOME zs.
+Proof.
+  intros A B ? f g xs; induction xs as [|x xs IH]; intros zs [Hf Hg]; [exact Hf|]. cbn in Hf |- *.
+  destruct (f x) as [y|] eqn:Ef; [|discriminate]; cbn in Hf.
+  destruct (OPT_MMAP f xs) as [ys|] eqn:Eo; [|discriminate]; cbn in Hf.
+  rewrite (Hg x (proj2 (MEM_is_true_In x (x :: xs)) (in_eq x xs)) y Ef); cbn.
+  rewrite (IH ys); [exact Hf|]. split; [reflexivity|]. intros z Hz. apply Hg.
+  apply MEM_is_true_In; right; apply MEM_is_true_In, Hz.
+Qed.
+
+Section BytearrayProps.
+Context {a : N}.
+Local Open Scope word_scope.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "write_bytearray_update_byte" *)
+Theorem write_bytearray_update_byte : forall bytes (ad ad' : word a) (m : word a -> word_lab a) adrs be,
+  is_true (byte_aligned ad) /\ (exists w, m ad = Word w) ->
+  exists w, write_bytearray ad' bytes m adrs be ad = Word w.
+Proof. intros bytes ad ad' m adrs be _. destruct (write_bytearray _ _ _ _ _ ad) as [w]. exists w; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "read_write_bytearray_lemma" *)
+Theorem read_write_bytearray_lemma : forall n (addr : word a) bytes (m : word a -> word_lab a) addrs be,
+  good_dimindex a /\ read_bytearray addr n (mem_load_byte m addrs be) = SOME bytes ->
+  write_bytearray addr bytes m addrs be = m.
+Proof.
+  intros n; induction n as [|n IH] using N.peano_ind; intros addr bytes m addrs be [Hg H].
+  - rewrite (proj1 (read_bytearray_def _ _ 0)) in H. injection H as <-. reflexivity.
+  - rewrite (proj2 (read_bytearray_def _ _ n)) in H.
+    destruct (mem_load_byte m addrs be addr) as [b|] eqn:Eb; [|discriminate].
+    destruct (read_bytearray _ n _) as [bs|] eqn:Er; [|discriminate]. injection H as <-.
+    cbn [write_bytearray]. rewrite (IH _ _ _ _ _ (conj Hg Er)).
+    unfold mem_load_byte in Eb. unfold mem_store_byte.
+    destruct (m (byte_align addr)) as [w] eqn:Em. destruct (classical_dec _); [|reflexivity].
+    injection Eb as <-. rewrite set_byte_get_byte by (destruct Hg as [-> | ->]; lia).
+    apply functional_extensionality; intros x. unfold UPDATE.
+    destruct (decide _) as [<-|]; [symmetry; exact Em|reflexivity].
+Qed.
+
+End BytearrayProps.
+
+Section MoreEval.
+Context {a : N} {ffi_t : Type}.
+Implicit Types s t : state a ffi_t.
+
+(** HOL's [LIST_CONJ] of the evaluated projections. *)
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "structs_simps" *)
+Theorem structs_simps : forall s,
+  structs (dec_clock s) = structs s /\ structs (empty_locals s) = structs s /\
+  globals (dec_clock s) = globals s /\ globals (empty_locals s) = globals s /\
+  locals (dec_clock s) = locals s /\ locals (empty_locals s) = FEMPTY.
+Proof. intros s; repeat split. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "evaluate_structs_invariant" *)
+Theorem evaluate_structs_invariant : forall (p : prog a) s res s',
+  evaluate (p, s) = (res, s') -> structs s' = structs s.
+Proof. intros p s res s' H. apply evaluate_invariants in H. tauto. Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "lookup_code_wf_shape_invariant_step" *)
+Theorem lookup_code_wf_shape_invariant_step : forall s (argexps : list (exp a)) args fname prog0 newlocals return_sh,
+  OPT_MMAP (eval s) argexps = SOME args /\
+  lookup_code (code s) fname args = SOME (prog0, (newlocals, return_sh)) /\
+  FEVERY (fun '(nm, v0) => is_true (is_wf_shape_v (structs s) v0)) (locals s) /\
+  FEVERY (fun '(nm, v0) => is_true (is_wf_shape_v (structs s) v0)) (globals s) ->
+  FEVERY (fun '(nm, v0) => is_true (is_wf_shape_v (structs s) v0)) newlocals.
+Proof.
+  intros s argexps args fname prog0 newlocals return_sh (H1 & H2 & H3 & H4).
+  pose proof (wf_args s argexps args H1 H3 H4) as Hw. exact (wfl_lookup_code _ _ _ _ _ _ _ H2 Hw).
+Qed.
+
+Lemma eval_none_var s (e : exp a) n :
+  FLOOKUP (locals s) n = NONE -> In n (var_exp e) -> eval s e = NONE.
+Proof.
+  intros Hn. assert (G : forall l : list (exp a), Forall (fun e => In n (var_exp e) -> eval s e = NONE) l ->
+    In n (FLAT (MAP var_exp l)) -> OPT_MMAP (eval s) l = NONE).
+  { induction 1 as [|x l Hx Hl IH]; intros Hi; [destruct Hi|]. cbn in Hi |- *. apply in_app_iff in Hi as [Hi|Hi].
+    - rewrite Hx by exact Hi. reflexivity.
+    - rewrite (IH Hi). destruct (eval s x); reflexivity. }
+  induction e using exp_nested_ind; intros Hi; pose proof Hi as Hi0; cbn [var_exp] in Hi;
+    rewrite ?in_app_iff in Hi; try contradiction.
+  - destruct vk; cbn in Hi; [destruct Hi as [->|[]]; exact Hn|contradiction].
+  - cbn [eval]. rewrite G by assumption. reflexivity.
+  - cbn [eval]. rewrite IHe by exact Hi. first [reflexivity | destruct (is_wf_shape _ _); reflexivity].
+  - assert (Go : OPT_MMAP (fun p => eval s (snd p)) es = NONE).
+    { clear Hi0. induction H as [|x l Hx Hl IH]; [destruct Hi|]. cbn in Hi |- *. apply in_app_iff in Hi as [Hi|Hi].
+      - rewrite Hx by exact Hi. reflexivity.
+      - rewrite (IH Hi). destruct (eval s (snd x)); reflexivity. }
+    cbn [eval]. rewrite Go. destruct (ALOOKUP _ _) as [i|]; [|reflexivity].
+    destruct (UNZIP _); destruct (bool_decide _); reflexivity.
+  - cbn [eval]. rewrite IHe by exact Hi. first [reflexivity | destruct (is_wf_shape _ _); reflexivity].
+  - cbn [eval]. rewrite IHe by exact Hi. first [reflexivity | destruct (is_wf_shape _ _); reflexivity].
+  - cbn [eval]. rewrite IHe by exact Hi. first [reflexivity | destruct (is_wf_shape _ _); reflexivity].
+  - cbn [eval]. rewrite IHe by exact Hi. first [reflexivity | destruct (is_wf_shape _ _); reflexivity].
+  - cbn [eval]. rewrite G by assumption. reflexivity.
+  - cbn [eval]. rewrite G by assumption. reflexivity.
+  - cbn [eval]. destruct Hi as [Hi|Hi]; [rewrite IHe1 by exact Hi; reflexivity|].
+    rewrite IHe2 by exact Hi. destruct (eval s e1) as [[[]| |]|]; reflexivity.
+  - cbn [eval]. destruct Hi as [Hi|Hi]; [rewrite IHe1 by exact Hi; reflexivity|].
+    rewrite IHe2 by exact Hi. destruct (eval s e1) as [[[]| |]|]; reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "eval_some_var_exp_local_lookup" *)
+Theorem eval_some_var_exp_local_lookup : forall s (e : exp a) v0 n,
+  eval s e = SOME v0 /\ is_true (MEM n (var_exp e)) -> exists w, FLOOKUP (locals s) n = SOME w.
+Proof.
+  intros s e v0 n [H Hi]. apply MEM_is_true_In in Hi.
+  destruct (FLOOKUP (locals s) n) as [w|] eqn:E; [exists w; reflexivity|].
+  rewrite (eval_none_var s e n E Hi) in H. discriminate.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "io_events_eq_imp_ffi_eq" *)
+Theorem io_events_eq_imp_ffi_eq : forall (p : prog a) s res t,
+  evaluate (p, s) = (res, t) /\ io_events (ffi s) = io_events (ffi t) -> ffi t = ffi s.
+Proof.
+  enough (G : forall x : prog a * state a ffi_t, forall res t,
+            evaluate x = (res, t) -> io_events (ffi (snd x)) = io_events (ffi t) -> ffi t = ffi (snd x))
+    by (intros p s res t [H1 H2]; exact (G (p, s) res t H1 H2)).
+  intros x; induction x as [[p s] IH] using (well_founded_induction eval_lt_wf).
+  intros res t H Hio; cbn [fst snd] in *. rewrite evaluate_unfold in H.
+  destruct p; cbn [evaluate_body] in H; unfold sh_mem_load, sh_mem_store in *; split_all H.
+  all: leaf_subst H.
+  all: repeat match goal with
+       | E : evaluate (?p', ?s') = (?r1, ?t1) |- _ =>
+           let HI := fresh "HI" in let HM := fresh "HM" in
+           pose proof (IH (p', s') ltac:(prove_lt) r1 t1 E) as HI; cbn [fst snd] in HI;
+           pose proof (evaluate_io_events_mono p' s' r1 t1 E) as HM;
+           pose proof (evaluate_clock p' s' r1 t1 E); clear E
+       | E : call_FFI _ _ _ _ = FFI_return _ _ |- _ =>
+           apply call_FFI_return_io in E as [? [? ?]]
+       end.
+  all: destruct_kvars_all; state_cbn.
+  all: try reflexivity.
+  all: try solve [auto].
+  all: repeat match goal with
+       | HI : io_events (ffi ?x) = io_events (ffi ?y) -> _, H1 : is_true (isPREFIX (io_events (ffi ?x)) (io_events (ffi ?y))) |- _ =>
+           let E := fresh "Eio" in
+           assert (E : io_events (ffi x) = io_events (ffi y))
+             by (apply isPREFIX_antisym; [exact H1|];
+                 first [ rewrite <- Hio; assumption | rewrite Hio; assumption
+                       | rewrite <- Hio; eauto using isPREFIX_trans, isPREFIX_refl
+                       | eauto using isPREFIX_trans, isPREFIX_refl ]);
+           specialize (HI E)
+       end.
+  all: congruence.
+Qed.
+
+(** Compose the prefix hypotheses backwards from the final state. *)
+Ltac prefix_chain_tac :=
+  first [ assumption
+        | apply isPREFIX_refl
+        | match goal with
+          | H : is_true (isPREFIX ?m ?y) |- is_true (isPREFIX ?x ?y) =>
+              apply (isPREFIX_trans x m y); [clear H; prefix_chain_tac|exact H]
+          end ].
+
+(** After the clock is raised, the run that timed out continues; its events
+    extend those of the original run. *)
+Ltac cont_mono_pan :=
+  repeat match goal with
+         | |- context [match ?x with _ => _ end] =>
+             lazymatch x with
+             | context [match _ with _ => _ end] => fail
+             | _ => let E := fresh "C" in destruct x eqn:E; cbn beta iota zeta
+             end
+         | |- context [evaluate ?y] =>
+             let E := fresh "C" in destruct (evaluate y) eqn:E; cbn beta iota zeta
+         end;
+  repeat match goal with
+         | E : evaluate (_, _) = (_, _) |- _ => apply evaluate_io_events_mono in E
+         | E : call_FFI _ _ _ _ = FFI_return _ _ |- _ => apply call_FFI_return_io in E as [? [? ?]]
+         end;
+  destruct_kvars_all; cbn [fst snd] in *; state_cbn; prefix_chain_tac.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "evaluate_add_clock_io_events_mono" *)
+Theorem evaluate_add_clock_io_events_mono : forall (exps : prog a) s extra,
+  is_true (isPREFIX (io_events (ffi (SND (evaluate (exps, s)))))
+    (io_events (ffi (SND (evaluate (exps, set_clock (clock s + extra) s)))))).
+Proof.
+  enough (G : forall x : prog a * state a ffi_t, forall extra,
+            is_true (isPREFIX (io_events (ffi (SND (evaluate x))))
+              (io_events (ffi (SND (evaluate (fst x, set_clock (clock (snd x) + extra) (snd x))))))))
+    by (intros p s extra; exact (G (p, s) extra)).
+  intros x; induction x as [[p s] IH] using (well_founded_induction eval_lt_wf).
+  intros ck; cbn [fst snd].
+  destruct (evaluate (p, s)) as [r t] eqn:H.
+  destruct (decide (r = SOME TimeOut)) as [->|Hr].
+  2: { rewrite (evaluate_add_clock_eq p s r t ck (conj H Hr)); cbn [snd]; state_cbn. apply isPREFIX_refl. }
+  cbn [snd].
+  pose proof (evaluate_io_events_mono p (set_clock (clock s + ck) s) _ _ (surjective_pairing _)) as Hmono.
+  state_cbn. revert Hmono.
+  rewrite evaluate_unfold in H |- *.
+  destruct p; cbn [evaluate_body] in H |- *; rewrite ?fix_clock_evaluate in H |- *;
+    rewrite ?eval_set_clock, ?lookup_kvar_set_clock, ?is_valid_value_set_clock in *;
+    unfold sh_mem_load, sh_mem_store in *; state_cbn.
+  all: repeat first
+    [ progress (repeat first [rewrite fix_clock_evaluate in H | rewrite fix_clock_evaluate
+          | rewrite eval_set_clock | rewrite lookup_kvar_set_clock
+          | rewrite is_valid_value_set_clock])
+    | match type of H with
+      | (?r1, ?s1) = (_, _) =>
+          first [ discriminate H
+                | injection H; repeat (match goal with |- _ = _ -> _ => intro end); subst; first [ solve [ intros Hm; state_cbn; exact Hm ]
+                        | solve [ intros _; cbn [snd]; state_cbn; apply isPREFIX_refl ] ] ]
+      | evaluate (?p', ?s') = _ =>
+          match goal with |- context [evaluate (p', ?g)] =>
+            let Hg := fresh "Hg" in
+            assert (Hg : g = set_clock (clock s' + ck) s') by state_eq;
+            try rewrite Hg; intros _;
+            let HI := fresh "HI" in
+            pose proof (IH (p', s') ltac:(prove_lt) ck) as HI; cbn [fst snd] in HI;
+            rewrite H in HI; exact HI
+          end
+      end
+    | split_nonrec H
+    | match type of H with
+      | context [match evaluate (?p', ?s') with _ => _ end] =>
+          let r := fresh "r" in let t' := fresh "t" in let E := fresh "E" in
+          let Hr := fresh "Hr" in
+          destruct (evaluate (p', s')) as [r t'] eqn:E;
+          match goal with |- context [evaluate (p', ?g)] =>
+            let Hg := fresh "Hg" in
+            assert (Hg : g = set_clock (clock s' + ck) s') by state_eq;
+            destruct (decide (r = SOME TimeOut)) as [->|Hr];
+            [ let HI := fresh "HI" in
+              pose proof (IH (p', s') ltac:(prove_lt) ck) as HI; cbn [fst snd] in HI;
+              rewrite E in HI; cbn [snd] in HI;
+              cbn beta iota zeta in H; injection H; repeat (match goal with |- _ = _ -> _ => intro end); subst;
+              try rewrite Hg; intros _; revert HI;
+              let r1 := fresh "r" in let t1' := fresh "t" in let E1 := fresh "E" in
+              destruct (evaluate (p', set_clock (clock s' + ck) s')) as [r1 t1'] eqn:E1;
+              cbn [snd]; intros HI; solve [cont_mono_pan]
+            | let HI := fresh "HI" in
+              pose proof (evaluate_add_clock_eq p' s' r t' ck (conj E Hr)) as HI;
+              try rewrite Hg; rewrite HI; clear Hg HI;
+              cbn beta iota zeta in H |- * ]
+          end
+      end
+    | match goal with |- context [(?x + ?y =? 0)] =>
+        rewrite (proj2 (N.eqb_neq (x + y) 0)) by (eqb_facts; lia); cbn beta iota zeta
+      end ].
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "evaluate_io_events_lprefix_chain" *)
+Theorem evaluate_io_events_lprefix_chain : forall (p : prog a) s,
+  lprefix_chain (IMAGE (fun k => fromList (io_events (ffi (SND (evaluate (p, set_clock k s)))))) UNIV).
+Proof.
+  intros p s.
+  change (lprefix_chain (IMAGE (fromList ∘ (fun k => io_events (ffi (SND (evaluate (p, set_clock k s)))))) UNIV)).
+  rewrite IMAGE_COMPOSE. apply prefix_chain_lprefix_chain.
+  intros l1 l2 [H1 H2]. apply IN_IMAGE in H1 as (k1 & -> & _). apply IN_IMAGE in H2 as (k2 & -> & _).
+  assert (M : forall i j, i <= j -> is_true (isPREFIX (io_events (ffi (SND (evaluate (p, set_clock i s)))))
+                                              (io_events (ffi (SND (evaluate (p, set_clock j s))))))).
+  { intros i j Hij. pose proof (evaluate_add_clock_io_events_mono p (set_clock i s) (j - i)) as H.
+    rewrite set_clock_set_clock in H. cbn [clock set_clock] in H. replace (i + (j - i)) with j in H by lia. exact H. }
+  destruct (N.le_ge_cases k1 k2); [left|right]; apply M; lia.
+Qed.
+
+End MoreEval.
+
+(** ** Evaluated forms of [localised_exp] and [nameless_exp] *)
+
+Section ExpSimps.
+Context {a : N}.
+
+(** HOL's theorem is generated by [EVAL] on each constructor pattern; this
+    is the resulting conjunction, in constructor order. *)
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "localised_exp_simps" *)
+Theorem localised_exp_simps :
+  (forall w : word a, localised_exp (Const w) <-> True) /\
+  (forall vk v0, localised_exp (Var vk v0 : exp a) <-> vk = Local) /\
+  (forall es : list (exp a), localised_exp (panLang.RStruct es) <-> EVERY localised_exp es) /\
+  (forall i (e : exp a), localised_exp (RField i e) <-> localised_exp e) /\
+  (forall nm (es : list (fldname * exp a)), localised_exp (panLang.NStruct nm es) <-> EVERY localised_exp (MAP SND es)) /\
+  (forall f (e : exp a), localised_exp (NField f e) <-> localised_exp e) /\
+  (forall sh (e : exp a), localised_exp (Load sh e) <-> localised_exp e) /\
+  (forall e : exp a, localised_exp (Load32 e) <-> localised_exp e) /\
+  (forall e : exp a, localised_exp (LoadByte e) <-> localised_exp e) /\
+  (forall op (es : list (exp a)), localised_exp (Op op es) <-> EVERY localised_exp es) /\
+  (forall op (es : list (exp a)), localised_exp (Panop op es) <-> EVERY localised_exp es) /\
+  (forall c (e1 e2 : exp a), localised_exp (Cmp c e1 e2) <-> localised_exp e1 /\ localised_exp e2) /\
+  (forall sh (e1 e2 : exp a), localised_exp (Shift sh e1 e2) <-> localised_exp e1 /\ localised_exp e2) /\
+  (localised_exp (BaseAddr : exp a) <-> True) /\
+  (localised_exp (TopAddr : exp a) <-> True) /\
+  (localised_exp (BytesInWord : exp a) <-> True).
+Proof.
+  unfold localised_exp. repeat split; intros; try exact Logic.I; try reflexivity; try assumption;
+    try (cbn in *; first [apply bool_decide_spec; assumption | apply bool_decide_spec in H; exact H]).
+  all: try (apply andb_prop in H; tauto).
+  all: try (cbn; apply andb_true_intro; tauto).
+  all: rewrite (proj1 (proj2 (proj2 (proj2 (proj2 (every_exp_def _)))))) in *; exact H.
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "nameless_exp_real_def" *)
+Definition nameless_exp : exp a -> bool :=
+  every_exp (fun e => match e with panLang.NStruct _ _ => false | NField _ _ => false | _ => true end).
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "nameless_exp_simps" *)
+Theorem nameless_exp_simps :
+  (forall w : word a, nameless_exp (Const w) <-> True) /\
+  (forall vk v0, nameless_exp (Var vk v0 : exp a) <-> True) /\
+  (forall es : list (exp a), nameless_exp (panLang.RStruct es) <-> EVERY nameless_exp es) /\
+  (forall i (e : exp a), nameless_exp (RField i e) <-> nameless_exp e) /\
+  (forall nm (es : list (fldname * exp a)), nameless_exp (panLang.NStruct nm es) <-> False) /\
+  (forall f (e : exp a), nameless_exp (NField f e) <-> False) /\
+  (forall sh (e : exp a), nameless_exp (Load sh e) <-> nameless_exp e) /\
+  (forall e : exp a, nameless_exp (Load32 e) <-> nameless_exp e) /\
+  (forall e : exp a, nameless_exp (LoadByte e) <-> nameless_exp e) /\
+  (forall op (es : list (exp a)), nameless_exp (Op op es) <-> EVERY nameless_exp es) /\
+  (forall op (es : list (exp a)), nameless_exp (Panop op es) <-> EVERY nameless_exp es) /\
+  (forall c (e1 e2 : exp a), nameless_exp (Cmp c e1 e2) <-> nameless_exp e1 /\ nameless_exp e2) /\
+  (forall sh (e1 e2 : exp a), nameless_exp (Shift sh e1 e2) <-> nameless_exp e1 /\ nameless_exp e2) /\
+  (nameless_exp (BaseAddr : exp a) <-> True) /\
+  (nameless_exp (TopAddr : exp a) <-> True) /\
+  (nameless_exp (BytesInWord : exp a) <-> True).
+Proof.
+  unfold nameless_exp. repeat split; intros; try exact Logic.I; try reflexivity; try assumption;
+    try discriminate; try contradiction.
+  all: try (apply andb_prop in H; tauto).
+  all: try (cbn; apply andb_true_intro; tauto).
+Qed.
+
+End ExpSimps.
+
+(** ** Observable semantics as a clocked wrapper
+
+    HOL declares [semantics_run_res], [semantics_wrapper] and
+    [semantics_wrapper_eq] both here and in [crep_to_loopProofScript]; the
+    two copies are different HOL constants and are both ported. *)
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "semantics_run_res" *)
+Inductive semantics_run_res (A : Type) : Type :=
+| RunError : semantics_run_res A
+| CompleteResult : A -> semantics_run_res A
+| Incomplete : semantics_run_res A.
+Arguments RunError {A}. Arguments CompleteResult {A} _. Arguments Incomplete {A}.
+
+#[local] Instance behaviour_inhabited_p : Inhabited behaviour := ffi.Fail.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "semantics_wrapper_def" *)
+Definition semantics_wrapper (f : N -> semantics_run_res outcome * list io_event) : behaviour :=
+  if classical_dec (exists k v, f k = (RunError, v)) then ffi.Fail
+  else match some (fun res => exists k r ev, f k = (CompleteResult r, ev) /\ res = Terminate r ev) with
+       | SOME res => res
+       | NONE => Diverge (build_lprefix_lub (IMAGE (llist.fromList ∘ SND ∘ f) UNIV))
+       end.
+
+Section PanWrapper.
+Context {a : N} {ffi_t : Type}.
+
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "pan_sem_is_wrapper" *)
+Theorem pan_sem_is_wrapper : forall (s : state a ffi_t) start,
+  semantics s start =
+  let prog := Call NONE start [] in
+  semantics_wrapper
+    (((fun res => match res with
+                  | SOME TimeOut => Incomplete
+                  | SOME (FinalFFI e) => CompleteResult (FFI_outcome e)
+                  | SOME (Return _) => CompleteResult Success
+                  | _ => RunError
+                  end) ## (fun s => io_events (ffi s))) ∘
+     (fun k => evaluate (prog, set_clock k s))).
+Proof.
+  intros s start.
+  unfold semantics, semantics_wrapper. cbv zeta.
+  match goal with |- (if classical_dec ?P1 then _ else _) = (if classical_dec ?P2 then _ else _) =>
+    replace P2 with P1
+  end.
+  2: { apply propositional_extensionality. split.
+       - intros [k Hk]. exists k. eexists. unfold PAIR_MAP.
+         destruct (fst (evaluate _)) as [[]|]; try contradiction; reflexivity.
+       - intros [k [v Hk]]. exists k. pose proof (f_equal fst Hk) as Hk'. clear Hk.
+         unfold PAIR_MAP in Hk'. cbv beta in Hk'. cbn [fst] in Hk'.
+         destruct (fst (evaluate _)) as [[]|]; try discriminate; exact Logic.I. }
+  destruct (classical_dec _); [reflexivity|].
+  match goal with |- match some ?Q1 with _ => _ end = match some ?Q2 with _ => _ end =>
+    replace Q2 with Q1
+  end.
+  2: { apply functional_extensionality; intros res; apply propositional_extensionality. split.
+       - intros (k & t & r & out & H1 & H2 & H3). exists k, out, (io_events (ffi t)).
+         unfold PAIR_MAP. rewrite H1. cbn [fst snd].
+         split; [|exact H3]. destruct r as [[]|]; try contradiction; subst out; reflexivity.
+       - intros (k & r & ev & H1 & H2).
+         pose proof (f_equal snd H1) as H1'. pose proof (f_equal fst H1) as H1''. clear H1.
+         unfold PAIR_MAP in H1', H1''. cbn [fst snd] in H1', H1''. rename H1'' into H1.
+         exists k, (snd (evaluate (Call NONE start [], set_clock k s))),
+           (fst (evaluate (Call NONE start [], set_clock k s))), r.
+         split; [apply surjective_pairing|]. rewrite <- H1' in H2.
+         split; [|exact H2].
+         destruct (fst (evaluate _)) as [[]|]; try discriminate; injection H1 as <-;
+           reflexivity. }
+  reflexivity.
+Qed.
+
+End PanWrapper.
+
+Lemma lnth_prefix (l1 l2 : list io_event) n x :
+  isPREFIX l1 l2 = true -> LNTH n (llist.fromList l1) = SOME x -> LNTH n (llist.fromList l2) = SOME x.
+Proof.
+  intros Hp. assert (Hl : LPREFIX (llist.fromList l1) (llist.fromList l2))
+    by (apply LPREFIX_fromList; rewrite toList_fromList; exact Hp).
+  apply LPREFIX_pfx in Hl. apply Hl.
+Qed.
+
+(** HOL's [IS_PREFIX ev ev'] (that is, [ev'] is a prefix of [ev]) is
+    written [isPREFIX ev' ev]. *)
+(*! HOL "cakeml/pancake/semantics/panPropsScript.sml" "semantics_wrapper_eq" *)
+Theorem semantics_wrapper_eq : forall absf concf,
+  semantics_wrapper absf <> ffi.Fail ->
+  (forall k r ev, absf k = (r, ev) /\ r <> RunError -> exists k', concf (k + k') = (r, ev)) ->
+  (forall k k' r ev, concf k = (r, ev) -> r <> Incomplete -> concf (k + k') = (r, ev)) ->
+  (forall k k' r ev, absf k = (r, ev) -> r <> Incomplete -> absf (k + k') = (r, ev)) ->
+  (forall k k' ev, absf (k + k') = (Incomplete, ev) ->
+     exists r' ev', absf k = (r', ev') /\ isPREFIX ev' ev) ->
+  (forall k k' ev, concf (k + k') = (Incomplete, ev) ->
+     exists r' ev', concf k = (r', ev') /\ isPREFIX ev' ev) ->
+  semantics_wrapper concf = semantics_wrapper absf.
+Proof.
+  intros absf concf HF H2 H3 H4 H5 H6. unfold semantics_wrapper in HF |- *.
+  assert (nRI : (RunError : semantics_run_res outcome) <> Incomplete) by discriminate.
+  assert (nCI : forall r, (CompleteResult r : semantics_run_res outcome) <> Incomplete) by discriminate.
+  assert (nCR : forall r, (CompleteResult r : semantics_run_res outcome) <> RunError) by discriminate.
+  assert (nIR : (Incomplete : semantics_run_res outcome) <> RunError) by discriminate.
+  destruct (classical_dec (exists k v, absf k = (RunError, v))) as [Ha|Ha]; [contradiction|].
+  clear HF.
+  assert (Hcr : forall k r ev, concf k = (r, ev) -> r <> Incomplete -> absf k = (r, ev)).
+  { intros k r ev Hc Hr. destruct (absf k) as [ra eva] eqn:Ea.
+    assert (Hra : ra <> RunError) by (intros ->; apply Ha; eexists _, _; exact Ea).
+    destruct (H2 k ra eva (conj Ea Hra)) as [k' Hk'].
+    rewrite (H3 k k' r ev Hc Hr) in Hk'. injection Hk' as -> ->. reflexivity. }
+  destruct (classical_dec (exists k v, concf k = (RunError, v))) as [Hc|Hc].
+  { exfalso. destruct Hc as (k & v & Hk). apply Ha. exists k, v.
+    exact (Hcr k RunError v Hk nRI). }
+  match goal with |- match some ?Q1 with _ => _ end = match some ?Q2 with _ => _ end =>
+    replace Q1 with Q2
+  end.
+  2: { apply functional_extensionality; intros res; apply propositional_extensionality. split.
+       - intros (k & r & ev & Hk & ->). destruct (H2 k (CompleteResult r) ev (conj Hk (nCR r))) as [k' Hk'].
+         exists (k + k'), r, ev. split; [exact Hk'|reflexivity].
+       - intros (k & r & ev & Hk & ->). exists k, r, ev.
+         split; [exact (Hcr k _ ev Hk (nCI r))|reflexivity]. }
+  destruct (some _) eqn:Es; [reflexivity|].
+  assert (Hnc : forall k r ev, absf k <> (CompleteResult r, ev)).
+  { intros k r ev Hk. unfold some in Es. destruct (classical_dec _) as [_|Hn]; [discriminate|].
+    apply Hn. exists (Terminate r ev), k, r, ev. split; [exact Hk|reflexivity]. }
+  assert (HaI : forall k, absf k = (Incomplete, SND (absf k))).
+  { intros k. destruct (absf k) as [[|r|] ev] eqn:E.
+    - exfalso; apply Ha; eexists _, _; exact E.
+    - exfalso; exact (Hnc k r ev E).
+    - reflexivity. }
+  assert (HcI : forall k, concf k = (Incomplete, SND (concf k))).
+  { intros k. destruct (concf k) as [[|r|] ev] eqn:E.
+    - exfalso; apply Hc; eexists _, _; exact E.
+    - exfalso. pose proof (Hcr k _ ev E (nCI r)) as Ea. exact (Hnc k r ev Ea).
+    - reflexivity. }
+  assert (Pre : forall (f : N -> semantics_run_res outcome * list io_event),
+             (forall k k' ev, f (k + k') = (Incomplete, ev) ->
+                exists r' ev', f k = (r', ev') /\ isPREFIX ev' ev) ->
+             (forall k, f k = (Incomplete, SND (f k))) ->
+             forall k1 k2, k1 <= k2 -> isPREFIX (SND (f k1)) (SND (f k2))).
+  { intros f Hf HI k1 k2 Hle. replace k2 with (k1 + (k2 - k1)) by lia.
+    destruct (Hf k1 (k2 - k1) _ (HI (k1 + (k2 - k1)))) as (r' & ev' & E1 & Hp).
+    rewrite E1. exact Hp. }
+  assert (Chain : forall (f : N -> semantics_run_res outcome * list io_event),
+             (forall k1 k2, k1 <= k2 -> isPREFIX (SND (f k1)) (SND (f k2))) ->
+             lprefix_chain (IMAGE (llist.fromList ∘ SND ∘ f) UNIV)).
+  { intros f Hp.
+    change (IMAGE (llist.fromList ∘ SND ∘ f) UNIV) with (IMAGE (llist.fromList ∘ (SND ∘ f)) UNIV).
+    rewrite IMAGE_COMPOSE. apply prefix_chain_lprefix_chain.
+    intros l1 l2 [H1 H2']. apply IN_IMAGE in H1 as (k1 & -> & _). apply IN_IMAGE in H2' as (k2 & -> & _).
+    destruct (N.le_ge_cases k1 k2); [left; apply Hp; lia|right; apply Hp; lia]. }
+  pose proof (Pre absf H5 HaI) as Pa. pose proof (Pre concf H6 HcI) as Pc.
+  assert (E : equiv_lprefix_chain (IMAGE (llist.fromList ∘ SND ∘ concf) UNIV)
+                                  (IMAGE (llist.fromList ∘ SND ∘ absf) UNIV)).
+  { apply equiv_lprefix_chain_thm; [split; apply Chain; assumption|]. split.
+    - intros ll1 n x [Hl Hx]. apply IN_IMAGE in Hl as (k & -> & _).
+      destruct (H2 k Incomplete (SND (absf k)) (conj (HaI k) nIR)) as [k' Hk'].
+      exists (llist.fromList (SND (absf k))). split.
+      + apply IN_IMAGE. exists k. split; [reflexivity|exact Logic.I].
+      + apply (lnth_prefix (SND (concf k))); [|exact Hx].
+        destruct (H6 k k' _ Hk') as (r' & ev' & Ec & Hp). rewrite Ec. exact Hp.
+    - intros ll2 n x [Hl Hx]. apply IN_IMAGE in Hl as (k & -> & _).
+      destruct (H2 k Incomplete (SND (absf k)) (conj (HaI k) nIR)) as [k' Hk'].
+      exists (llist.fromList (SND (concf (k + k')))). split.
+      + apply IN_IMAGE. exists (k + k'). split; [reflexivity|exact Logic.I].
+      + rewrite Hk'. exact Hx. }
+  f_equal. unfold build_lprefix_lub, build_lprefix_lub_f. f_equal.
+  apply functional_extensionality; intros n. rewrite (E n). reflexivity.
+Qed.

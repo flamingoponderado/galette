@@ -7060,6 +7060,2746 @@
   "rocq_name": "word_bit_add_lsl_simp"
  },
  {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "AF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "AF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ByteParity_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ByteParity"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "CF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "CF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "CheckAlignedXMM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "CheckAlignedXMM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "DE_exception_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "DE_exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "EA_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "EA"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Eflag_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Eflag"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "FlagUnspecified_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "FlagUnspecified"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "GP_exception_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "GP_exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "MXCSR",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "MXCSR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "OF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "OF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "OpSize_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "OpSize"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "PF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "PF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "REX",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "REX"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ROL_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ROL"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ROR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ROR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "RexReg_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "RexReg"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "RoundingMode_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "RoundingMode"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Run_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Run"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "SAR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "SAR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "SF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "SF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "SSE",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "SSE_ty"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "SignExtension64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "SignExtension64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "SignExtension_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "SignExtension"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "UD_exception_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "UD_exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "XMM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "XMM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "XM_exception_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "XM_exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ZF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ZF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zbase",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zbase"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zbinop_name",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zbinop_name"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zbit_test_name",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zbit_test_name"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zcond",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zcond"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zdest_src",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zdest_src"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zea",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zea"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zeflags",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zeflags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zimm_rm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zimm_rm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zinst",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zinst"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zmonop_name",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zmonop_name"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zreg",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zreg"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zrm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zrm_ty"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zsize",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zsize"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "Zsize_width_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "Zsize_width"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "add_with_carry_out_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "add_with_carry_out"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "bit_test_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "bit_test"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "call_dest_from_ea_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "call_dest_from_ea"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "denormal_to_zero32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "denormal_to_zero32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "denormal_to_zero64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "denormal_to_zero64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CMPPD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CMPPD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CMPPS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CMPPS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CMPSD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CMPSD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CMPSS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CMPSS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'COMISD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'COMISD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'COMISS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'COMISS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTDQ2PD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTDQ2PD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTDQ2PS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTDQ2PS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTPD2DQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTPD2DQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTPD2PS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTPD2PS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTPS2DQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTPS2DQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTPS2PD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTPS2PD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSD2SI_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSD2SI"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSD2SS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSD2SS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSI2SD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSI2SD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSI2SS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSI2SS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSS2SD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSS2SD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'CVTSS2SI_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'CVTSS2SI"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOVAP_D_S_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOVAP_D_S"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOVQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOVQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOVSD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOVSD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOVSS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOVSS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOVUP_D_S_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOVUP_D_S"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'MOV_D_Q_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'MOV_D_Q"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PCMPEQQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PCMPEQQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSLLDQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSLLDQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSLLD_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSLLD_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSLLQ_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSLLQ_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSLLW_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSLLW_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRAD_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRAD_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRAW_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRAW_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRLDQ_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRLDQ"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRLD_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRLD_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRLQ_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRLQ_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'PSRLW_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'PSRLW_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'SQRTPD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'SQRTPD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'SQRTPS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'SQRTPS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'SQRTSD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'SQRTSD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'SQRTSS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'SQRTSS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zbinop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zbinop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zbit_test_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zbit_test"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zcall_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zcall"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zclc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zclc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zcmc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zcmc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zcmpxchg_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zcmpxchg"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zdiv_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zdiv"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zidiv_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zidiv"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zimul2_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zimul2"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zimul3_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zimul3"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zimul_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zimul"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zjcc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zjcc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zjmp_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zjmp"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zlea_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zlea"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zleave_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zleave"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zloop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zloop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zmonop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zmonop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zmov_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zmov"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zmovsx_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zmovsx"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zmovzx_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zmovzx"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zmul_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zmul"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Znop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Znop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zpop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zpop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zpush_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zpush"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zret_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zret"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zset_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zset"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zstc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zstc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zxadd_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zxadd"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'Zxchg_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'Zxchg"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'bin_PD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'bin_PD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'bin_PS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'bin_PS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'bin_SD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'bin_SD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'bin_SS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'bin_SS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'logic_PD_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'logic_PD"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "dfn'logic_PS_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "dfn'logic_PS"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_ModRM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_ModRM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_gen_rm_reg_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_gen_rm_reg"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm_8_32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm_8_32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_jcc_rel32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_jcc_rel32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_opc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_opc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_opsize_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_opsize"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_opsize_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_opsize_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_rax_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_rax_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_rm_imm8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_rm_imm8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_rm_imm8b_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_rm_imm8b"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "e_rm_imm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "e_rm_imm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_Zdest_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_Zdest"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_Zimm_rm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_Zimm_rm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_Zrm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_Zrm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_Zsrc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_Zsrc"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_base_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_base"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "ea_index_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "ea_index"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "encode_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); evaluated against HOL: 3,739 instructions produced by the decoder are encoded to the same bytes by EVAL in HOL and vm_compute in Rocq",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "encode"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "encode_sse_binop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "encode_sse_binop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "encode_sse_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); evaluated against HOL: 3,739 instructions produced by the decoder are encoded to the same bytes by EVAL in HOL and vm_compute in Rocq",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "encode_sse"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "erase_eflags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "erase_eflags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "exception",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "float_max32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "float_max32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "float_max64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "float_max64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "float_min32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "float_min32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "float_min64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "float_min64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "flush_to_zero32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "flush_to_zero32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "flush_to_zero64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "flush_to_zero64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "full_immediate_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "full_immediate"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "get_ea_address_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "get_ea_address"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "immediate16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "immediate16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "immediate32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "immediate32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "immediate64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "immediate64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "immediate8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "immediate8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "immediate_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "immediate"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "initial_ieee_flags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "initial_ieee_flags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "instruction",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "instruction"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "isZm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "isZm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "is_rax_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "is_rax"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "jump_to_ea_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "jump_to_ea"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "maskShift_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "maskShift"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem128_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem128"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "mem_addr_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "mem_addr"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "modSize_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "modSize"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "not_byte_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "not_byte"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "oimmediate8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "oimmediate8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "oimmediate_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "oimmediate"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "prefixGroup_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "prefixGroup"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "process_float_flags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "process_float_flags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "raise'exception_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "raise'exception"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readDisplacement_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readDisplacement"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readModRM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readModRM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readOpcodeModRM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readOpcodeModRM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readPrefix_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); HOL's recursive equation is the tagged theorem about a structural recursion on the stream; read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readPrefix_def"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readPrefixes_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readPrefixes"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readSIB_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readSIB"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "readSibDisplacement_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "readSibDisplacement"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "read_cond_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "read_cond"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "read_dest_src_ea_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "read_dest_src_ea"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "rec'MXCSR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "rec'MXCSR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "rec'REX_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "rec'REX"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "reg'MXCSR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "reg'MXCSR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "reg'REX_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "reg'REX"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "restrictSize_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "restrictSize"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "rex_prefix_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "rex_prefix"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "rm_to_xmm_mem_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "rm_to_xmm_mem"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "set_precision_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "set_precision"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_binop",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_binop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_binop32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_binop32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_binop64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_binop64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_compare",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_compare"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_compare32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_compare32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_compare64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_compare64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_compare_signalling_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_compare_signalling"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_from_int32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_from_int32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_from_int64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_from_int64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_logic",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_logic_ty"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_logic_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_logic"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_sqrt32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_sqrt32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_sqrt64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_sqrt64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_to_int32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_to_int32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sse_to_int64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order; the IEEE-754 operations it calls are the unspecified (ARB) stand-ins of machine_ieee.v, not HOL's machine_ieee definitions (documented in the headers of x64.v and machine_ieee.v)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sse_to_int64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "sub_with_borrow_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "sub_with_borrow"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "value_width_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "value_width"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "word_signed_overflow_add_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "word_signed_overflow_add"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "word_signed_overflow_sub_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "word_signed_overflow_sub"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "word_size_msb_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "word_size_msb"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'AF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'AF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'CF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'CF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'EA_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'EA"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'Eflag_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'Eflag"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'OF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'OF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'PF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'PF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'SF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'SF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'XMM_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'XMM"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'ZF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'ZF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'mem128_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'mem128"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'mem16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'mem16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'mem32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'mem32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'mem64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'mem64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'mem8_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'mem8"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'rec'MXCSR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'rec'MXCSR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'rec'REX_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'rec'REX"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'reg'MXCSR_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'reg'MXCSR"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write'reg'REX_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write'reg'REX"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_PF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_PF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_SF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_SF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_ZF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_ZF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_arith_eflags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_arith_eflags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_arith_eflags_except_CF_OF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_arith_eflags_except_CF_OF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_arith_result_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_arith_result"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_arith_result_no_CF_OF_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_arith_result_no_CF_OF"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_binop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_binop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_logical_eflags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_logical_eflags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_logical_result_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_logical_result"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_monop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_monop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "write_result_erase_eflags_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "write_result_erase_eflags"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_decode_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); evaluated against HOL: 8,201 byte streams (all one-byte and 0F opcodes under 13 prefix combinations, the opcode groups, short and random streams) give the same result by EVAL in HOL and vm_compute in Rocq; the term is split into auxiliary definitions, described in the header",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_decode"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_drop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_drop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_fetch_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_fetch"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_next_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_next"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_pop_aux_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_pop_aux"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_pop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_pop"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_pop_rip_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_pop_rip"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_push_aux_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_push_aux"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_push_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_push"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_push_rip_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_push_rip"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "x64_state",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "x64_state"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "xmm_mem",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with the L3 Construct/Record declaration in x64Script.sml: same constructors or fields, order and argument types (naming conventions in the file header)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "xmm_mem_ty"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "xmm_mem_to_rm_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); read against HOL's printed theorem: same case structure, constructors, constants, literal widths and argument order",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "xmm_mem_to_rm"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "zero32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "zero32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/model/x64Script.sml",
+  "hol_name": "zero64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: generated from the defining theorem of HOL x64Theory by scripts/l3-to-rocq (regen-x64.sh reproduces the file); ordered names and literals compared by script with the raw L3 term in x64Script.sml, and the operators compared per definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/model/x64.v",
+  "rocq_name": "zero64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "NextStateX64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "NextStateX64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "RegNot4_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "RegNot4"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "RegNot4or5_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "RegNot4or5"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "read_mem128_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "read_mem128"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "read_mem16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "read_mem16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "read_mem32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "read_mem32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "read_mem64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "read_mem64"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "rounding_mode_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (HOL's literal case as an if chain on bool_decide)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "rounding_mode"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "write_mem128_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "write_mem128"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "write_mem16_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "write_mem16"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "write_mem32_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "write_mem32"
+ },
+ {
+  "hol_path": "HOL/examples/l3-machine-code/x64/step/x64_stepScript.sml",
+  "hol_name": "write_mem64_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with x64_stepScript.sml: same definition (=+ is UPDATE, @@ chains with explicit intermediate widths)",
+  "rocq_path": "theories/HOL/examples/l3_machine_code/x64/step/x64_step.v",
+  "rocq_name": "write_mem64"
+ },
+ {
   "hol_path": "HOL/examples/machine-code/hoare-triple/set_sepScript.sml",
   "hol_name": "IN_fun2set",
   "hol_line": null,
@@ -12761,6 +15501,26 @@
  },
  {
   "hol_path": "HOL/src/floating-point/binary_ieeeScript.sml",
+  "hol_name": "float",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with binary_ieeeScript.sml: record with HOL's fields Sign, Exponent, Significand in HOL's order; field names carry the float_ prefix",
+  "rocq_path": "theories/HOL/src/floating_point/binary_ieee.v",
+  "rocq_name": "float"
+ },
+ {
+  "hol_path": "HOL/src/floating-point/binary_ieeeScript.sml",
+  "hol_name": "float_abs_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with binary_ieeeScript.sml: same field, others unchanged (record update written out)",
+  "rocq_path": "theories/HOL/src/floating_point/binary_ieee.v",
+  "rocq_name": "float_abs"
+ },
+ {
+  "hol_path": "HOL/src/floating-point/binary_ieeeScript.sml",
   "hol_name": "float_compare",
   "hol_line": 755,
   "case": null,
@@ -12768,6 +15528,16 @@
   "note": "reviewer: compared with binary_ieeeScript.sml; same constructors in same order",
   "rocq_path": "theories/HOL/src/floating_point/binary_ieee.v",
   "rocq_name": "float_compare"
+ },
+ {
+  "hol_path": "HOL/src/floating-point/binary_ieeeScript.sml",
+  "hol_name": "float_negate_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with binary_ieeeScript.sml: same field, others unchanged (record update written out)",
+  "rocq_path": "theories/HOL/src/floating_point/binary_ieee.v",
+  "rocq_name": "float_negate"
  },
  {
   "hol_path": "HOL/src/floating-point/binary_ieeeScript.sml",
@@ -14018,6 +16788,16 @@
   "note": "coordinator 2026-10-08: compared with listScript; same equations/clauses. HOL partial functions (HD, LAST) give ARB outside their domain; HOL 'if t = []' rendered as a match on t; LENGTH/EL/TAKE/DROP/GENLIST/LUPDATE over num = N (num_rec definitions with HOL equations as tagged theorems)",
   "rocq_path": "theories/HOL/src/list/src/list.v",
   "rocq_name": "MAP2"
+ },
+ {
+  "hol_path": "HOL/src/list/src/listScript.sml",
+  "hol_name": "MAP3_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/HOL/src/list/src/list/map3.v",
+  "rocq_name": "MAP3"
  },
  {
   "hol_path": "HOL/src/list/src/listScript.sml",
@@ -18131,6 +20911,16 @@
  },
  {
   "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2s_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with wordsScript.sml: same",
+  "rocq_path": "theories/HOL/src/n_bit/words/strings.v",
+  "rocq_name": "w2s"
+ },
+ {
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
   "hol_name": "w2w_0",
   "hol_line": null,
   "case": null,
@@ -19078,6 +21868,16 @@
   "note": "reviewer: compared with wordsScript.sml; 'a word -> word a, num -> N, nw literals -> n2w n, HOL bool -> is_true/<-> (decide for = in if)",
   "rocq_path": "theories/HOL/src/n_bit/words/lemmas.v",
   "rocq_name": "word_sub_w2n"
+ },
+ {
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_to_hex_string_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with wordsScript.sml: same",
+  "rocq_path": "theories/HOL/src/n_bit/words/strings.v",
+  "rocq_name": "word_to_hex_string"
  },
  {
   "hol_path": "HOL/src/n-bit/wordsScript.sml",
@@ -25301,6 +28101,16 @@
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_lab_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_lab_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
   "hol_name": "from_stack_all_def",
   "hol_line": null,
   "case": null,
@@ -25308,6 +28118,16 @@
   "note": "reviewer: body is HOL's (same pass order/titles), but ps uses restricted any_prog (only Word/Stack/Lab); documented in file header",
   "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
   "rocq_name": "from_stack_all"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_stack_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_stack_thm"
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
@@ -25321,6 +28141,16 @@
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_0_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_word_0_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
   "hol_name": "from_word_all_def",
   "hol_line": null,
   "case": null,
@@ -25328,6 +28158,16 @@
   "note": "reviewer: body is HOL's, but ps uses restricted any_prog (only Word/Stack/Lab); documented in file header",
   "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
   "rocq_name": "from_word_all"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_thm",
+  "hol_line": null,
+  "case": null,
+  "status": "documented_mismatch",
+  "note": "reviewer: statement is HOL's, but ps ranges over the restricted any_prog (only Word/Stack/Lab); documented in file header",
+  "rocq_path": "theories/cakeml/compiler/backend/backend_passes.v",
+  "rocq_name": "from_word_thm"
  },
  {
   "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
@@ -67080,6 +69920,46 @@
   "rocq_name": "x64_export"
  },
  {
+  "hol_path": "cakeml/compiler/backend/x64/proofs/x64_configProofScript.sml",
+  "hol_name": "is_x64_machine_config_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_configProofScript.sml: same; mc is stated at the carrier machine_config 64 x64_state x64_proj_type (the projection type of x64_target, named locally)",
+  "rocq_path": "theories/cakeml/compiler/backend/x64/proofs/x64_configProof.v",
+  "rocq_name": "is_x64_machine_config"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/x64/proofs/x64_configProofScript.sml",
+  "hol_name": "x64_backend_config_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_configProofScript.sml: same; mc is stated at the carrier machine_config 64 x64_state x64_proj_type (the projection type of x64_target, named locally)",
+  "rocq_path": "theories/cakeml/compiler/backend/x64/proofs/x64_configProof.v",
+  "rocq_name": "x64_backend_config_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/x64/proofs/x64_configProofScript.sml",
+  "hol_name": "x64_init_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_configProofScript.sml: same; mc is stated at the carrier machine_config 64 x64_state x64_proj_type (the projection type of x64_target, named locally)",
+  "rocq_path": "theories/cakeml/compiler/backend/x64/proofs/x64_configProof.v",
+  "rocq_name": "x64_init_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/x64/proofs/x64_configProofScript.sml",
+  "hol_name": "x64_machine_config_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_configProofScript.sml: same; mc is stated at the carrier machine_config 64 x64_state x64_proj_type (the projection type of x64_target, named locally)",
+  "rocq_path": "theories/cakeml/compiler/backend/x64/proofs/x64_configProof.v",
+  "rocq_name": "x64_machine_config_ok"
+ },
+ {
   "hol_path": "cakeml/compiler/backend/x64/x64_configScript.sml",
   "hol_name": "x64_backend_config_def",
   "hol_line": null,
@@ -69348,6 +72228,206 @@
   "note": "reviewer: HOL local overload temp_reg = 31w : word5; Rocq constant n2w 31 : word5",
   "rocq_path": "theories/cakeml/compiler/encoders/riscv/riscv_target.v",
   "rocq_name": "temp_reg"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/proofs/x64_targetProofScript.sml",
+  "hol_name": "word_extract_6",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_targetProofScript.sml: same; the proof is new (HOL's uses the ML tools of x64_stepLib/asmLib)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v",
+  "rocq_name": "word_extract_6"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/proofs/x64_targetProofScript.sml",
+  "hol_name": "x64_cmp_neq_p",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_targetProofScript.sml: same; the proof is new (HOL's uses the ML tools of x64_stepLib/asmLib)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v",
+  "rocq_name": "x64_cmp_neq_p"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/proofs/x64_targetProofScript.sml",
+  "hol_name": "x64_encoder_correct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_targetProofScript.sml: same; the proof is new (HOL's uses the ML tools of x64_stepLib/asmLib)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v",
+  "rocq_name": "x64_encoder_correct"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/proofs/x64_targetProofScript.sml",
+  "hol_name": "x64_encoding",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_targetProofScript.sml: same; the proof is new (HOL's uses the ML tools of x64_stepLib/asmLib)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v",
+  "rocq_name": "x64_encoding"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/proofs/x64_targetProofScript.sml",
+  "hol_name": "x64_target_ok",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: statement compared with x64_targetProofScript.sml: same; the proof is new (HOL's uses the ML tools of x64_stepLib/asmLib)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v",
+  "rocq_name": "x64_target_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "max32",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL's ML value (evaluated and antiquoted into x64_config) as a constant with the expression of the ML val",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "max32"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "min32",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL's ML value (evaluated and antiquoted into x64_config) as a constant with the expression of the ML val",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "min32"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "total_num2Zreg_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "total_num2Zreg"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_ast_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_ast"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_bop_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_bop"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_cmp_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_cmp"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_config_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: all 16 fields equal to HOL's record literal (offsets via the ML-val constants)",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_config"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_dec_fail_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_dec_fail"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_enc_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_enc"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_encode_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_encode"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_next_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_next"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_ok_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_ok"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_proj_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same components in the same order, right-nested as in HOL",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_proj"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_sh_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared clause by clause with x64_targetScript.sml: same",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_sh"
+ },
+ {
+  "hol_path": "cakeml/compiler/encoders/x64/x64_targetScript.sml",
+  "hol_name": "x64_target_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: all 8 fields equal to HOL's record literal, including get_fp_reg",
+  "rocq_path": "theories/cakeml/compiler/encoders/x64/x64_target.v",
+  "rocq_name": "x64_target"
  },
  {
   "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
@@ -72131,6 +75211,46 @@
  },
  {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP2_MAP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MAP2_MAP"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP_MAP2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "MAP_MAP2"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compiler comparison: same equation; pan_compile_tap's result list uses the restricted any_pan_prog (documented in file header)",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "compile_alt"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_prog_eq_pan_to_target_all",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compiler comparison: same equation; the discarded pass list uses the restricted any_pan_prog (documented in file header)",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "compile_prog_eq_pan_to_target_all"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
   "hol_name": "crep_exp_to_display_def",
   "hol_line": null,
   "case": null,
@@ -72248,6 +75368,16 @@
   "note": "reviewer: HOL loop_to_strs_def; double_newline",
   "rocq_path": "theories/cakeml/pancake/pan_passes.v",
   "rocq_name": "loop_to_strs"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "make_funcs_MAP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_passes.v",
+  "rocq_name": "make_funcs_MAP"
  },
  {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
@@ -72718,6 +75848,16 @@
   "note": "reviewer: compared with pan_to_targetScript.sml; record updates via set_ helpers; sort $< as sort N.ltb",
   "rocq_path": "theories/cakeml/pancake/pan_to_target.v",
   "rocq_name": "compile_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/pan_to_targetScript.sml",
+  "hol_name": "compile_prog_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/pan_to_target.v",
+  "rocq_name": "compile_prog_eq"
  },
  {
   "hol_path": "cakeml/pancake/pan_to_targetScript.sml",
@@ -82731,6 +85871,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "FEVERY_res_var_FLOOKUP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "FEVERY_res_var_FLOOKUP"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "FLOOKUP_pan_res_var_thm",
   "hol_line": null,
   "case": null,
@@ -82758,6 +85908,66 @@
   "note": "reviewer: ~MEM n (FLAT (MAP var_exp es)) /\\ OPT_MMAP (eval s) es = SOME vs -> the same with locals |+ (n,w).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "OPT_MMAP_update_locals_not_vars_eval_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_alist_ctxt_max",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_alist_ctxt_max"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_alist_no_overlap",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_alist_no_overlap"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_disjoint_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_disjoint_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_mem_zip_disjoint_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_mem_zip_disjoint_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "all_distinct_with_shape_distinct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "all_distinct_with_shape_distinct"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -82791,6 +86001,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "el_el_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "el_el_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "el_mem_with_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "el_mem_with_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "eval_empty_locals_IMP",
   "hol_line": null,
   "case": null,
@@ -82818,6 +86048,16 @@
   "note": "reviewer: eval = SOME v plus FEVERY is_wf_shape_v over locals and globals -> is_wf_shape_v s.structs v.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "eval_is_wf_shape_v"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "eval_some_var_exp_local_lookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "eval_some_var_exp_local_lookup"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -82878,6 +86118,16 @@
   "note": "reviewer: evaluate = (res,st) /\\ res <> SOME TimeOut -> the clock+ck evaluate gives (res, st with clock + ck).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "evaluate_add_clock_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_add_clock_io_events_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_add_clock_io_events_mono"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83061,6 +86311,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_io_events_lprefix_chain",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_io_events_lprefix_chain"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "evaluate_io_events_mono",
   "hol_line": null,
   "case": null,
@@ -83088,6 +86348,16 @@
   "note": "reviewer: evaluate = (q,r) /\\ q <> SOME TimeOut -> exists k, evaluate (prog, s with clock := k) = (q, r with clock := 0).",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "evaluate_min_clock"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_structs_invariant",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "evaluate_structs_invariant"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83191,6 +86461,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "io_events_eq_imp_ffi_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "io_events_eq_imp_ffi_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "is_wf_shape_nil",
   "hol_line": null,
   "case": null,
@@ -83271,6 +86551,56 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "length_with_shape_eq_shape",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "length_with_shape_eq_shape"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_flatten_with_shape_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_flatten_with_shape_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_flatten_with_shape_length",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_flatten_with_shape_length"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_length_shape_of_flatten",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_length_shape_of_flatten"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "list_rel_length_shape_of_flatten_better",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "list_rel_length_shape_of_flatten_better"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "localised_exp_real_def",
   "hol_line": null,
   "case": null,
@@ -83281,6 +86611,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "localised_exp_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL per constructor of exp_nchotomy); one conjunct per constructor, stated by hand from every_exp and the definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "localised_exp_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "localised_prog_def",
   "hol_line": null,
   "case": null,
@@ -83288,6 +86628,16 @@
   "note": "reviewer: All clauses (Raise, Dec, Seq, If, While, Store*, ExtCall, Return, ShMemStore, ShMemLoad with vk = Local, Call's three conjuncts, DecCall, Assign Local/Global, Primitive, catch-all T) match in order.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "localised_prog"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "lookup_code_wf_shape_invariant_step",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "lookup_code_wf_shape_invariant_step"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83341,6 +86691,56 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "mem_with_shape_length",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "mem_with_shape_length"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "nameless_exp_real_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL's equation as a definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "nameless_exp"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "nameless_exp_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL per constructor of exp_nchotomy); one conjunct per constructor, stated by hand from every_exp and the definition",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "nameless_exp_simps"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "not_mem_map_flat",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "not_mem_map_flat"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "opt_mmap_eq_some_helper",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "opt_mmap_eq_some_helper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "opt_mmap_eval_upd_clock_eq",
   "hol_line": null,
   "case": null,
@@ -83371,6 +86771,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "pan_sem_is_wrapper",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "pan_sem_is_wrapper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "read_write_bytearray_lemma",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "read_write_bytearray_lemma"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "semantics_decls_has_main",
   "hol_line": null,
   "case": null,
@@ -83391,6 +86811,36 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_run_res",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same three constructors in HOL's order",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_run_res"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_wrapper_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_wrapper"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "semantics_wrapper_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "semantics_wrapper_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
   "hol_name": "shape_of_val",
   "hol_line": null,
   "case": null,
@@ -83408,6 +86858,16 @@
   "note": "reviewer: is_wf_shape_nil sh -> size_of_sh_with_ctxt sctxt sh = size_of_shape sh.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "size_of_sh_with_ctxt_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "structs_simps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: HOL computes this conjunction in ML (EVAL of six projections); same six equations",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "structs_simps"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
@@ -83448,6 +86908,26 @@
   "note": "reviewer: v2word (ValWord v) = Word v (ValWord = Val (Word v)); the cases HOL leaves unspecified are ARB.",
   "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
   "rocq_name": "v2word"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "with_shape_el_take_drop_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "with_shape_el_take_drop_eq"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "write_bytearray_update_byte",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/panProps.v",
+  "rocq_name": "write_bytearray_update_byte"
  },
  {
   "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
@@ -83961,6 +87441,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "FUPDATE_LIST_APPLY_NOT_MEM_ZIP",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "FUPDATE_LIST_APPLY_NOT_MEM_ZIP"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "MAP3_MAP2",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "MAP3_MAP2"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "MAX_LIST_add_not_mem",
   "hol_line": null,
   "case": null,
@@ -83971,6 +87471,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "MAX_LIST_i_genlist",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "MAX_LIST_i_genlist"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "all_distinct_drop",
   "hol_line": null,
   "case": null,
@@ -83978,6 +87488,16 @@
   "note": "reviewer: Hypotheses ALL_DISTINCT ns /\\ n <= LENGTH ns; conclusion ALL_DISTINCT (DROP n ns).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "all_distinct_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "all_distinct_el_fst_same_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "all_distinct_el_fst_same_eq"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84131,6 +87651,16 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "el_pair_map_fst_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "el_pair_map_fst_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "el_reduc_tl",
   "hol_line": null,
   "case": null,
@@ -84151,6 +87681,86 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_alist",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_alist"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_empty_zip_flookup_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_empty_zip_flookup_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_multi_update",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_multi_update"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_update_diff_vars",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_update_diff_vars"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fm_zip_append_take_drop",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fm_zip_append_take_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fmap_to_alist_eq_fm",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fmap_to_alist_eq_fm"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fupdate_flookup_zip_elim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "fupdate_flookup_zip_elim"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "genlist_distinct_max",
   "hol_line": null,
   "case": null,
@@ -84161,6 +87771,26 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "genlist_distinct_max'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "genlist_distinct_max'"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "lookup_some_el",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "lookup_some_el"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "map_append_eq_drop",
   "hol_line": null,
   "case": null,
@@ -84168,6 +87798,16 @@
   "note": "reviewer: MAP f xs = ys ++ zs -> MAP f (DROP (LENGTH ys) xs) = zs.",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "map_append_eq_drop"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "map_flookup_fupdate_zip_not_mem",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "map_flookup_fupdate_zip_not_mem"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84188,6 +87828,16 @@
   "note": "reviewer: MAP (THE o SOME) xs = xs.",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "map_the_some_cancel"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_foldr_lt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "max_foldr_lt"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84218,6 +87868,16 @@
   "note": "reviewer: Hypotheses no_overlap fm, x<>y and the two FLOOKUPs, and the conclusion distinct_lists xs ys, match. HOL is polymorphic in the list element type; Rocq specializes it to list N (fm : fmap K (C * list N)).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "no_overlap_flookup_distinct"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "not_mem_fst_zip_flookup_empty",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "not_mem_fst_zip_flookup_empty"
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -84321,6 +87981,46 @@
  },
  {
   "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_insert",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_insert"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_right_insert_subspt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_right_insert_subspt"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_same_insert_cancel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_same_insert_cancel"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "subspt_same_insert_subspt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "subspt_same_insert_subspt"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
   "hol_name": "update_eq_zip_flookup",
   "hol_line": null,
   "case": null,
@@ -84328,6 +88028,26 @@
   "note": "reviewer: ALL_DISTINCT xs /\\ LENGTH eq /\\ n < LENGTH xs -> FLOOKUP (f |++ ZIP) (EL n xs) = SOME (EL n ys).",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
   "rocq_name": "update_eq_zip_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "update_eq_zip_map_flookup",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "update_eq_zip_map_flookup"
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "zero_not_mem_genlist_offset",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: same hypotheses, conclusion and binders as HOL",
+  "rocq_path": "theories/cakeml/pancake/semantics/pan_commonProps.v",
+  "rocq_name": "zero_not_mem_genlist_offset"
  },
  {
   "hol_path": "cakeml/semantics/astScript.sml",

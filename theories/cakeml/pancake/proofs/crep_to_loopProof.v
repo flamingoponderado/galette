@@ -3626,8 +3626,8 @@ Proof.
   rewrite GENLIST_CONS_aux. f_equal. f_equal. apply functional_extensionality; intros i; lia.
 Qed.
 
-Definition mf_list (prog : list (mlstring * (list N * crepLang.prog a))) (c : N)
-    : list (mlstring * (N * N)) :=
+Definition mf_list {A B C} (prog : list (A * (list B * C))) (c : N)
+    : list (A * (N * N)) :=
   MAP2 (fun x y => (x, y)) (MAP FST prog)
     (MAP2 (fun x y => (x, y)) (GENLIST (fun n => n + c) (LENGTH prog))
           (MAP (fun x => LENGTH (FST (SND x))) prog)).
@@ -3638,7 +3638,7 @@ Definition cp_list (g : list N -> crepLang.prog a -> loopLang.prog a)
   MAP2 (fun n '(name, (params, body)) => (n, ((GENLIST I ∘ LENGTH) params, g params body)))
     (GENLIST (fun n => n + c) (LENGTH prog)) prog.
 
-Lemma mf_list_cons x prog c :
+Lemma mf_list_cons {A B C} (x : A * (list B * C)) prog c :
   mf_list (x :: prog) c = (FST x, (c, LENGTH (FST (SND x)))) :: mf_list prog (c + 1).
 Proof. unfold mf_list. cbn [LENGTH]. rewrite GENLIST_shift. reflexivity. Qed.
 
@@ -3647,7 +3647,8 @@ Lemma cp_list_cons g name params body prog c :
   (c, (GENLIST I (LENGTH params), g params body)) :: cp_list g prog (c + 1).
 Proof. unfold cp_list. cbn [LENGTH]. rewrite GENLIST_shift. reflexivity. Qed.
 
-Lemma mf_list_ge : forall prog c x n r, ALOOKUP (mf_list prog c) x = SOME (n, r) -> c <= n.
+Lemma mf_list_ge {A B C} `{EA : EqDecision A} : forall (prog : list (A * (list B * C))) c x n r,
+  ALOOKUP (mf_list prog c) x = SOME (n, r) -> c <= n.
 Proof.
   induction prog as [|[f [ns p]] prog IH]; intros c x n r H; [discriminate|].
   rewrite mf_list_cons in H. cbn [ALOOKUP FST SND] in H.
@@ -3669,7 +3670,7 @@ Proof.
     destruct (decide (c = i + 1 + c)); [lia|]. rewrite <- H2. f_equal. lia.
 Qed.
 
-Lemma mf_list_inv : forall prog c f v,
+Lemma mf_list_inv {A B C} `{EA : EqDecision A} : forall (prog : list (A * (list B * C))) c f v,
   ALOOKUP (mf_list prog c) f = SOME v -> exists ns p0, ALOOKUP prog f = SOME (ns, p0).
 Proof.
   induction prog as [|[f' [ns' p']] prog IH]; intros c f v H; [discriminate|].
@@ -3677,7 +3678,7 @@ Proof.
   destruct (decide (f' = f)); [eexists _, _; reflexivity|]. exact (IH _ _ _ H).
 Qed.
 
-Lemma mf_list_inj : forall prog c x y n r r',
+Lemma mf_list_inj {A B C} `{EA : EqDecision A} : forall (prog : list (A * (list B * C))) c x y n r r',
   ALOOKUP (mf_list prog c) x = SOME (n, r) -> ALOOKUP (mf_list prog c) y = SOME (n, r') -> x = y.
 Proof.
   induction prog as [|[f [ns p]] prog IH]; intros c x y n r r' Hx Hy; [discriminate|].
@@ -3688,15 +3689,15 @@ Proof.
   - exact (IH _ _ _ _ _ _ Hx Hy).
 Qed.
 
-Lemma make_funcs_mf (prog : list (mlstring * (list N * crepLang.prog a))) f :
+Lemma make_funcs_mf {A B C} `{EA : EqDecision A} (prog : list (A * (list B * C))) f :
   FLOOKUP (make_funcs prog) f = ALOOKUP (mf_list prog first_name) f.
 Proof. unfold make_funcs. cbv zeta. rewrite FLOOKUP_alist_to_fmap. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "distinct_make_funcs" *)
-Theorem distinct_make_funcs : forall (crep_code : list (mlstring * (list N * crepLang.prog a))),
+Theorem distinct_make_funcs : forall {A B C} `{EqDecision A} (crep_code : list (A * (list B * C))),
   distinct_funcs (make_funcs crep_code).
 Proof.
-  intros prog x y n m rm rm' (Hx & Hy & <-). rewrite make_funcs_mf in Hx, Hy.
+  intros A B C HA prog x y n m rm rm' (Hx & Hy & <-). rewrite make_funcs_mf in Hx, Hy.
   exact (mf_list_inj _ _ _ _ _ _ _ Hx Hy).
 Qed.
 

@@ -5,8 +5,9 @@
     signatures of the machine-level operations ([machine_ieee]) used by
     CakeML's [asmSem] and the L3 models, and the [flags] record with HOL's
     flag definitions ([clear_flags], [invalidop_flags], [dividezero_flags]).
-    The [float] record, the real-valued semantics and the rounding
-    functions are not ported.
+    The [float] record and the operations that only touch its bits
+    ([float_abs], [float_negate]) are ported too.  The real-valued semantics
+    and the rounding functions are not.
 
     The [flags] fields carry the record-type prefix ([flags_InvalidOp], ...)
     because HOL's field selectors and updates are constants named
@@ -14,6 +15,8 @@
     those names. *)
 
 From Galette Require Import Base.
+From Galette.HOL.src.n_bit Require Import words.
+Open Scope N_scope.
 
 (*! HOL "HOL/src/floating-point/binary_ieeeScript.sml" "flags" *)
 Record flags : Type := {
@@ -115,3 +118,29 @@ Inductive float_compare : Type := LT | EQ | GT | UN.
 #[global] Instance float_compare_eq_dec : EqDecision float_compare.
 Proof. intros x y; unfold Decision; decide equality. Defined.
 #[global] Instance float_compare_inhabited : Inhabited float_compare := LT.
+
+(** ** The [float] record
+
+    HOL's type is [('t, 'w) float]: ['t] is the width of the significand and
+    ['w] that of the exponent. *)
+
+(*! HOL "HOL/src/floating-point/binary_ieeeScript.sml" "float" *)
+Record float (t w : N) : Type := {
+  float_Sign : word1;
+  float_Exponent : word w;
+  float_Significand : word t
+}.
+Arguments float_Sign {t w} _.
+Arguments float_Exponent {t w} _.
+Arguments float_Significand {t w} _.
+Arguments Build_float {t w} _ _ _.
+
+(*! HOL "HOL/src/floating-point/binary_ieeeScript.sml" "float_abs_def" *)
+Definition float_abs {t w} (x : float t w) : float t w :=
+  {| float_Sign := n2w 0; float_Exponent := float_Exponent x;
+     float_Significand := float_Significand x |}.
+
+(*! HOL "HOL/src/floating-point/binary_ieeeScript.sml" "float_negate_def" *)
+Definition float_negate {t w} (x : float t w) : float t w :=
+  {| float_Sign := word_1comp (float_Sign x); float_Exponent := float_Exponent x;
+     float_Significand := float_Significand x |}.

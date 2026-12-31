@@ -1,10 +1,10 @@
 # Galette: agent and contributor notes
 
 Galette is a Rocq port of the CakeML Pancake compiler and its correctness
-theorems, restricted to the RISC-V and ARMv8 (`arm8`) backends. The reference is the HOL4 source
+theorems, restricted to the RISC-V, ARMv8 (`arm8`) and x86-64 (`x64`) backends. The reference is the HOL4 source
 in the read-only `../flapjack` checkout: `../flapjack/cakeml` (CakeML,
-including `pancake/`) and `../flapjack/HOL` (HOL4, including the L3 RISC-V
-and ARMv8 models). Flapjack's Lean port is a convenient second opinion, but **HOL is the
+including `pancake/`) and `../flapjack/HOL` (HOL4, including the L3 RISC-V,
+ARMv8 and x86-64 models). Flapjack's Lean port is a convenient second opinion, but **HOL is the
 reference**. Do not modify `../flapjack`.
 
 Goals, in priority order:
@@ -19,7 +19,8 @@ Goals, in priority order:
    `../flapjack/scripts/guest-parity.json`) and of
    `cake --pancake --target=arm8` (`scripts/parity.py --target=arm8 --cake
    PATH` compares the corpus with a live run of `cake` and checks Flapjack's
-   ARMv8 goldens in `../flapjack/scripts/arm8/parity`).
+   ARMv8 goldens in `../flapjack/scripts/arm8/parity`); likewise
+   `--target=x64`.
 
 ## Build
 
@@ -166,7 +167,9 @@ the HOL terms of the built `arm8Theory` by `scripts/l3-to-rocq/` and
 post-processed for the few recursive definitions; regenerate it with
 `HOLDIR=<built HOL> scripts/l3-to-rocq/regen-arm8.sh`, which must reproduce
 the committed file exactly. Hand edits to `arm8.v` belong in
-`scripts/l3-to-rocq/arm8-patch.py`. The file header lists the translation
+`scripts/l3-to-rocq/arm8-patch.py`. The x86-64 model
+(`.../x64/model/x64.v`) is generated in the same way from `x64Theory` by
+`regen-x64.sh`, with `x64-head.v` and `x64-patch.py`. The file header lists the translation
 conventions (right-nested tuples, `X@64` as `X_64`, width parameters
 `{Nw : N}`).
 
