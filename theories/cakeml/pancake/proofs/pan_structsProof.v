@@ -22,8 +22,8 @@
       [shape_of_convert_v_rev] are [local] rewriting forms of other
       theorems; they are ported as plain theorems with HOL's statements.
     - In [compile_top_semantics_decls], HOL's record literal
-      [<| structs := [] |>] (other fields [ARB]) is written with [ARB]
-      for [locals] and [globals].
+      [<| structs := [] |>] stands for [ARB with structs := []] and is
+      written so.
     - [semantics_eq] is proved directly from [compile_correct] by comparing
       the clocked runs (HOL goes through [panProps]'s [semantics_wrapper],
       not ported).
@@ -3049,8 +3049,9 @@ Theorem compile_top_semantics_decls : forall {a ffi_t} (s : state a ffi_t) start
   semantics_decls s start code =
   semantics_decls
     (set_eshapes (FMAP_MAP2 (fun '(eid, sh) =>
-       compile_shape (pan_structs.structs (get_names {| pan_structs.structs := []; pan_structs.locals := ARB;
-                                                         pan_structs.globals := ARB |} code)) sh)
+       compile_shape (pan_structs.structs (get_names {| pan_structs.structs := [];
+                                                         pan_structs.locals := pan_structs.locals ARB;
+                                                         pan_structs.globals := pan_structs.globals ARB |} code)) sh)
        (eshapes s)) s)
     start (compile_top code).
 Proof.
@@ -3081,8 +3082,9 @@ Proof.
     split; [exact Hsem|split; [reflexivity|split; [exact Hl|split; [exact R1|]]]].
     split; [exact R2|split; [reflexivity|split; [exact R5|exact Hok]]].
   - pose proof (compile_decs_structs _ _ _ _ Ec) as Hs'. rewrite Hnm in Hs'. cbn in Hs'.
-    assert (Hgn : pan_structs.structs (get_names {| pan_structs.structs := []; pan_structs.locals := ARB;
-                    pan_structs.globals := ARB |} code) = MAP (fun '(nm, info) => (nm, fields info)) res)
+    assert (Hgn : pan_structs.structs (get_names {| pan_structs.structs := [];
+                    pan_structs.locals := pan_structs.locals ARB;
+                    pan_structs.globals := pan_structs.globals ARB |} code) = MAP (fun '(nm, info) => (nm, fields info)) res)
       by (apply (decs_stcnames_get_names_structs [] code res); [exact Ed|reflexivity]).
     rewrite Hgn. unfold convert_s, set_structs, set_eshapes. state_cbn. rewrite Hl, Hg, Hc, Hs'.
     rewrite !FMAP_MAP2_FEMPTY. unfold convert_code. rewrite FMAP_MAP2_FEMPTY. reflexivity.

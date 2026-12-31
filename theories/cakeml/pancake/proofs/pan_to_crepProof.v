@@ -13,9 +13,8 @@
     lemma [pc_X] about the predicate [pc_P], and [pc_all] combines them by
     well-founded induction on [panSem.eval_lt].  [pc_post] is HOL's
     post-condition strengthened with the shape well-formedness of a
-    returned or raised value; this replaces HOL's
-    [evaluate_shape_invariant_ret_inst(2)], which rest on panProps'
-    [evaluate_is_wf_shape_invariant] (not ported).  The callee context of
+    returned or raised value (HOL uses
+    [evaluate_shape_invariant_ret_inst(2)] for this).  The callee context of
     a call is handled by the Galette-only [call_setup] / [call_locals_rel]
     (callee parameters are numbered by [GENLIST I]) instead of HOL's
     [call_preserve_state_code_locals_rel].  The observable-semantics
@@ -25,20 +24,12 @@
     composes [state_rel_imp_semantics_to_crep] (on the target state with the
     un-inlined code) with [crep_inlineProof.state_rel_imp_semantics].
 
-    Not ported:
-    - [evaluate_shape_invariant_ret_inst], [evaluate_shape_invariant_ret_inst2],
-      [call_preserve_state_code_locals_rel]: see above.
-    - [compile_exp_not_mem_load_glob], [load_shape_el_rel], [mem_comp_field],
-      [eval_map_var_cexp_present_ctxt], [evaluate_nested_decs_load_globals],
-      [locals_rel_extend_new_var], [MAP_SOME_MEM_lemma]: not needed by the
-      proofs here.
-    ([size_of_eids_eq] is commented out in the HOL script.)
+    Every declaration of the HOL script is ported ([size_of_eids_eq] is
+    commented out there).
 
     Statement notes:
-    - HOL quantifies the unused variable [w] in
-      [eval_distinct_lists_not_affect] and [ws] in
-      [opt_mmap_eval_distinct_lists_not_affect']; the Rocq statements drop
-      them.
+    - The variables [w] of [eval_distinct_lists_not_affect] and [ws] of
+      [opt_mmap_eval_distinct_lists_not_affect'] are unused in HOL too.
     - HOL has two theorems named [locals_rel_wf_shape] (lines 2345 and
       3008); the second is [locals_rel_wf_shape'] here. *)
 
@@ -74,7 +65,7 @@ Section Rel.
 Context {a : N} {ffi_t : Type}.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "excp_rel_def" *)
-Definition excp_rel (ceids : fmap eid (word a)) (seids : fmap eid shape) : Prop :=
+Definition excp_rel {K V V'} (ceids : fmap K V) (seids : fmap K V') : Prop :=
   FDOM seids = FDOM ceids /\
   forall e e' n n',
     FLOOKUP ceids e = SOME n /\ FLOOKUP ceids e' = SOME n' /\ n = n' -> e = e'.
@@ -122,7 +113,7 @@ Local Theorem state_rel_globals : forall s t, state_rel s t -> panSem.globals s 
 Proof. intros s t H; apply H. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_def" *)
-Definition locals_rel (ctxt : context a) (s_locals : fmap mlstring (panSem.v a))
+Definition locals_rel {b : N} (ctxt : context b) (s_locals : fmap mlstring (panSem.v a))
     (t_locals : fmap varname (word_lab a)) : Prop :=
   no_overlap (vars ctxt) /\ ctxt_max (vmax ctxt) (vars ctxt) /\
   forall vname v,
@@ -151,16 +142,16 @@ Theorem code_rel_imp : forall (ctxt : context a) s_code t_code rsh,
 Proof. intros ctxt s_code t_code rsh H f vshs prog Hf. exact (H f vshs prog rsh Hf). Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "code_rel_empty_locals" *)
-Theorem code_rel_empty_locals : forall (ctxt : context a) (s : panSem.state a ffi_t) (t : state a ffi_t),
+Theorem code_rel_empty_locals : forall {ffi_c : Type} (ctxt : context a) (s : panSem.state a ffi_t) (t : state a ffi_c),
   code_rel ctxt (panSem.code s) (code t) ->
   code_rel ctxt (panSem.code (panSem.empty_locals s)) (code (empty_locals t)).
-Proof. intros ctxt s t H. exact H. Qed.
+Proof. intros ffi_c ctxt s t H. exact H. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "cexp_heads_eq" *)
-Theorem cexp_heads_eq : forall es : list (list (exp a)),
+Theorem cexp_heads_eq : forall {A} `{EqDecision A} `{Inhabited A} (es : list (list A)),
   cexp_heads es = cexp_heads_simp es.
 Proof.
-  induction es as [|e es IH]; [reflexivity|]. cbn [cexp_heads]. rewrite IH.
+  intros A dA iA es; induction es as [|e es IH]; [reflexivity|]. cbn [cexp_heads]. rewrite IH.
   unfold cexp_heads_simp. cbn [MEM]. destruct e as [|x xs].
   - rewrite (proj2 (bool_decide_spec ([] = []))) by reflexivity. reflexivity.
   - destruct (bool_decide ([] = x :: xs)) eqn:E; [apply bool_decide_spec in E; discriminate|].
@@ -287,7 +278,7 @@ Lemma MAP_MAP_Word (ws : list (panSem.v a)) :
   MAP (fun w => match w with panSem.Val (Word n) => n | _ => ARB end) ws.
 Proof. induction ws as [|w ws IH]; [reflexivity|]. cbn. rewrite IH. reflexivity. Qed.
 
-Lemma heads_rel (s : panSem.state a ffi_t) (t : state a ffi_t) ct : forall es0,
+Lemma heads_rel (s : panSem.state a ffi_t) (t : state a ffi_t) (ct : context a) : forall es0,
   Forall (fun e => forall v es sh, panSem.eval s e = SOME v -> panProps.localised_exp e = true ->
             compile_exp ct e = (es, sh) ->
             MAP (eval t) es = MAP SOME (flatten v) /\ LENGTH es = size_of_shape sh /\
@@ -483,7 +474,7 @@ Proof.
       apply MEM_In in H1. apply MEM_In. exact (In_skipn' _ _ _ H1).
 Qed.
 
-Lemma compile_exp_vars (ct : context a) : forall e n,
+Lemma compile_exp_vars {b : N} (ct : context b) : forall (e : panLang.exp a) n,
   In n (FLAT (MAP var_cexp (FST (compile_exp ct e)))) ->
   exists v shp ns, FLOOKUP (vars ct) v = SOME (shp, ns) /\ In n ns.
 Proof.
@@ -607,14 +598,14 @@ Section Nested.
 Context {a : N} {ffi_t : Type}.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_lookup_ctxt" *)
-Theorem locals_rel_lookup_ctxt : forall (ctxt : context a) lcl lcl' vr v,
+Theorem locals_rel_lookup_ctxt : forall {b : N} (ctxt : context b) lcl (lcl' : fmap varname (word_lab a)) vr v,
   locals_rel ctxt lcl lcl' /\ FLOOKUP lcl vr = SOME v ->
   exists ns, FLOOKUP (vars ctxt) vr = SOME (shape_of v, ns) /\
     LENGTH ns = LENGTH (flatten v) /\
     OPT_MMAP (FLOOKUP lcl') ns = SOME (flatten v) /\
     panProps.is_wf_shape_nil (shape_of v).
 Proof.
-  intros ctxt lcl lcl' vr v [(_ & _ & H) Hv]. destruct (H _ _ Hv) as (ns & vs & H1 & H2 & <- & H4).
+  intros b ctxt lcl lcl' vr v [(_ & _ & H) Hv]. destruct (H _ _ Hv) as (ns & vs & H1 & H2 & <- & H4).
   exists ns. split; [exact H1|]. split; [|split; assumption].
   apply opt_mmap_eq_some in H2. exact (MAP_eq_LENGTH _ _ _ _ H2).
 Qed.
@@ -968,7 +959,7 @@ Section PC.
 Context {a : N} {ffi_t : Type}.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "globals_lookup_def" *)
-Definition globals_lookup (t : state a ffi_t) (v : panSem.v a) : option (list (word_lab a)) :=
+Definition globals_lookup {b : N} (t : state a ffi_t) (v : panSem.v b) : option (list (word_lab a)) :=
   OPT_MMAP (FLOOKUP (globals t)) (GENLIST (fun x => n2w x) (size_of_shape (shape_of v))).
 
 Definition pc_post (res : option (panSem.result a)) (s1 : panSem.state a ffi_t)
@@ -1205,7 +1196,7 @@ Proof.
   - destruct Hp1 as [-> Hl1]. exact (Rec H Hl1).
 Qed.
 
-Lemma locals_rel_agree ctxt (lcl : fmap mlstring (panSem.v a)) (L1 L2 : fmap varname (word_lab a)) :
+Lemma locals_rel_agree {b : N} (ctxt : context b) (lcl : fmap mlstring (panSem.v a)) (L1 L2 : fmap varname (word_lab a)) :
   locals_rel ctxt lcl L1 -> (forall k, k <= vmax ctxt -> FLOOKUP L2 k = FLOOKUP L1 k) ->
   locals_rel ctxt lcl L2.
 Proof.
@@ -1216,7 +1207,7 @@ Proof.
   destruct Hmx as [_ Hmx]. apply (Hmx vn _ ns H1), MEM_In, Hin.
 Qed.
 
-Lemma locals_rel_assign ctxt (lcl : fmap mlstring (panSem.v a)) (L : fmap varname (word_lab a)) vr v value ns :
+Lemma locals_rel_assign {b : N} (ctxt : context b) (lcl : fmap mlstring (panSem.v a)) (L : fmap varname (word_lab a)) vr v value ns :
   locals_rel ctxt lcl L -> FLOOKUP lcl vr = SOME v -> FLOOKUP (vars ctxt) vr = SOME (shape_of v, ns) ->
   shape_of value = shape_of v -> panProps.is_wf_shape_nil (shape_of value) ->
   LENGTH ns = LENGTH (flatten value) ->
@@ -1235,7 +1226,7 @@ Proof.
     exact (no_overlap_flookup_distinct (vars ctxt) vr vn _ _ ns ns' (conj Hno (conj Hne (conj Hns H1)))).
 Qed.
 
-Lemma compile_exp_vars_le ctxt (lcl : fmap mlstring (panSem.v a)) L e n :
+Lemma compile_exp_vars_le {b : N} (ctxt : context b) (lcl : fmap mlstring (panSem.v a)) L (e : panLang.exp a) n :
   locals_rel ctxt lcl L -> In n (FLAT (MAP var_cexp (FST (compile_exp ctxt e)))) -> n <= vmax ctxt.
 Proof.
   intros (_ & [_ Hmx] & _) Hn. destruct (compile_exp_vars ctxt e n Hn) as (v & shp & ns & H1 & H2).
@@ -1666,7 +1657,7 @@ Proof.
   cbn [OPT_MMAP] in Hov. destruct (FLOOKUP (locals t) r') as [x|] eqn:Er; [|discriminate Hov].
   pose proof Hs as (Hm0 & Hma & Hsh & Hstr & Hgl & Hck & Hbe & Hff & Hba & Hta).
   assert (Hld : is_load (load_op op) = true) by (destruct op; reflexivity). rewrite Hld.
-  assert (Hop : sh_mem_op (load_op op) r' addr t = sh_mem_load r' addr (panSem.nb_op op) t)
+  assert (Hop : sh_mem_op (b := a) (load_op op) r' addr t = sh_mem_load r' addr (panSem.nb_op op) t)
     by (destruct op; reflexivity). rewrite Hop.
   unfold panSem.sh_mem_load, sh_mem_load in *. rewrite <- Hsh, <- Hff.
   assert (Hpost : forall wv, locals_rel ctxt (panSem.locals s |+ (v0, panSem.ValWord wv))
@@ -1710,7 +1701,7 @@ Proof.
   rewrite (update_locals_not_vars_eval_eq' t h1 (Word bytes) (n + 1) (Word bytes) Hn), A1.
   assert (Hld : is_load (store_op op) = false) by (destruct op; reflexivity). rewrite Hld.
   ccbn. rewrite FLOOKUP_UPDATE. destruct (decide (n + 1 = n + 1)) as [_|C]; [|congruence].
-  assert (Hop : forall t' : state a ffi_t, sh_mem_op (store_op op) (n + 1) addr t' = sh_mem_store (n + 1) addr (panSem.nb_op op) t')
+  assert (Hop : forall t' : state a ffi_t, sh_mem_op (b := a) (store_op op) (n + 1) addr t' = sh_mem_store (n + 1) addr (panSem.nb_op op) t')
     by (intros; destruct op; reflexivity). rewrite Hop.
   unfold panSem.sh_mem_store, sh_mem_store in *. ccbn. rewrite FLOOKUP_UPDATE.
   destruct (decide (n + 1 = n + 1)) as [_|C]; [|congruence].
@@ -1936,7 +1927,7 @@ Proof.
   - right. exact (IH _ H).
 Qed.
 
-Lemma call_locals_rel cvs em (vshs : list (mlstring * shape)) (args : list (panSem.v a)) :
+Lemma call_locals_rel cvs (em : fmap eid (word a)) (vshs : list (mlstring * shape)) (args : list (panSem.v a)) :
   ALL_DISTINCT (MAP FST vshs) ->
   LIST_REL (fun vsh arg => SND vsh = shape_of arg) vshs args ->
   Forall (fun arg => is_true (panProps.is_wf_shape_nil (shape_of arg))) args ->
@@ -2044,7 +2035,7 @@ Proof.
   rewrite set_locals_id. reflexivity.
 Qed.
 
-Lemma cargs_vars_le ctxt (lcl : fmap mlstring (panSem.v a)) L (argexps : list (panLang.exp a)) y :
+Lemma cargs_vars_le (ctxt : context a) (lcl : fmap mlstring (panSem.v a)) L (argexps : list (panLang.exp a)) y :
   locals_rel ctxt lcl L ->
   In y (FLAT (MAP var_cexp (FLAT (MAP FST (MAP (compile_exp ctxt) argexps))))) -> y <= vmax ctxt.
 Proof.
@@ -2885,11 +2876,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "get_eids_imp_excp_rel" *)
-Theorem get_eids_imp_excp_rel : forall (seids : fmap eid shape) (pc : list (decl a)),
+Theorem get_eids_imp_excp_rel : forall {V} (seids : fmap eid V) (pc : list (decl a)),
   size_of_eids pc < dimword a /\ FDOM seids = FDOM (get_eids_from_decls pc) ->
   excp_rel (get_eids_from_decls pc) seids.
 Proof.
-  intros seids pc [Hsz Hd]. split; [exact Hd|]. intros e e' n n' (H1 & H2 & <-).
+  intros V seids pc [Hsz Hd]. split; [exact Hd|]. intros e e' n n' (H1 & H2 & <-).
   unfold get_eids_from_decls in H1, H2. cbv zeta in H1, H2. rewrite FLOOKUP_alist_to_fmap in H1, H2.
   destruct (ALOOKUP_MAP2_GENLIST _ (fun x => n2w x) _ _ H1) as (i & Hi & Ei & Eli).
   destruct (ALOOKUP_MAP2_GENLIST _ (fun x => n2w x) _ _ H2) as (j & Hj & Ej & Elj).
@@ -2900,13 +2891,13 @@ Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "mk_ctxt_imp_locals_rel" *)
 Theorem mk_ctxt_imp_locals_rel :
-  forall (pc : list (mlstring * (list (mlstring * shape) * (panLang.prog a * shape))))
-    (lcl : fmap varname (word_lab a)) es,
+  forall {b : N} {X : Type} (pc : list (mlstring * (list (mlstring * shape) * (X * shape))))
+    (lcl : fmap varname (word_lab a)) (es : fmap eid (word b)),
   locals_rel (mk_ctxt FEMPTY (make_funcs pc) 0 es) FEMPTY lcl.
 Proof.
-  intros pc lcl es. split; [split|split; [split|]].
+  intros b X pc lcl es. split; [split|split; [split|]].
   - intros x a0 xs H. discriminate H.
-  - intros x y a0 b xs ys (H & _). discriminate H.
+  - intros x y a0 b0 xs ys (H & _). discriminate H.
   - lia.
   - intros v a0 xs H. discriminate H.
   - intros vn v H. discriminate H.
@@ -3176,20 +3167,20 @@ Theorem ctxt_fc_eids_eq : forall cvs (em : fmap eid (word a)) vs shs ns,
 Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "ctxt_fc_vmax" *)
-Theorem ctxt_fc_vmax : forall (ctxt : context a) (em : fmap eid (word a)) vs shs ns,
+Theorem ctxt_fc_vmax : forall {b : N} (ctxt : context b) (em : fmap eid (word a)) vs shs ns,
   vmax (ctxt_fc (funcs ctxt) em vs shs ns) = MAX_LIST ns.
 Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "slc_def" *)
-Definition slc (vshs : list (mlstring * shape)) (args : list (panSem.v a)) : fmap mlstring (panSem.v a) :=
+Definition slc {K B V} `{EqDecision K} (vshs : list (K * B)) (args : list V) : fmap K V :=
   FEMPTY |++ ZIP (MAP FST vshs, args).
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "tlc_def" *)
-Definition tlc (ns : list N) (args : list (panSem.v a)) : fmap N (word_lab a) :=
+Definition tlc {K} `{EqDecision K} (ns : list K) (args : list (panSem.v a)) : fmap K (word_lab a) :=
   FEMPTY |++ ZIP (ns, FLAT (MAP flatten args)).
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "slc_tlc_rw" *)
-Theorem slc_tlc_rw : forall vsh (args : list (panSem.v a)) ns,
+Theorem slc_tlc_rw : forall {K B K'} `{EqDecision K} `{EqDecision K'} (vsh : list (K * B)) (args : list (panSem.v a)) (ns : list K'),
   FEMPTY |++ ZIP (MAP FST vsh, args) = slc vsh args /\
   FEMPTY |++ ZIP (ns, FLAT (MAP flatten args)) = tlc ns args.
 Proof. split; reflexivity. Qed.
@@ -3223,15 +3214,19 @@ Local Theorem locals_id_update : forall t : state a ffi_t, set_locals (locals t)
 Proof. exact set_locals_id. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "flookup_res_var_thm_quant" *)
-Theorem flookup_res_var_thm_quant : forall (l : fmap varname (word_lab a)) m (v : option (word_lab a)) n,
+Theorem flookup_res_var_thm_quant : forall {K V} `{EqDecision K} (l : fmap K V) m (v : option V) n,
   FLOOKUP (res_var l (m, v)) n = if decide (n = m) then v else FLOOKUP l n.
-Proof. intros; apply FLOOKUP_res_var. Qed.
+Proof.
+  intros K V dK l m [v|] n; cbn [res_var].
+  - rewrite FLOOKUP_UPDATE. destruct (decide (m = n)), (decide (n = m)); congruence.
+  - rewrite DOMSUB_FLOOKUP_THM. destruct (decide (m = n)), (decide (n = m)); congruence.
+Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "res_var_commutes'" *)
-Theorem res_var_commutes' : forall n h (lc : fmap varname (word_lab a)) v v',
+Theorem res_var_commutes' : forall {K V} `{EqDecision K} n h (lc : fmap K V) v v',
   n <> h -> res_var (res_var lc (h, v)) (n, v') = res_var (res_var lc (n, v')) (h, v).
 Proof.
-  intros n h lc v v' Hne. apply fmap_ext. intros k. rewrite !FLOOKUP_res_var.
+  intros K V dK n h lc v v' Hne. apply fmap_ext. intros k. rewrite !flookup_res_var_thm_quant.
   destruct (decide (k = n)), (decide (k = h)); congruence.
 Qed.
 
@@ -3246,11 +3241,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "eval_distinct_lists_not_affect" *)
-Theorem eval_distinct_lists_not_affect : forall vs (s : state a ffi_t) e (nvals : list (word_lab a)),
+Theorem eval_distinct_lists_not_affect : forall {X} vs (s : state a ffi_t) e (w : X) (nvals : list (word_lab a)),
   LENGTH vs = LENGTH nvals /\ distinct_lists vs (var_cexp e) ->
   eval (set_locals (locals s |++ ZIP (vs, nvals)) s) e = eval s e.
 Proof.
-  intros vs s e nvals [_ Hd].
+  intros X vs s e w nvals [_ Hd].
   rewrite (eval_locals_cong s _ (locals s) e); [apply f_equal2; [|reflexivity]; apply set_locals_id|].
   intros n Hn. apply FLOOKUP_FUPDATE_LIST_notin. intros Hin. apply In_map_fst_ZIP in Hin.
   exact (proj1 (distinct_lists_iff _ _) Hd n Hin Hn).
@@ -3261,17 +3256,17 @@ Theorem eval_distinct_lists_not_affect' : forall vs (s : state a ffi_t) e w (nva
   eval s e = SOME w /\ LENGTH vs = LENGTH nvals /\ distinct_lists vs (var_cexp e) ->
   eval (set_locals (locals s |++ ZIP (vs, nvals)) s) e = SOME w.
 Proof.
-  intros vs s e w nvals (He & Hl & Hd). rewrite eval_distinct_lists_not_affect by (split; assumption). exact He.
+  intros vs s e w nvals (He & Hl & Hd). rewrite (eval_distinct_lists_not_affect vs s e tt) by (split; assumption). exact He.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "opt_mmap_eval_distinct_lists_not_affect'" *)
-Theorem opt_mmap_eval_distinct_lists_not_affect' : forall (es : list (exp a)) (s : state a ffi_t) vs
+Theorem opt_mmap_eval_distinct_lists_not_affect' : forall {X} (es : list (exp a)) (s : state a ffi_t) (ws : X) vs
     (nvals : list (word_lab a)),
   LENGTH vs = LENGTH nvals /\ distinct_lists vs (FLAT (MAP var_cexp es)) ->
   OPT_MMAP (eval (set_locals (locals s |++ ZIP (vs, nvals)) s)) es = OPT_MMAP (eval s) es.
 Proof.
-  intros es s vs nvals [Hl Hd]. apply OPT_MMAP_ext_In''. intros e He.
-  apply eval_distinct_lists_not_affect. split; [exact Hl|].
+  intros X es s ws vs nvals [Hl Hd]. apply OPT_MMAP_ext_In''. intros e He.
+  apply (eval_distinct_lists_not_affect vs s e tt). split; [exact Hl|].
   apply distinct_lists_iff. intros x Hx Hy. apply (proj1 (distinct_lists_iff _ _) Hd x Hx).
   eapply In_FLAT_MAP; eassumption.
 Qed.
@@ -3284,14 +3279,14 @@ Theorem opt_mmap_eval_distinct_lists_not_affect : forall (es : list (exp a)) (s 
   OPT_MMAP (eval (set_locals (locals s |++ ZIP (vs, nvals)) s)) es = SOME ws.
 Proof.
   intros es s ws vs nvals (He & Hl & Hd).
-  rewrite opt_mmap_eval_distinct_lists_not_affect' by (split; assumption). exact He.
+  rewrite (opt_mmap_eval_distinct_lists_not_affect' es s tt) by (split; assumption). exact He.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "no_overlap_wrap_rt_some_all_distinct" *)
-Theorem no_overlap_wrap_rt_some_all_distinct : forall {K} `{EqDecision K} (fm : fmap K (shape * list N)) r vsh ns,
+Theorem no_overlap_wrap_rt_some_all_distinct : forall {K V} `{EqDecision K} `{EqDecision V} (fm : fmap K (shape * list V)) r vsh ns,
   no_overlap fm /\ wrap_rt (FLOOKUP fm r) = SOME (vsh, ns) -> ALL_DISTINCT ns.
 Proof.
-  intros K EK fm r vsh ns [Hno Hw]. apply wrap_rt_some in Hw.
+  intros K V EK EV fm r vsh ns [Hno Hw]. apply wrap_rt_some in Hw.
   exact (all_distinct_flookup_all_distinct fm r vsh ns (conj Hno Hw)).
 Qed.
 
@@ -3300,9 +3295,9 @@ Theorem shape_of_alt : forall x : word_lab a, shape_of (panSem.Val x) = One.
 Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "filter_not_mem_self" *)
-Theorem filter_not_mem_self : forall l : list N, FILTER (fun x => negb (MEM x l)) l = [].
+Theorem filter_not_mem_self : forall {A} `{EqDecision A} (l : list A), FILTER (fun x => negb (MEM x l)) l = [].
 Proof.
-  intros l. destruct (filter (fun x => negb (MEM x l)) l) as [|y m] eqn:E; [reflexivity|exfalso].
+  intros A dA l. destruct (filter (fun x => negb (MEM x l)) l) as [|y m] eqn:E; [reflexivity|exfalso].
   assert (Hy : In y (filter (fun x => negb (MEM x l)) l)) by (rewrite E; left; reflexivity).
   apply filter_In in Hy as [Hy Hn]. apply MEM_In in Hy. rewrite Hy in Hn. discriminate.
 Qed.
@@ -3320,23 +3315,23 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "MEM_compile_exp_vmax" *)
-Theorem MEM_compile_exp_vmax : forall (ctxt : context a) exp n e,
+Theorem MEM_compile_exp_vmax : forall {b : N} (ctxt : context b) (exp : panLang.exp a) n e,
   ctxt_max (vmax ctxt) (vars ctxt) /\ MEM n (var_cexp e) /\ MEM e (FST (compile_exp ctxt exp)) ->
   n <= vmax ctxt.
 Proof.
-  intros ctxt exp n e ([_ Hmx] & Hn & He).
+  intros b ctxt exp n e ([_ Hmx] & Hn & He).
   destruct (compile_exp_vars ctxt exp n) as (v & shp & ns & H1 & H2).
   - eapply In_FLAT_MAP; [apply MEM_In, He|apply MEM_In, Hn].
   - exact (Hmx _ _ _ H1 n (proj2 (MEM_In _ _) H2)).
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "genlist_vmax_distinct_lists_compiled_exps" *)
-Theorem genlist_vmax_distinct_lists_compiled_exps : forall (ctxt : context a) n argexps,
+Theorem genlist_vmax_distinct_lists_compiled_exps : forall {b : N} (ctxt : context b) n (argexps : list (panLang.exp a)),
   ctxt_max (vmax ctxt) (vars ctxt) ->
   distinct_lists (GENLIST (fun x => SUC x + vmax ctxt) n)
     (FLAT (MAP var_cexp (FLAT (MAP FST (MAP (compile_exp ctxt) argexps))))).
 Proof.
-  intros ctxt n argexps Hmx. apply distinct_lists_iff. intros x Hx Hy.
+  intros b ctxt n argexps Hmx. apply distinct_lists_iff. intros x Hx Hy.
   apply In_GENLIST_iff in Hx as (i & _ & ->).
   apply in_concat in Hy as (vs & Hvs & Hy). apply in_map_iff in Hvs as (ce & <- & Hce).
   apply in_concat in Hce as (ces & Hces & Hce). rewrite map_map in Hces.
@@ -3346,20 +3341,20 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "local_rel_gt_vmax_preserved" *)
-Theorem local_rel_gt_vmax_preserved : forall (ct : context a) l (l' : fmap varname (word_lab a)) n v,
+Theorem local_rel_gt_vmax_preserved : forall {b : N} (ct : context b) l (l' : fmap varname (word_lab a)) n v,
   locals_rel ct l l' /\ vmax ct < n -> locals_rel ct l (l' |+ (n, v)).
 Proof.
-  intros ct l l' n v [Hl Hn]. apply (locals_rel_agree _ _ l'); [exact Hl|]. intros k Hk.
+  intros b ct l l' n v [Hl Hn]. apply (locals_rel_agree _ _ l'); [exact Hl|]. intros k Hk.
   rewrite FLOOKUP_UPDATE. destruct (decide (n = k)); [lia|reflexivity].
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "local_rel_le_zip_update_preserved" *)
-Theorem local_rel_le_zip_update_preserved : forall (ct : context a) l (l' : fmap varname (word_lab a)) x v sh ns v',
+Theorem local_rel_le_zip_update_preserved : forall {b : N} (ct : context b) l (l' : fmap varname (word_lab a)) x v sh ns v',
   locals_rel ct l l' /\ FLOOKUP l x = SOME v /\ FLOOKUP (vars ct) x = SOME (sh, ns) /\
   shape_of v = shape_of v' /\ ALL_DISTINCT ns ->
   locals_rel ct (l |+ (x, v')) (l' |++ ZIP (ns, flatten v')).
 Proof.
-  intros ct l l' x v sh ns v' (Hl & Hv & Hx & Hsh & _).
+  intros b ct l l' x v sh ns v' (Hl & Hv & Hx & Hsh & _).
   destruct (locals_rel_lookup_ctxt ct _ _ x v (conj Hl Hv)) as (ns' & Hns' & Hlen & _ & Hw).
   rewrite Hx in Hns'. injection Hns' as -> <-.
   apply (locals_rel_assign ct _ _ x v); try assumption; [congruence|rewrite <- Hsh; exact Hw|].
@@ -3397,29 +3392,29 @@ Local Theorem pair_map_I : forall {A B}, (fun p : A * B => let '(x, y) := p in (
 Proof. intros A B. apply functional_extensionality. intros [x y]. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_wf_shape" 2345 *)
-Theorem locals_rel_wf_shape : forall (ctxt : context a) s_locs (t_locs : fmap varname (word_lab a)) nm v,
+Theorem locals_rel_wf_shape : forall {b : N} (ctxt : context b) s_locs (t_locs : fmap varname (word_lab a)) nm v,
   locals_rel ctxt s_locs t_locs /\ FLOOKUP s_locs nm = SOME v -> panProps.is_wf_shape_v [] v.
 Proof.
-  intros ctxt s_locs t_locs nm v [(_ & _ & Hl) Hv]. destruct (Hl _ _ Hv) as (ns & vs & _ & _ & _ & Hw).
+  intros b ctxt s_locs t_locs nm v [(_ & _ & Hl) Hv]. destruct (Hl _ _ Hv) as (ns & vs & _ & _ & _ & Hw).
   rewrite <- panProps.is_wf_shape_v_nil_thm by reflexivity. exact Hw.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_wf_shape" 3008 *)
-Local Theorem locals_rel_wf_shape' : forall (ctxt : context a) s_locs (t_locs : fmap varname (word_lab a))
+Local Theorem locals_rel_wf_shape' : forall {b : N} (ctxt : context b) s_locs (t_locs : fmap varname (word_lab a))
     ss (s : panSem.state a ffi_t),
   locals_rel ctxt s_locs t_locs /\ ss = TAKE 0 (panSem.structs s) ->
   FEVERY (fun '(nm, v) => is_true (panProps.is_wf_shape_v ss v)) s_locs.
 Proof.
-  intros ctxt s_locs t_locs ss s [Hl ->] k v Hv. rewrite TAKE_firstn. cbn [firstn N.to_nat].
+  intros b ctxt s_locs t_locs ss s [Hl ->] k v Hv. rewrite TAKE_firstn. cbn [firstn N.to_nat].
   exact (locals_rel_wf_shape ctxt s_locs t_locs k v (conj Hl Hv)).
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "opt_mmap_eval_is_wf_shape_v" *)
-Theorem opt_mmap_eval_is_wf_shape_v : forall (s : panSem.state a ffi_t) es vs (t : state a ffi_t) ctxt t_locs,
+Theorem opt_mmap_eval_is_wf_shape_v : forall {c : N} (s : panSem.state a ffi_t) es vs (t : state a ffi_t) (ctxt : context c) t_locs,
   OPT_MMAP (panSem.eval s) es = SOME vs /\ state_rel s t /\ locals_rel ctxt (panSem.locals s) t_locs ->
   EVERY (panProps.is_wf_shape_v []) vs.
 Proof.
-  intros s es vs t ctxt t_locs (Ho & Hs & Hl). pose proof Hs as (_ & _ & _ & Hstr & Hgl & _).
+  intros c s es vs t ctxt t_locs (Ho & Hs & Hl). pose proof Hs as (_ & _ & _ & Hstr & Hgl & _).
   apply opt_mmap_eq_some in Ho. unfold is_true. rewrite EVERY_Forall, Forall_forall. intros v Hv.
   assert (Hin : In (SOME v) (MAP (panSem.eval s) es)) by (rewrite Ho; apply in_map, Hv).
   apply in_map_iff in Hin as (e & He & _).
@@ -3428,4 +3423,310 @@ Proof.
   - intros k w Hw. rewrite Hgl in Hw. discriminate Hw.
 Qed.
 
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "mem_comp_field" *)
+Theorem mem_comp_field : forall {b : N} sh i (e : list (exp a)) shp ce es (vs : list (panSem.v b)),
+  i < LENGTH vs /\
+  LENGTH e = size_of_shape (shape_of (panSem.RStruct vs)) /\
+  comp_field i sh e = (es, shp) /\
+  Comb sh = shape_of (panSem.RStruct vs) /\ MEM ce es ->
+  MEM ce e.
+Proof.
+  intros b sh i e shp ce es vs (Hi & _ & Hc & Hs & Hm). cbn [shape_of] in Hs. injection Hs as ->.
+  apply MEM_In. apply MEM_In in Hm. revert i e Hi Hc.
+  induction vs as [|v vs IH]; intros i e Hi Hc; cbn [LENGTH] in Hi; [lia|].
+  cbn [MAP List.map comp_field] in Hc. destruct (decide (i = 0)).
+  - injection Hc as <- <-. exact (In_firstn' _ _ _ Hm).
+  - apply (In_skipn' _ (size_of_shape (shape_of v))). apply (IH (i - 1)); [lia|exact Hc].
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "load_shape_el_rel" *)
+Theorem load_shape_el_rel : forall {X} m n (a0 : word a) (t : X) (e : exp a),
+  n < m ->
+  EL n (load_shape a0 m e) =
+  if decide ((a0 + bytes_in_word * n2w n)%w = n2w 0) then Load e
+  else Load (Op Add [e; Const (a0 + bytes_in_word * n2w n)%w]).
+Proof.
+  intros X m n a0 _ e. revert n a0. induction m as [|m IH] using N.peano_ind; intros n a0 Hn; [lia|].
+  rewrite (proj2 (load_shape_def a0 e m)).
+  destruct (N.eq_dec n 0) as [->|Hn0].
+  - replace (a0 + bytes_in_word * n2w 0)%w with a0 by word_ring.
+    destruct (decide (a0 = n2w 0)); apply EL_cons_0.
+  - replace (a0 + bytes_in_word * n2w n)%w
+      with (word_add a0 bytes_in_word + bytes_in_word * n2w (n - 1))%w.
+    2: { replace n with (1 + (n - 1)) at 2 by lia. rewrite <- word_add_n2w. word_ring. }
+    destruct (decide (a0 = n2w 0)); rewrite EL_cons_pos by lia; apply IH; lia.
+Qed.
+
+Lemma In_load_shape_exps (x y : exp a) : forall m (a0 : word a) e,
+  In x (load_shape a0 m e) -> In y (exps x) -> In y (exps e) \/ exists w, y = Const w.
+Proof.
+  induction m as [|m IH] using N.peano_ind; intros a0 e Hx Hy; [contradiction|].
+  rewrite (proj2 (load_shape_def a0 e m)) in Hx.
+  destruct (decide (a0 = n2w 0)); destruct Hx as [<-|Hx]; try exact (IH _ _ Hx Hy).
+  - left. exact Hy.
+  - cbn [exps MAP List.map FLAT List.concat] in Hy. apply in_app_or in Hy as [Hy|Hy]; [left; exact Hy|].
+    destruct Hy as [<-|[]]. right. eexists; reflexivity.
+Qed.
+
+Lemma cexp_heads_In (l : list (list (exp a))) hs x :
+  cexp_heads l = SOME hs -> In x hs -> exists es, In es l /\ In x es.
+Proof.
+  revert hs. induction l as [|e l IH]; intros hs H Hx; cbn [cexp_heads] in H.
+  - injection H as <-. contradiction.
+  - destruct e as [|h e]; [discriminate|]. destruct (cexp_heads l) as [hs'|]; [|discriminate].
+    injection H as <-. destruct Hx as [<-|Hx].
+    + exists (h :: e). split; left; reflexivity.
+    + destruct (IH hs' eq_refl Hx) as (es & H1 & H2). exists es. split; [right; exact H1|exact H2].
+Qed.
+
+(** No compiled expression reads a global. *)
+Lemma compile_exp_no_LoadGlob {b : N} (ct : context b) ad : forall (e : panLang.exp a) x,
+  In x (FST (compile_exp ct e)) -> ~ In (LoadGlob ad) (exps x).
+Proof.
+  intros e. induction e as [w|vk vn|es0 IH|i e IH|nm es0 IH|f e IH|sh0 e IH|e IH|e IH|bop es0 IH|op es0 IH
+                  |c e1 e2 IH1 IH2|sh0 e1 e2 IH1 IH2| | |] using panProps.exp_nested_ind;
+    intros x Hx; cbn [compile_exp] in Hx.
+  all: assert (Hc : forall w : word a, In x (FST ([Const w], One)) -> ~ In (LoadGlob ad) (exps x))
+         by (intros ? [<-|[]] [?|[]]; discriminate).
+  all: assert (Hh : forall (l : list (panLang.exp a)) (hs : list (exp a)), Forall (fun e => forall x, In x (FST (compile_exp ct e)) -> ~ In (LoadGlob ad) (exps x)) l ->
+              cexp_heads (MAP FST (MAP (compile_exp ct) l)) = SOME hs ->
+              ~ In (LoadGlob ad) (FLAT (MAP exps hs))).
+  all: try (intros l hs Hl Hhs Hin; apply in_concat in Hin as (ys & Hys & Hin);
+            apply in_map_iff in Hys as (h & <- & Hhin);
+            destruct (cexp_heads_In _ _ _ Hhs Hhin) as (es & Hes & Hhe);
+            apply in_map_iff in Hes as (p & <- & Hp); apply in_map_iff in Hp as (e' & <- & He');
+            rewrite Forall_forall in Hl; exact (Hl e' He' h Hhe Hin)).
+  all: try exact (Hc _ Hx).
+  - destruct vk; [|exact (Hc _ Hx)].
+    destruct (FLOOKUP (vars ct) vn) as [[shp ns]|]; [|exact (Hc _ Hx)].
+    cbn [FST fst] in Hx. apply in_map_iff in Hx as (n & <- & _). intros [H|[]]; discriminate.
+  - cbn [FST fst] in Hx. apply in_concat in Hx as (l' & Hl' & Hx). apply in_map_iff in Hl' as (p & <- & Hp).
+    apply in_map_iff in Hp as (e0 & <- & He0). rewrite Forall_forall in IH. exact (IH e0 He0 x Hx).
+  - destruct (compile_exp ct e) as [cexp shp] eqn:Ece. destruct shp as [|shs|nm]; try exact (Hc _ Hx).
+    destruct (mem_comp_field_lem i shs cexp x (proj2 (MEM_In _ _) Hx)) as [Hm| ->].
+    + apply IH. apply MEM_In, Hm.
+    + intros [H|[]]; discriminate.
+  - destruct (compile_exp ct e) as [cexp shp] eqn:Ece. destruct cexp as [|e' cexp]; [exact (Hc _ Hx)|].
+    cbn [FST fst] in Hx. intros Hin. destruct (In_load_shape_exps _ _ _ _ _ Hx Hin) as [H|[w H]]; [|discriminate].
+    exact (IH e' (or_introl eq_refl) H).
+  - destruct (compile_exp ct e) as [cexp shp] eqn:Ece. destruct cexp as [|e' cexp]; [exact (Hc _ Hx)|].
+    destruct shp; try exact (Hc _ Hx). destruct Hx as [<-|[]]. exact (IH e' (or_introl eq_refl)).
+  - destruct (compile_exp ct e) as [cexp shp] eqn:Ece. destruct cexp as [|e' cexp]; [exact (Hc _ Hx)|].
+    destruct shp; try exact (Hc _ Hx). destruct Hx as [<-|[]]. exact (IH e' (or_introl eq_refl)).
+  - destruct (cexp_heads _) as [hs|] eqn:Eh; [|exact (Hc _ Hx)]. destruct Hx as [<-|[]].
+    exact (Hh _ _ IH Eh).
+  - destruct (cexp_heads _) as [hs|] eqn:Eh; [|exact (Hc _ Hx)]. destruct Hx as [<-|[]].
+    exact (Hh _ _ IH Eh).
+  - destruct (FST (compile_exp ct e1)) as [|h1 c1]; [exact (Hc _ Hx)|].
+    destruct (FST (compile_exp ct e2)) as [|h2 c2]; [exact (Hc _ Hx)|]. destruct Hx as [<-|[]].
+    cbn [exps]. intros H. apply in_app_or in H as [H|H];
+      [exact (IH1 h1 (or_introl eq_refl) H)|exact (IH2 h2 (or_introl eq_refl) H)].
+  - destruct (FST (compile_exp ct e1)) as [|h1 c1]; [exact (Hc _ Hx)|].
+    destruct (FST (compile_exp ct e2)) as [|h2 c2]; [exact (Hc _ Hx)|]. destruct Hx as [<-|[]].
+    cbn [exps]. intros H. apply in_app_or in H as [H|H];
+      [exact (IH1 h1 (or_introl eq_refl) H)|exact (IH2 h2 (or_introl eq_refl) H)].
+  - destruct Hx as [<-|[]]. intros [H|[]]; discriminate.
+  - destruct Hx as [<-|[]]. intros [H|[]]; discriminate.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "eval_map_var_cexp_present_ctxt" *)
+Theorem eval_map_var_cexp_present_ctxt : forall es vs (s : panSem.state a ffi_t) (t : state a ffi_t) ctxt,
+  MAP (panSem.eval s) es = MAP SOME vs /\
+  state_rel s t /\
+  code_rel ctxt (panSem.code s) (code t) /\
+  locals_rel ctxt (panSem.locals s) (locals t) /\
+  EVERY panProps.localised_exp es ->
+  forall n,
+    MEM n (FLAT (MAP var_cexp (FLAT (MAP FST (MAP (compile_exp ctxt) es))))) ->
+    exists vname shp ns, FLOOKUP (vars ctxt) vname = SOME (shp, ns) /\ MEM n ns.
+Proof.
+  intros es vs s t ctxt _ n Hn. apply MEM_In in Hn.
+  apply in_concat in Hn as (l & Hl & Hn). apply in_map_iff in Hl as (c & <- & Hc).
+  apply in_concat in Hc as (l' & Hl' & Hc). apply in_map_iff in Hl' as (p & <- & Hp).
+  apply in_map_iff in Hp as (e & <- & _).
+  destruct (compile_exp_vars ctxt e n) as (v & shp & ns & H1 & H2); [eapply In_FLAT_MAP; eassumption|].
+  exists v, shp, ns. split; [exact H1|apply MEM_In, H2].
+Qed.
+
+Lemma opt_mmap_load_globals (s : state a ffi_t) n :
+  OPT_MMAP (eval s) (load_globals (n2w 0) n) = OPT_MMAP (FLOOKUP (globals s)) (GENLIST (fun x => n2w x) n).
+Proof.
+  assert (H : forall k w, load_globals (a := a) w k = MAP LoadGlob (GENLIST (fun x => (w + n2w x)%w) k)).
+  { induction k as [|k IH] using N.peano_ind; intros w; [reflexivity|].
+    rewrite (proj2 (load_globals_def w k)), IH, GENLIST_CONS_aux. cbn [MAP List.map]. f_equal.
+    - f_equal. word_ring.
+    - f_equal. apply GENLIST_ext. intros i _. rewrite <- N.add_1_r, <- word_add_n2w. word_ring. }
+  rewrite H. replace (GENLIST (fun x => (n2w 0 + n2w x)%w) n) with (GENLIST (fun x => n2w x : word 5) n)
+    by (apply GENLIST_ext; intros i _; word_ring).
+  induction (GENLIST (fun x => n2w x : word 5) n) as [|x l IH]; [reflexivity|].
+  cbn [MAP List.map OPT_MMAP eval]. rewrite IH. reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "evaluate_nested_decs_load_globals" *)
+Theorem evaluate_nested_decs_load_globals : forall {c : N} (s : state a ffi_t) (rv : panSem.v c) rvs vs p,
+  globals_lookup s rv = SOME rvs /\ size_of_shape (shape_of rv) <= 32 /\
+  ALL_DISTINCT vs /\ LENGTH vs = size_of_shape (shape_of rv) ->
+  evaluate (nested_decs vs (load_globals (n2w 0) (size_of_shape (shape_of rv))) p, s) =
+  let '(res, s') := evaluate (p, set_locals (locals s |++ ZIP (vs, rvs)) s) in
+  (res, set_locals (FOLDL res_var (locals s') (ZIP (vs, MAP (FLOOKUP (locals s)) vs))) s').
+Proof.
+  intros c s rv rvs vs p (Hg & _ & Hd & Hl). apply crep_inlineProof.nested_decs_eval.
+  - rewrite opt_mmap_load_globals. exact Hg.
+  - rewrite length_load_globals_eq_read_size. exact Hl.
+  - exact Hd.
+  - intros v _ e He Hv. apply MEM_In in He, Hv.
+    pose proof (In_FLAT_MAP var_cexp _ e v He Hv) as H.
+    rewrite var_cexp_load_globals_empty in H. exact H.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "locals_rel_extend_new_var" *)
+Theorem locals_rel_extend_new_var : forall {b : N} (ct : context b) s (t : fmap varname (word_lab a)) v x ns,
+  locals_rel ct s t /\ panProps.is_wf_shape_nil (shape_of v) /\ ALL_DISTINCT ns /\
+  (forall x, MEM x ns -> vmax ct < x /\ x <= vmax ct + size_of_shape (shape_of v)) /\
+  LENGTH ns = size_of_shape (shape_of v) ->
+  locals_rel {| vars := vars ct |+ (x, (shape_of v, ns)); funcs := funcs ct; eids := eids ct;
+                vmax := vmax ct + size_of_shape (shape_of v) |}
+    (s |+ (x, v)) (t |++ ZIP (ns, flatten v)).
+Proof.
+  intros b ct s t v x ns ((Hno & Hmx & Hl) & Hw & Hd & Hr & Hlen).
+  assert (Hlf : LENGTH ns = LENGTH (flatten v))
+    by (rewrite Hlen; symmetry; apply panProps.length_flatten_eq_size_of_shape, Hw).
+  assert (Hfresh : forall v' sh' ns', FLOOKUP (vars ct) v' = SOME (sh', ns') -> distinct_lists ns ns').
+  { intros v' sh' ns' Hv'. apply distinct_lists_iff. intros y Hy Hy'. apply MEM_In in Hy, Hy'.
+    destruct (Hr y Hy) as [Hlo _]. destruct Hmx as [_ Hmx]. specialize (Hmx _ _ _ Hv' y Hy'). lia. }
+  split; [|split].
+  - split; cbn [vars].
+    + intros y a0 xs Hy. rewrite FLOOKUP_UPDATE in Hy.
+      destruct (decide (x = y)); [injection Hy as _ <-; exact Hd|]. exact (proj1 Hno _ _ _ Hy).
+    + intros y z a0 b0 xs ys (Hy & Hz & Hdj). rewrite FLOOKUP_UPDATE in Hy, Hz.
+      destruct (decide (x = y)) as [<-|Hvx], (decide (x = z)) as [<-|Hvy]; [reflexivity| | |].
+      * injection Hy as _ <-. exfalso. apply Hdj, distinct_lists_eq_disjoint. exact (Hfresh _ _ _ Hz).
+      * injection Hz as _ <-. exfalso. apply Hdj, distinct_lists_eq_disjoint.
+        rewrite distinct_lists_commutes. exact (Hfresh _ _ _ Hy).
+      * exact (proj2 Hno y z a0 b0 xs ys (conj Hy (conj Hz Hdj))).
+  - cbn [vars vmax]. split; [lia|]. intros y a0 xs Hy z Hz. rewrite FLOOKUP_UPDATE in Hy.
+    destruct (decide (x = y)); [injection Hy as _ <-; apply Hr, Hz|].
+    destruct Hmx as [_ Hmx]. specialize (Hmx _ _ _ Hy _ Hz). lia.
+  - cbn [vars]. intros vn v' Hv'. rewrite (FLOOKUP_UPDATE s) in Hv'. rewrite FLOOKUP_UPDATE.
+    destruct (decide (x = vn)) as [<-|Hne].
+    + injection Hv' as <-. exists ns, (flatten v). split; [reflexivity|].
+      split; [|split; [reflexivity|exact Hw]]. apply opt_mmap_some_eq_zip_flookup. split; assumption.
+    + destruct (Hl _ _ Hv') as (ns' & vs & H1 & H2 & H3 & H4). exists ns', vs. split; [exact H1|].
+      split; [|split; assumption]. rewrite opt_mmap_disj_zip_flookup; [exact H2|].
+      split; [exact (Hfresh _ _ _ H1)|exact Hlf].
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "call_preserve_state_code_locals_rel" *)
+Theorem call_preserve_state_code_locals_rel :
+  forall vshs args (s : panSem.state a ffi_t) (t : state a ffi_t) ctxt fname prog ns (rshape : shape),
+  ALL_DISTINCT (MAP FST vshs) /\
+  LIST_REL (fun vshape arg => SND vshape = shape_of arg) vshs args /\
+  state_rel s t /\
+  code_rel ctxt (panSem.code s) (code t) /\
+  excp_rel (eids ctxt) (panSem.eshapes s) /\
+  locals_rel ctxt (panSem.locals s) (locals t) /\
+  FLOOKUP (panSem.code s) fname = SOME (vshs, (prog, rshape)) /\
+  FLOOKUP (funcs ctxt) fname = SOME (vshs, rshape) /\
+  ALL_DISTINCT ns /\
+  size_of_shape (Comb (MAP SND vshs)) = LENGTH (FLAT (MAP flatten args)) /\
+  FLOOKUP (code t) fname =
+    SOME (ns, compile (ctxt_fc (funcs ctxt) (eids ctxt) (MAP FST vshs) (MAP SND vshs) ns) prog) /\
+  LENGTH ns = LENGTH (FLAT (MAP flatten args)) /\
+  EVERY panProps.is_wf_shape_v_nil args ->
+  state_rel (panSem.set_locals (slc vshs args) (panSem.dec_clock s)) (set_locals (tlc ns args) (dec_clock t)) /\
+  code_rel (ctxt_fc (funcs ctxt) (eids ctxt) (MAP FST vshs) (MAP SND vshs) ns)
+    (panSem.code (panSem.dec_clock s)) (code (dec_clock t)) /\
+  excp_rel (eids (ctxt_fc (funcs ctxt) (eids ctxt) (MAP FST vshs) (MAP SND vshs) ns))
+    (panSem.eshapes (panSem.dec_clock s)) /\
+  locals_rel (ctxt_fc (funcs ctxt) (eids ctxt) (MAP FST vshs) (MAP SND vshs) ns) (slc vshs args) (tlc ns args).
+Proof.
+  intros vshs args s t ctxt fname prog ns rshape
+    (Hd & Hrel & Hs & Hc & He & _ & Hf & _ & _ & _ & Htc & _ & Hwf).
+  destruct (Hc fname vshs prog rshape Hf) as (_ & _ & Htc'). cbv zeta in Htc'.
+  rewrite Htc' in Htc. injection Htc as <- _.
+  split; [|split; [exact Hc|split; [exact He|]]].
+  - destruct Hs as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    unfold state_rel. cbn. rewrite H6. repeat split; assumption.
+  - unfold slc, tlc. apply call_locals_rel; [exact Hd|exact Hrel|].
+    apply EVERY_Forall in Hwf. rewrite Forall_forall in Hwf |- *. intros v Hv. specialize (Hwf v Hv).
+    rewrite <- panProps.is_wf_shape_v_nil_thm in Hwf by reflexivity. exact Hwf.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "evaluate_shape_invariant_ret_inst" *)
+Theorem evaluate_shape_invariant_ret_inst : forall {c : N} (p : panLang.prog a) (s : panSem.state a ffi_t) v s'
+    (t : state a ffi_t) (ctxt : context c) t_locs,
+  panSem.evaluate (p, s) = (SOME v, s') /\
+  state_rel s t /\
+  locals_rel ctxt (panSem.locals s) t_locs ->
+  match v with
+  | panSem.Return retv => is_true (panProps.is_wf_shape_v_nil retv)
+  | panSem.Exception eid exn => is_true (panProps.is_wf_shape_v_nil exn)
+  | _ => True
+  end.
+Proof.
+  intros c p s v s' t ctxt t_locs (He & Hs & Hl).
+  pose proof Hs as (_ & _ & _ & Hstr & Hgl & _).
+  destruct (panProps.evaluate_is_wf_shape_invariant p s (SOME v) s') as (_ & _ & H).
+  - split; [exact He|]. rewrite Hstr, Hgl. split.
+    + intros k w Hw. destruct Hl as (_ & _ & Hl). destruct (Hl _ _ Hw) as (ns & vs & _ & _ & _ & Hwf).
+      rewrite <- panProps.is_wf_shape_v_nil_thm by reflexivity. exact Hwf.
+    + intros k w Hw. discriminate Hw.
+  - rewrite Hstr in H. destruct v; exact H.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "evaluate_shape_invariant_ret_inst2" *)
+Theorem evaluate_shape_invariant_ret_inst2 : forall {c : N} (s : panSem.state a ffi_t) argexps args fname
+    (p2 : panLang.prog a) newlocals rsh (p : panLang.prog a) v s' (t : state a ffi_t) (ctxt : context c) t_locs,
+  OPT_MMAP (panSem.eval s) argexps = SOME args /\
+  panSem.lookup_code (panSem.code s) fname args = SOME (p2, (newlocals, rsh)) /\
+  panSem.evaluate (p, panSem.set_locals newlocals (panSem.dec_clock s)) = (SOME v, s') /\
+  state_rel s t /\
+  locals_rel ctxt (panSem.locals s) t_locs ->
+  match v with
+  | panSem.Return retv => is_true (panProps.is_wf_shape_v_nil retv)
+  | panSem.Exception eid exn => is_true (panProps.is_wf_shape_v_nil exn)
+  | _ => True
+  end.
+Proof.
+  intros c s argexps args fname p2 newlocals rsh p v s' t ctxt t_locs (Ha & Hlc & He & Hs & Hl).
+  pose proof Hs as (_ & _ & _ & Hstr & Hgl & _).
+  assert (W1 : FEVERY (fun '(nm, v0) => is_true (panProps.is_wf_shape_v (panSem.structs s) v0)) (panSem.locals s)).
+  { rewrite Hstr. intros k w Hw. destruct Hl as (_ & _ & Hl). destruct (Hl _ _ Hw) as (ns & vs & _ & _ & _ & Hwf).
+    rewrite <- panProps.is_wf_shape_v_nil_thm by reflexivity. exact Hwf. }
+  assert (W2 : FEVERY (fun '(nm, v0) => is_true (panProps.is_wf_shape_v (panSem.structs s) v0)) (panSem.globals s)).
+  { rewrite Hgl. intros k w Hw. discriminate Hw. }
+  pose proof (panProps.lookup_code_wf_shape_invariant_step s argexps args fname p2 newlocals rsh
+                (conj Ha (conj Hlc (conj W1 W2)))) as W3.
+  destruct (panProps.evaluate_is_wf_shape_invariant p _ (SOME v) s' (conj He (conj W3 W2))) as (_ & _ & H).
+  change (panSem.structs (panSem.set_locals newlocals (panSem.dec_clock s))) with (panSem.structs s) in H.
+  rewrite Hstr in H. destruct v; exact H.
+Qed.
+
 End Aux2.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "compile_exp_not_mem_load_glob" *)
+Theorem compile_exp_not_mem_load_glob : forall {a c : N} {ffi_t : Type} (ct : context a) (e : panLang.exp c)
+    (s : panSem.state a ffi_t) (t : state a ffi_t) es sh ad,
+  compile_exp ct e = (es, sh) /\
+  state_rel s t /\
+  code_rel ct (panSem.code s) (code t) /\
+  locals_rel ct (panSem.locals s) (locals t) ->
+  ~ MEM (LoadGlob ad) (FLAT (MAP exps es)).
+Proof.
+  intros a c ffi_t ct e s t es sh ad (Hc & _) Hm. apply MEM_In in Hm.
+  apply in_concat in Hm as (l & Hl & Hm). apply in_map_iff in Hl as (x & <- & Hx).
+  apply (compile_exp_no_LoadGlob ct ad e x); [rewrite Hc; exact Hx|exact Hm].
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "MAP_SOME_MEM_lemma" *)
+Theorem MAP_SOME_MEM_lemma : forall {A B C} `{EqDecision A} `{EqDecision B} `{EqDecision (list B)} `{Inhabited C}
+    (f : B -> option A) xs ys zs z,
+  MAP f (FLAT xs) = MAP SOME (FLAT ys) /\ MEM zs xs /\ MEM z zs ->
+  exists (r : C) y, f z = SOME y /\ MEM y (FLAT ys).
+Proof.
+  intros A B C dA dB dlB iC f xs ys zs z (H & H1 & H2). apply MEM_In in H1, H2.
+  assert (Hin : In (f z) (MAP f (FLAT xs))).
+  { apply in_map, in_concat. exists zs. split; assumption. }
+  rewrite H in Hin. apply in_map_iff in Hin as (y & Hy & Hin).
+  exists ARB, y. split; [symmetry; exact Hy|apply MEM_In, Hin].
+Qed.

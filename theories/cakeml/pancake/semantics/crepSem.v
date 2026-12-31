@@ -20,10 +20,9 @@
       [evaluate_c] with a clock fuel, as in [panSem.v]; [evaluate_eqn] is its
       unfolding and HOL's final [evaluate_def] is proved from it.
 
-    Not ported: the generated induction theorems
-    [eval_ind]/[evaluate_ind] (and the rebound [evaluate_ind]) are not
-    ported: their statements are produced by HOL's definition package and
-    do not appear in the script. *)
+    HOL's definition package also generates [eval_ind] and a first form of
+    [evaluate_ind] (with [fix_clock]); they are not declared in the script
+    and not ported. *)
 
 From Galette Require Import Base Classical.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -121,8 +120,8 @@ Definition upd_locals (varargs : list (varname * word_lab a)) (s : state a ffi_t
 Definition empty_locals (s : state a ffi_t) : state a ffi_t := set_locals FEMPTY s.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "lookup_code_def" *)
-Definition lookup_code {K Nm P C} `{EqDecision Nm} (code0 : fmap K (list Nm * P)) (fname : K)
-    (args : list (word_lab a)) (len : C) : option (P * fmap Nm (word_lab a)) :=
+Definition lookup_code {K Nm P V C} `{EqDecision Nm} (code0 : fmap K (list Nm * P)) (fname : K)
+    (args : list V) (len : C) : option (P * fmap Nm V) :=
   match FLOOKUP code0 fname with
   | SOME (ns, prog0) =>
       if andb (LENGTH ns =? LENGTH args) (ALL_DISTINCT ns)
@@ -201,15 +200,15 @@ Fixpoint eval (s : state a ffi_t) (e : exp a) {struct e} : option (word_lab a) :
 Definition dec_clock (s : state a ffi_t) : state a ffi_t := set_clock (clock s - 1) s.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "fix_clock_def" *)
-Definition fix_clock {R} (old_s : state a ffi_t) (p : R * state a ffi_t) : R * state a ffi_t :=
+Definition fix_clock {R} {b : N} {ffi_b : Type} (old_s : state a ffi_t) (p : R * state b ffi_b) : R * state b ffi_b :=
   let '(res, new_s) := p in
   (res, set_clock (if clock old_s <? clock new_s then clock old_s else clock new_s) new_s).
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "fix_clock_IMP_LESS_EQ" *)
-Theorem fix_clock_IMP_LESS_EQ : forall {R} (s : state a ffi_t) (x : R * state a ffi_t) res s1,
+Theorem fix_clock_IMP_LESS_EQ : forall {R} {b : N} {ffi_b : Type} (s : state a ffi_t) (x : R * state b ffi_b) res s1,
   fix_clock s x = (res, s1) -> (clock s1 <= clock s)%N.
 Proof.
-  intros R s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
+  intros R b ffi_b s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
   destruct (N.ltb_spec (clock s) (clock s')); lia.
 Qed.
 
@@ -222,8 +221,8 @@ Definition res_var {K V} `{EqDecision K} (lc : fmap K V) (p : K * option V)
   end.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_load_def" *)
-Definition sh_mem_load (v : varname) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_load {b : N} (v : varname) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result b) * state a ffi_t :=
   if (nb =? 0)%N then
     (if classical_dec (addr IN sh_memaddrs s) then
        match call_FFI (ffi s) (SharedMem MappedRead) [n2w nb] (word_to_bytes addr false) with
@@ -242,8 +241,8 @@ Definition sh_mem_load (v : varname) (addr : word a) (nb : N) (s : state a ffi_t
      else (SOME Error, s)).
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_store_def" *)
-Definition sh_mem_store (v : varname) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_store {b : N} (v : varname) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result b) * state a ffi_t :=
   match FLOOKUP (locals s) v with
   | SOME (Word w) =>
       if (nb =? 0)%N then
@@ -266,8 +265,8 @@ Definition sh_mem_store (v : varname) (addr : word a) (nb : N) (s : state a ffi_
   end.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_op_def" *)
-Definition sh_mem_op (op : memop) (r : varname) (ad : word a) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_op {b : N} (op : memop) (r : varname) (ad : word a) (s : state a ffi_t)
+    : option (result b) * state a ffi_t :=
   match op with
   | asm.Load => sh_mem_load r ad 0 s
   | asm.Store => sh_mem_store r ad 0 s
@@ -516,10 +515,10 @@ Theorem clock_eq_simp : forall v w (s : state a ffi_t) gv,
 Proof. intros; repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_load_clock" *)
-Theorem sh_mem_load_clock : forall v (addr : word a) nb (s : state a ffi_t) r s',
+Theorem sh_mem_load_clock : forall {b : N} v (addr : word a) nb (s : state a ffi_t) (r : option (result b)) s',
   sh_mem_load v addr nb s = (r, s') -> clock s' = clock s.
 Proof.
-  intros v addr nb s r s' H; unfold sh_mem_load in H.
+  intros b v addr nb s r s' H; unfold sh_mem_load in H.
   repeat match type of H with
          | context [match ?x with _ => _ end] => destruct x; cbn beta iota zeta in H
          | context [if ?x then _ else _] => destruct x; cbn beta iota zeta in H
@@ -527,10 +526,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_store_clock" *)
-Theorem sh_mem_store_clock : forall v (addr : word a) nb (s : state a ffi_t) r s',
+Theorem sh_mem_store_clock : forall {b : N} v (addr : word a) nb (s : state a ffi_t) (r : option (result b)) s',
   sh_mem_store v addr nb s = (r, s') -> clock s' = clock s.
 Proof.
-  intros v addr nb s r s' H; unfold sh_mem_store in H.
+  intros b v addr nb s r s' H; unfold sh_mem_store in H.
   repeat match type of H with
          | context [match ?x with _ => _ end] => destruct x; cbn beta iota zeta in H
          | context [if ?x then _ else _] => destruct x; cbn beta iota zeta in H
@@ -538,10 +537,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "sh_mem_op_clock" *)
-Theorem sh_mem_op_clock : forall op v (addr : word a) (s : state a ffi_t) r s',
+Theorem sh_mem_op_clock : forall {b : N} op v (addr : word a) (s : state a ffi_t) (r : option (result b)) s',
   sh_mem_op op v addr s = (r, s') -> clock s' = clock s.
 Proof.
-  intros op v addr s r s' H; destruct op; cbn [sh_mem_op] in H;
+  intros b op v addr s r s' H; destruct op; cbn [sh_mem_op] in H;
     first [eapply sh_mem_load_clock; exact H | eapply sh_mem_store_clock; exact H].
 Qed.
 
@@ -906,6 +905,80 @@ Proof.
     rewrite ?fcl_evaluate; reflexivity.
 Qed.
 
+(** HOL's induction theorem for [evaluate], generated by its definition
+    package, with [fix_clock] rewritten away.  Every variable that HOL's
+    package introduces is kept. *)
+(*! HOL "cakeml/pancake/semantics/crepSemScript.sml" "evaluate_ind" 440 *)
+Theorem evaluate_ind : forall P : prog a * state a ffi_t -> Prop,
+  (forall s, P (Skip, s)) /\
+  (forall v e prog0 s,
+     (forall value, eval s e = SOME value -> P (prog0, set_locals (locals s |+ (v, value)) s)) ->
+     P (Dec v e prog0, s)) /\
+  (forall lhss pop rhss s, P (Primitive lhss pop rhss, s)) /\
+  (forall v src s, P (Assign v src, s)) /\
+  (forall dst src s, P (Store dst src, s)) /\
+  (forall dst src s, P (Store32 dst src, s)) /\
+  (forall dst src s, P (StoreByte dst src, s)) /\
+  (forall dst src s, P (StoreGlob dst src, s)) /\
+  (forall op v ad s, P (ShMem op v ad, s)) /\
+  (forall c1 c2 s,
+     (forall res s1, (res, s1) = evaluate (c1, s) /\ res = NONE -> P (c2, s1)) /\ P (c1, s) ->
+     P (Seq c1 c2, s)) /\
+  (forall e c1 c2 s,
+     (forall v1 w, eval s e = SOME v1 /\ v1 = Word w ->
+        P (if negb (bool_decide (w = n2w 0)) then c1 else c2, s)) ->
+     P (If e c1 c2, s)) /\
+  (forall n s, P (crepLang.Break n, s)) /\
+  (forall n s, P (crepLang.Continue n, s)) /\
+  (forall e c s,
+     (forall v2 w res s1 v1 v8,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 /\
+        (res, s1) = evaluate (c, dec_clock s) /\ res = SOME v1 /\ v1 = Continue v8 /\ v8 = 0 ->
+        P (While e c, s1)) /\
+     (forall v2 w res s1,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 /\
+        (res, s1) = evaluate (c, dec_clock s) /\ res = NONE ->
+        P (While e c, s1)) /\
+     (forall v2 w,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 -> P (c, dec_clock s)) ->
+     P (While e c, s)) /\
+  (forall es s, P (crepLang.Return es, s)) /\
+  (forall eid s, P (Raise eid, s)) /\
+  (forall s, P (Tick, s)) /\
+  (forall caltyp fname argexps s,
+     (forall args v6 prog0 newlocals eval_prog v4 st v7 eid v v1 v2 v3 eid' p,
+        OPT_MMAP (eval s) argexps = SOME args /\
+        lookup_code (code s) fname args (LENGTH args) = SOME v6 /\ v6 = (prog0, newlocals) /\
+        ~ match caltyp with NONE => False | SOME (rts, v2) => ~ ALL_DISTINCT rts end /\
+        clock s <> 0 /\ eval_prog = evaluate (prog0, set_locals newlocals (dec_clock s)) /\
+        eval_prog = (v4, st) /\ v4 = SOME v7 /\ v7 = Exception eid /\ caltyp = SOME v /\
+        v = (v1, v2) /\ v2 = SOME v3 /\ v3 = (eid', p) /\ eid = eid' ->
+        P (p, set_locals (locals s) st)) /\
+     (forall args v6 prog0 newlocals,
+        OPT_MMAP (eval s) argexps = SOME args /\
+        lookup_code (code s) fname args (LENGTH args) = SOME v6 /\ v6 = (prog0, newlocals) /\
+        ~ match caltyp with NONE => False | SOME (rts, v2) => ~ ALL_DISTINCT rts end /\
+        clock s <> 0 ->
+        P (prog0, set_locals newlocals (dec_clock s))) ->
+     P (Call caltyp fname argexps, s)) /\
+  (forall ffi_index ptr1 len1 ptr2 len2 s, P (ExtCall ffi_index ptr1 len1 ptr2 len2, s)) ->
+  forall v v1, P (v, v1).
+Proof.
+  intros P * H.
+  enough (G : forall x, P x) by (intros; apply G).
+  intros x; induction x as [[p s] IH] using (well_founded_induction eval_lt_wf).
+  repeat match goal with K : _ /\ _ |- _ => destruct K end.
+  destruct p;
+    match goal with K : _ |- _ => solve [apply K; repeat split; intros;
+      repeat match goal with E : _ /\ _ |- _ => destruct E end; subst;
+      repeat match goal with
+             | E : (_, _) = evaluate _ |- _ => symmetry in E
+             | E : evaluate _ = _ |- _ => apply evaluate_clock in E
+             end;
+      apply IH; try match goal with |- context [if ?b then _ else _] => destruct b end;
+      prove_eval_lt] end.
+Qed.
+
 End EvaluateEqns.
 
 (** ** Observable semantics *)
@@ -942,3 +1015,14 @@ Definition semantics (s : state a ffi_t) (start : funname) : behaviour :=
     end.
 
 End Semantics.
+
+(** Checks that these are as general as HOL's: the two states of
+    [fix_clock], and the result and the state of [sh_mem_load],
+    [sh_mem_store] and [sh_mem_op], have unrelated types. *)
+Succeed Definition fix_clock_64_32 (s : state 64 nat) (p : bool * state 32 unit) : bool * state 32 unit := fix_clock s p.
+Succeed Definition sh_mem_load_64_32 x addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_load x addr nb s.
+Succeed Definition sh_mem_store_64_32 x addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_store x addr nb s.
+Succeed Definition sh_mem_op_64_32 op x addr (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_op op x addr s.

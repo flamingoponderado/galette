@@ -4,11 +4,8 @@
 
     HOL's local overloads [mapc f s] ([s with code := FMAP_MAP2 f s.code])
     and [mapcs] ([mapc (\(s,n,p). (n, simp_prog p))]) are written out in the
-    statements with crepSem's [set_code].  HOL's local lemmas
-    ([OPT_MMAP_EQ_SOME_MONO], [simp_exp_correct1], [lookup_code],
-    [sh_mem_op_code], [ind_thm]) are replaced by the untagged helpers below
-    ([eval] does not read the code, so [simp_exp_eval] is stated for the
-    unchanged state).  Proof method as in [crepProps]. *)
+    statements with crepSem's [set_code].  [eval] does not read the code,
+    so the untagged [simp_exp_eval] is stated for the unchanged state.  Proof method as in [crepProps]. *)
 
 From Galette Require Import Base Classical.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -16,6 +13,7 @@ From Galette.HOL.src.num.extra_theories Require Import bit.
 From Galette.HOL.src.list.src Require Import list.
 From Galette.HOL.src.list.src.list Require Import extra.
 From Galette.HOL.src.coretypes Require Import option pair.
+From Galette.HOL.src.combin Require Import combin.
 From Galette.HOL.src.n_bit Require Import words.
 From Galette.HOL.src.n_bit.words Require Import lemmas.
 From Galette.HOL.src.finite_maps Require Import finite_map.
@@ -93,6 +91,19 @@ Proof.
   - cbn [eval OPT_MMAP OPTION_BIND]. rewrite H. cbn. reflexivity.
 Qed.
 
+(*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "OPT_MMAP_EQ_SOME_MONO" *)
+Theorem OPT_MMAP_EQ_SOME_MONO : forall {A B} `{EqDecision A} (f g : A -> option B) xs y,
+  OPT_MMAP f xs = SOME y -> (forall x z, MEM x xs -> f x = SOME z -> g x = SOME z) -> OPT_MMAP g xs = SOME y.
+Proof.
+  intros A B dec f g xs. induction xs as [|x xs IH]; intros y H Hg; [exact H|].
+  assert (Hx : forall z, In z (x :: xs) -> MEM z (x :: xs)) by (intros; apply MEM_In; assumption).
+  cbn [OPT_MMAP] in H |- *. destruct (f x) as [z|] eqn:Ef; [|discriminate].
+  rewrite (Hg x z (Hx x (or_introl eq_refl)) Ef). cbn [OPTION_BIND] in H |- *.
+  destruct (OPT_MMAP f xs) as [zs|] eqn:Ez; [|discriminate].
+  rewrite (IH zs eq_refl); [exact H|].
+  intros u v Hu. apply Hg, Hx. right. apply MEM_In, Hu.
+Qed.
+
 Lemma OPT_MMAP_MAP_mono {A B} (f : A -> option B) (g : A -> A) xs ys :
   OPT_MMAP f xs = SOME ys ->
   (forall x z, In x xs -> f x = SOME z -> f (g x) = SOME z) ->
@@ -105,8 +116,7 @@ Proof.
   rewrite (IH zs eq_refl) by (intros; apply Hg; [right|]; assumption). exact H.
 Qed.
 
-(** [simp_exp] preserves successful evaluation (Galette-only form of HOL's
-    local [simp_exp_correct1]). *)
+(** [simp_exp] preserves successful evaluation. *)
 Lemma simp_exp_eval : forall (s : state a ffi_t) e v,
   eval s e = SOME v -> eval s (simp_exp e) = SOME v.
 Proof.
@@ -150,6 +160,15 @@ Proof.
     rewrite (IH1 _ eq_refl), (IH2 _ eq_refl); exact H.
 Qed.
 
+(*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "simp_exp_correct1" *)
+Theorem simp_exp_correct1 : forall {X} f (s : state a ffi_t) exp (v : X),
+  eval s exp <> NONE ->
+  eval (set_code (FMAP_MAP2 f (code s)) s) (simp_exp exp) = eval s exp.
+Proof.
+  intros X f s exp _ H. rewrite eval_set_code. destruct (eval s exp) as [w|] eqn:E; [|congruence].
+  apply simp_exp_eval, E.
+Qed.
+
 (*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "simp_exp_correct" *)
 Theorem simp_exp_correct : forall (s : state a ffi_t) exp v f,
   eval s exp = SOME v ->
@@ -188,9 +207,9 @@ Proof.
   destruct (_ && _); reflexivity.
 Qed.
 
-Lemma sh_mem_op_mapcs op v (addr : word a) (s : state a ffi_t) :
-  sh_mem_op op v addr (mapcs s) =
-  (fst (sh_mem_op op v addr s), mapcs (snd (sh_mem_op op v addr s))).
+Lemma sh_mem_op_mapcs {b : N} op v (addr : word a) (s : state a ffi_t) :
+  sh_mem_op (b := b) op v addr (mapcs s) =
+  (fst (sh_mem_op (b := b) op v addr s), mapcs (snd (sh_mem_op (b := b) op v addr s))).
 Proof.
   destruct op; cbn [sh_mem_op]; unfold sh_mem_load, sh_mem_store, mapcs; destruct s; cbn;
     repeat match goal with |- context [match ?x with _ => _ end] =>
@@ -222,6 +241,86 @@ Ltac exp_rw :=
   | E : OPT_MMAP (eval ?s) ?es = SOME ?v |- context [OPT_MMAP (eval ?s) (MAP simp_exp ?es)] =>
       rewrite (opt_mmap_simp_exp_eval s es v E)
   end; cbn beta iota zeta.
+
+(*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "lookup_code" *)
+Theorem lookup_code : forall {K Nm V C} `{EqDecision Nm} (c : fmap K (list Nm * prog a)) fname (args : list V) (len : C),
+  crepSem.lookup_code (FMAP_MAP2 (fun '(s, (n, p)) => (n, simp_prog p)) c) fname args len =
+  OPTION_MAP (simp_prog ## I) (crepSem.lookup_code c fname args len).
+Proof.
+  intros. unfold crepSem.lookup_code. rewrite FLOOKUP_FMAP_MAP2.
+  destruct (FLOOKUP c fname) as [[ns p]|]; cbn; [|reflexivity].
+  destruct (_ && _); reflexivity.
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "sh_mem_op_code" *)
+Theorem sh_mem_op_code : forall {b : N} f op v (addr : word a) (s : state a ffi_t),
+  (sh_mem_op op v addr (set_code (FMAP_MAP2 f (code s)) s) : option (result b) * state a ffi_t) =
+  (I ## (fun s => set_code (FMAP_MAP2 f (code s)) s)) (sh_mem_op op v addr s).
+Proof.
+  intros. destruct op; cbn [sh_mem_op]; unfold sh_mem_load, sh_mem_store; destruct s; cbn;
+    repeat match goal with |- context [match ?x with _ => _ end] =>
+      destruct x eqn:?; cbn beta iota zeta end; reflexivity.
+Qed.
+
+(** HOL's induction theorem for [evaluate], curried. *)
+(*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "ind_thm" *)
+Theorem ind_thm : forall Q : prog a -> state a ffi_t -> Prop,
+  (forall s, Q Skip s) /\
+  (forall v e prog0 s,
+     (forall value, eval s e = SOME value -> Q prog0 (set_locals (locals s |+ (v, value)) s)) ->
+     Q (Dec v e prog0) s) /\
+  (forall lhss pop rhss s, Q (Primitive lhss pop rhss) s) /\
+  (forall v src s, Q (Assign v src) s) /\
+  (forall dst src s, Q (Store dst src) s) /\
+  (forall dst src s, Q (Store32 dst src) s) /\
+  (forall dst src s, Q (StoreByte dst src) s) /\
+  (forall dst src s, Q (StoreGlob dst src) s) /\
+  (forall op v ad s, Q (ShMem op v ad) s) /\
+  (forall c1 c2 s,
+     (forall res s1, (res, s1) = evaluate (c1, s) /\ res = NONE -> Q c2 s1) /\ Q c1 s ->
+     Q (Seq c1 c2) s) /\
+  (forall e c1 c2 s,
+     (forall v1 w, eval s e = SOME v1 /\ v1 = Word w ->
+        Q (if negb (bool_decide (w = n2w 0)) then c1 else c2) s) ->
+     Q (If e c1 c2) s) /\
+  (forall n s, Q (crepLang.Break n) s) /\
+  (forall n s, Q (crepLang.Continue n) s) /\
+  (forall e c s,
+     (forall v2 w res s1 v1 v8,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 /\
+        (res, s1) = evaluate (c, dec_clock s) /\ res = SOME v1 /\ v1 = Continue v8 /\ v8 = 0 ->
+        Q (While e c) s1) /\
+     (forall v2 w res s1,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 /\
+        (res, s1) = evaluate (c, dec_clock s) /\ res = NONE ->
+        Q (While e c) s1) /\
+     (forall v2 w,
+        eval s e = SOME v2 /\ v2 = Word w /\ w <> n2w 0 /\ clock s <> 0 -> Q c (dec_clock s)) ->
+     Q (While e c) s) /\
+  (forall es s, Q (crepLang.Return es) s) /\
+  (forall eid s, Q (Raise eid) s) /\
+  (forall s, Q Tick s) /\
+  (forall caltyp fname argexps s,
+     (forall args v6 prog0 newlocals eval_prog v4 st v7 eid v v1 v2 v3 eid' p,
+        OPT_MMAP (eval s) argexps = SOME args /\
+        crepSem.lookup_code (code s) fname args (LENGTH args) = SOME v6 /\ v6 = (prog0, newlocals) /\
+        ~ match caltyp with NONE => False | SOME (rts, v2) => ~ ALL_DISTINCT rts end /\
+        clock s <> 0 /\ eval_prog = evaluate (prog0, set_locals newlocals (dec_clock s)) /\
+        eval_prog = (v4, st) /\ v4 = SOME v7 /\ v7 = Exception eid /\ caltyp = SOME v /\
+        v = (v1, v2) /\ v2 = SOME v3 /\ v3 = (eid', p) /\ eid = eid' ->
+        Q p (set_locals (locals s) st)) /\
+     (forall args v6 prog0 newlocals,
+        OPT_MMAP (eval s) argexps = SOME args /\
+        crepSem.lookup_code (code s) fname args (LENGTH args) = SOME v6 /\ v6 = (prog0, newlocals) /\
+        ~ match caltyp with NONE => False | SOME (rts, v2) => ~ ALL_DISTINCT rts end /\
+        clock s <> 0 ->
+        Q prog0 (set_locals newlocals (dec_clock s))) ->
+     Q (Call caltyp fname argexps) s) /\
+  (forall ffi_index ptr1 len1 ptr2 len2 s, Q (ExtCall ffi_index ptr1 len1 ptr2 len2) s) ->
+  forall v v1, Q v v1.
+Proof.
+  intros Q H v v1. exact (evaluate_ind (fun x => Q (fst x) (snd x)) H v v1).
+Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "simp_prog_correct" *)
 Theorem simp_prog_correct : forall (p : prog a) (s : state a ffi_t) r s',

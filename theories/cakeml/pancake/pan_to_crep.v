@@ -74,7 +74,7 @@ Definition compile_panop (op : panop) : crepop :=
   match op with panLang.Mul => crepLang.Mul end.
 
 (*! HOL "cakeml/pancake/pan_to_crepScript.sml" "compile_exp_def" *)
-Fixpoint compile_exp (ctxt : context a) (e : panLang.exp a) : list (exp a) * shape :=
+Fixpoint compile_exp {b : N} (ctxt : context b) (e : panLang.exp a) : list (exp a) * shape :=
   match e with
   | panLang.Const c => ([Const c], One)
   | panLang.Var Local vname =>

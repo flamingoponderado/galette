@@ -13,11 +13,9 @@
     - [eval] recurses structurally, as in [panSem]; [eval_def] is HOL's
       equation.
     - Conjunctions such as HOL's [ext_access] keep HOL's order.
-    - HOL's [empty_locals_defs], [set_var_defs], [set_global_defs],
-      [set_kvar_defs], [lookup_kvar_defs], [is_valid_value_defs],
-      [kvar_defs2], [h_prog_simple_defs], [mrec_prog_simps] and
-      [mrec_prog_nonrec] are ML bundles of theorems for the simplifier and
-      are not ported.
+    - The conjunctions that HOL's ML code builds from other theorems
+      ([kvar_defs2], [h_prog_simple_defs], [mrec_prog_simps],
+      [mrec_prog_nonrec], ...) are written out.
     - Definitions have HOL's inferred types: the handlers are general in the
       types of the programs, answers, events and results that they do not
       use, [is_valid_value] in the width of the value, and [trace_prefix0]
@@ -309,6 +307,93 @@ Proof.
 Qed.
 
 End Defs.
+
+(** ** HOL's bundles of definitions
+
+    The definitions of [panSem] and those above, paired for the simplifier. *)
+
+Section Bundles.
+Context {a : N} {ffi_t : Type}.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "empty_locals_defs" *)
+Theorem empty_locals_defs :
+  (forall (s : state a ffi_t), panSem.empty_locals s = panSem.set_locals FEMPTY s) /\
+  (forall (s : bstate a), empty_locals s = set_locals FEMPTY s).
+Proof. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "set_var_defs" *)
+Theorem set_var_defs :
+  (forall v0 value (s : state a ffi_t),
+     panSem.set_var v0 value s = panSem.set_locals (panSem.locals s |+ (v0, value)) s) /\
+  (forall v0 value (s : bstate a), set_var v0 value s = set_locals (locals s |+ (v0, value)) s).
+Proof. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "set_global_defs" *)
+Theorem set_global_defs :
+  (forall v0 value (s : state a ffi_t),
+     panSem.set_global v0 value s = panSem.set_globals (panSem.globals s |+ (v0, value)) s) /\
+  (forall v0 value (s : bstate a), set_global v0 value s = set_globals (globals s |+ (v0, value)) s).
+Proof. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "set_kvar_defs" *)
+Theorem set_kvar_defs :
+  (forall vk v0 value (s : state a ffi_t),
+     panSem.set_kvar vk v0 value s =
+     match vk with Local => panSem.set_var v0 value s | Global => panSem.set_global v0 value s end) /\
+  (forall vk v0 value (s : bstate a),
+     set_kvar vk v0 value s =
+     match vk with Local => set_var v0 value s | Global => set_global v0 value s end).
+Proof. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "lookup_kvar_defs" *)
+Theorem lookup_kvar_defs :
+  (forall vk v0 (s : state a ffi_t),
+     panSem.lookup_kvar vk v0 s =
+     match vk with Local => FLOOKUP (panSem.locals s) v0 | Global => FLOOKUP (panSem.globals s) v0 end) /\
+  (forall vk v0 (s : bstate a),
+     lookup_kvar vk v0 s =
+     match vk with Local => FLOOKUP (locals s) v0 | Global => FLOOKUP (globals s) v0 end).
+Proof. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "is_valid_value_defs" *)
+Theorem is_valid_value_defs : forall {b c : N},
+  (forall (s : state a ffi_t) vk v0 (value : v c),
+     panSem.is_valid_value s vk v0 value =
+     match panSem.lookup_kvar vk v0 s with NONE => false | SOME w => bool_decide (shape_of value = shape_of w) end) /\
+  (forall (s : bstate a) vk v0 (value : v b),
+     is_valid_value s vk v0 value =
+     match lookup_kvar vk v0 s with NONE => false | SOME w => bool_decide (shape_of value = shape_of w) end).
+Proof. intros. split; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "kvar_defs2" *)
+Theorem kvar_defs2 : forall {b c : N} {F : Type},
+  ((forall (s : state a F) vk v0 (value : v c),
+      panSem.is_valid_value s vk v0 value =
+      match panSem.lookup_kvar vk v0 s with NONE => false | SOME w => bool_decide (shape_of value = shape_of w) end) /\
+   (forall (s : bstate a) vk v0 (value : v b),
+      is_valid_value s vk v0 value =
+      match lookup_kvar vk v0 s with NONE => false | SOME w => bool_decide (shape_of value = shape_of w) end)) /\
+  ((forall vk v0 value (s : state a ffi_t),
+      panSem.set_kvar vk v0 value s =
+      match vk with Local => panSem.set_var v0 value s | Global => panSem.set_global v0 value s end) /\
+   (forall vk v0 value (s : bstate a),
+      set_kvar vk v0 value s =
+      match vk with Local => set_var v0 value s | Global => set_global v0 value s end)) /\
+  ((forall v0 value (s : state a ffi_t),
+      panSem.set_var v0 value s = panSem.set_locals (panSem.locals s |+ (v0, value)) s) /\
+   (forall v0 value (s : bstate a), set_var v0 value s = set_locals (locals s |+ (v0, value)) s)) /\
+  ((forall v0 value (s : state a ffi_t),
+      panSem.set_global v0 value s = panSem.set_globals (panSem.globals s |+ (v0, value)) s) /\
+   (forall v0 value (s : bstate a), set_global v0 value s = set_globals (globals s |+ (v0, value)) s)) /\
+  ((forall vk v0 (s : state a ffi_t),
+      panSem.lookup_kvar vk v0 s =
+      match vk with Local => FLOOKUP (panSem.locals s) v0 | Global => FLOOKUP (panSem.globals s) v0 end) /\
+   (forall vk v0 (s : bstate a),
+      lookup_kvar vk v0 s =
+      match vk with Local => FLOOKUP (locals s) v0 | Global => FLOOKUP (globals s) v0 end)).
+Proof. intros. repeat split; reflexivity. Qed.
+
+End Bundles.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ev" *)
 Definition ev : Type := (ffiname * (list word8 * list word8))%type.
@@ -803,6 +888,101 @@ Definition h_prog {X : Type} (ps : prog a * bstate a)
   | Tick => Ret (inr (NONE, s))
   end.
 
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_simple_defs" *)
+Theorem h_prog_simple_defs : forall {B C D : Type} {b : N},
+  (forall (vname : varname) vk v1 v2 v0 tgtexp shape sh rt (p p1 p2 prog1 : prog a) pop op gexp ffi_name es eid (e src dst ad : exp a) conf_ptr conf_len calltyp array_ptr array_len argexps (s : bstate a),
+     h_prog (X := B) (Skip, s) = Ret (inr (NONE, s)) /\
+     h_prog (X := B) (Annot v1 v2, s) = Ret (inr (NONE, s)) /\
+     h_prog (X := B) (Dec vname sh e p, s) = h_prog_dec vname sh e p s /\
+     h_prog (X := B) (Assign vk vname e, s) = h_prog_assign vk vname e s /\
+     h_prog (X := B) (Primitive vname pop es, s) = h_prog_primitive vname pop es s /\
+     h_prog (X := B) (Store dst src, s) = h_prog_store dst src s /\
+     h_prog (X := B) (Store32 dst src, s) = h_prog_store_32 dst src s /\
+     h_prog (X := B) (StoreByte dst src, s) = h_prog_store_byte dst src s /\
+     h_prog (X := B) (ShMemLoad op vk v0 ad, s) = h_prog_sh_mem_load op vk v0 ad s /\
+     h_prog (X := B) (ShMemStore op ad e, s) = h_prog_sh_mem_store op ad e s /\
+     h_prog (X := B) (Seq p1 p2, s) = h_prog_seq p1 p2 s /\
+     h_prog (X := B) (If gexp p1 p2, s) = h_prog_cond gexp p1 p2 s /\
+     h_prog (X := B) (While gexp p, s) = h_prog_while gexp p s /\
+     h_prog (X := B) (panLang.Break, s) = Ret (inr (SOME Break, s)) /\
+     h_prog (X := B) (panLang.Continue, s) = Ret (inr (SOME Continue, s)) /\
+     h_prog (X := B) (Call calltyp tgtexp argexps, s) = h_prog_call calltyp tgtexp argexps s /\
+     h_prog (X := B) (DecCall rt shape tgtexp argexps prog1, s) = h_prog_deccall rt shape tgtexp argexps prog1 s /\
+     h_prog (X := B) (panLang.ExtCall ffi_name conf_ptr conf_len array_ptr array_len, s) = h_prog_ext_call ffi_name conf_ptr conf_len array_ptr array_len s /\
+     h_prog (X := B) (Raise eid e, s) = h_prog_raise eid e s /\
+     h_prog (X := B) (panLang.Return e, s) = h_prog_return e s /\
+     h_prog (X := B) (Tick, s) = Ret (inr (NONE, s))) /\
+  (forall vk vname e (s : bstate a),
+     h_prog_assign (b := b) (A := B) (E := C) (X := D) vk vname e s =
+     Ret (inr (match eval s e with
+               | SOME value =>
+                   if is_valid_value s vk vname value then (NONE, set_kvar vk vname value s)
+                   else (SOME Error, s)
+               | NONE => (SOME Error, s)
+               end))) /\
+  (forall vname pop es (s : bstate a),
+     h_prog_primitive (b := b) (A := B) (E := C) (X := D) vname pop es s =
+     Ret (inr (match OPT_MMAP (eval s) es with
+               | SOME vs =>
+                   match pan_primop pop vs with
+                   | SOME value =>
+                       if is_valid_value s Local vname value then (NONE, set_var vname value s)
+                       else (SOME Error, s)
+                   | NONE => (SOME Error, s)
+                   end
+               | _ => (SOME Error, s)
+               end))) /\
+  (forall dst src (s : bstate a),
+     h_prog_store (b := b) (A := B) (E := C) (X := D) dst src s =
+     Ret (inr (match eval s dst, eval s src with
+               | SOME (Val (Word addr)), SOME value =>
+                   match mem_stores addr (flatten value) (memaddrs s) (memory s) with
+                   | SOME m => (NONE, set_memory m s)
+                   | NONE => (SOME Error, s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall dst src (s : bstate a),
+     h_prog_store_32 (b := b) (A := B) (E := C) (X := D) dst src s =
+     Ret (inr (match eval s dst, eval s src with
+               | SOME (Val (Word addr)), SOME (Val (Word w)) =>
+                   match mem_store_32 (memory s) (memaddrs s) (be s) addr (w2w w) with
+                   | SOME m => (NONE, set_memory m s)
+                   | NONE => (SOME Error, s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall dst src (s : bstate a),
+     h_prog_store_byte (b := b) (A := B) (E := C) (X := D) dst src s =
+     Ret (inr (match eval s dst, eval s src with
+               | SOME (Val (Word addr)), SOME (Val (Word w)) =>
+                   match mem_store_byte (memory s) (memaddrs s) (be s) addr (w2w w) with
+                   | SOME m => (NONE, set_memory m s)
+                   | NONE => (SOME Error, s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall eid e (s : bstate a),
+     h_prog_raise (A := B) (E := C) (X := D) eid e s =
+     Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
+               | SOME sh, SOME value =>
+                   if andb (bool_decide (shape_of value = sh))
+                           (size_of_sh_with_ctxt (structs s) (shape_of value) <=? 32)
+                   then (SOME (Exception eid value), empty_locals s)
+                   else (SOME Error, s)
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall e (s : bstate a),
+     h_prog_return (A := B) (E := C) (X := D) e s =
+     Ret (inr (match eval s e with
+               | SOME value =>
+                   if size_of_sh_with_ctxt (structs s) (shape_of value) <=? 32
+                   then (SOME (Return value), empty_locals s)
+                   else (SOME Error, s)
+               | _ => (SOME Error, s)
+               end))).
+Proof. intros. repeat split; reflexivity. Qed.
+
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "itree_evaluate_def" *)
 Definition itree_evaluate (ps : prog a * bstate a)
     : itree (ffi_outcome + list word8) ev (option (result a) * bstate a) :=
@@ -1108,6 +1288,19 @@ Succeed Definition h_prog_seq_bool (s : bstate 64)
     : itree (nat + (option (result 32) * bstate 64)) ((bool * bstate 64) + nat) (bool + (option (result 32) * bstate 64)) :=
   h_prog_seq true false s.
 Succeed Definition is_valid_value_32_64 (s : bstate 64) vk x (value : v 32) : bool := is_valid_value s vk x value.
+(** The first [is_valid_value] conjunct of [kvar_defs2] has its own FFI type. *)
+Succeed Definition kvar_defs2_bool_nat :
+    (forall (s : state 64 bool) vk v0 (value : v 32),
+       panSem.is_valid_value s vk v0 value =
+       match panSem.lookup_kvar vk v0 s with
+       | NONE => false
+       | SOME w => bool_decide (shape_of value = shape_of w)
+       end) /\
+    (forall vk v0 value (s : state 64 nat),
+       panSem.set_kvar vk v0 value s =
+       match vk with Local => panSem.set_var v0 value s | Global => panSem.set_global v0 value s end) :=
+  let K := @kvar_defs2 64 nat 16 32 bool in
+  conj (proj1 (proj1 K)) (proj1 (proj1 (proj2 K))).
 
 (** ** Equations of [mrec h_prog] *)
 
@@ -1593,6 +1786,325 @@ Proof.
     end.
 Qed.
 End GeneralEquations.
+
+(** *** HOL's bundles of equations
+
+    The first three theorems keep their free type of answers; the others are
+    at the type ['a ptree]. *)
+
+Section EquationBundles.
+Context {a : N}.
+#[local] Abbreviation hprogX := (@h_prog a _).
+#[local] Abbreviation h_prog := (@h_prog a (ffi_outcome + list word8)).
+Implicit Types (p q : prog a) (s : bstate a).
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_simps" *)
+Theorem mrec_prog_simps : forall {X1 X2 X3 X4 X5 : Type},
+  (forall s x y,
+     (mrec hprogX (hprogX (Skip, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+     (mrec hprogX (hprogX (panLang.Break, s)) : itree (answer a) ev (X2 + (option (result a) * bstate a))) = Ret (inr (SOME Break, s)) /\
+     (mrec hprogX (hprogX (Tick, s)) : itree (answer a) ev (X3 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+     (mrec hprogX (hprogX (Annot x y, s)) : itree (answer a) ev (X4 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+     (mrec hprogX (hprogX (panLang.Continue, s)) : itree (answer a) ev (X5 + (option (result a) * bstate a))) = Ret (inr (SOME Continue, s))) /\
+  (forall e s,
+     (mrec hprogX (hprogX (panLang.Return e, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) =
+     Ret (inr (match eval s e with
+               | NONE => (SOME Error, s)
+               | SOME v0 =>
+                   if size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32
+                   then (SOME (Return v0), empty_locals s) else (SOME Error, s)
+               end))) /\
+  (forall eid e s,
+     (mrec hprogX (hprogX (Raise eid e, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) =
+     Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
+               | SOME sh, SOME v0 =>
+                   if andb (bool_decide (shape_of v0 = sh)) (size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32)
+                   then (SOME (Exception eid v0), empty_locals s) else (SOME Error, s)
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall x sh e p s,
+     mrec h_prog (h_prog (Dec x sh e p, s)) =
+     match eval s e with
+     | SOME v0 =>
+         if bool_decide (shape_of v0 = sh)
+         then Tau (itree_bind (mrec h_prog (h_prog (p, set_locals (locals s |+ (x, v0)) s)))
+                (fun r => Ret (inr (match r with
+                   | inl l => (SOME Error, s)
+                   | inr (res, s') => (res, set_locals (res_var (locals s') (x, FLOOKUP (locals s) x)) s')
+                   end))))
+         else Ret (inr (SOME Error, s))
+     | _ => Ret (inr (SOME Error, s))
+     end) /\
+  (forall vk x v0 s,
+     mrec h_prog (h_prog (Assign vk x v0, s)) =
+     match eval s v0 with
+     | SOME v0 => Ret (inr (if is_valid_value s vk x v0 then (NONE, set_kvar vk x v0 s) else (SOME Error, s)))
+     | _ => Ret (inr (SOME Error, s))
+     end) /\
+  (forall vname pop es s,
+     mrec h_prog (h_prog (Primitive vname pop es, s)) =
+     Ret (inr (match OPT_MMAP (eval s) es with
+               | SOME vs =>
+                   match pan_primop pop vs with
+                   | SOME value =>
+                       if is_valid_value s Local vname value then (NONE, set_var vname value s)
+                       else (SOME Error, s)
+                   | NONE => (SOME Error, s)
+                   end
+               | _ => (SOME Error, s)
+               end))) /\
+  (forall dst src s,
+     mrec h_prog (h_prog (Store dst src, s)) =
+     Ret (inr (match eval s dst, eval s src with
+               | NONE, v3 => (SOME Error, s)
+               | SOME (Val (Word ad)), NONE => (SOME Error, s)
+               | SOME (Val (Word ad)), SOME v0 =>
+                   match mem_stores ad (flatten v0) (memaddrs s) (memory s) with
+                   | NONE => (SOME Error, s)
+                   | SOME m => (NONE, set_memory m s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall dst src s,
+     mrec h_prog (h_prog (Store32 dst src, s)) =
+     Ret (inr (match eval s dst, eval s src with
+               | NONE, v3 => (SOME Error, s)
+               | SOME (Val (Word ad)), NONE => (SOME Error, s)
+               | SOME (Val (Word ad)), SOME (Val (Word v0)) =>
+                   match mem_store_32 (memory s) (memaddrs s) (be s) ad (w2w v0) with
+                   | NONE => (SOME Error, s)
+                   | SOME m => (NONE, set_memory m s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))) /\
+  (forall dst src s,
+     mrec h_prog (h_prog (StoreByte dst src, s)) =
+     Ret (inr (match eval s dst, eval s src with
+               | NONE, v3 => (SOME Error, s)
+               | SOME (Val (Word ad)), NONE => (SOME Error, s)
+               | SOME (Val (Word ad)), SOME (Val (Word v0)) =>
+                   match mem_store_byte (memory s) (memaddrs s) (be s) ad (w2w v0) with
+                   | NONE => (SOME Error, s)
+                   | SOME m => (NONE, set_memory m s)
+                   end
+               | _, _ => (SOME Error, s)
+               end))).
+Proof.
+  intros. exact (conj mrec_prog_triv (conj mrec_Return (conj mrec_Raise (conj mrec_Dec (conj mrec_Assign
+    (conj mrec_Primitive (conj mrec_Store (conj mrec_Store32 mrec_StoreByte)))))))).
+Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_nonrec" *)
+Theorem mrec_prog_nonrec : forall {X1 X2 X3 X4 X5 : Type},
+  ((forall s x y,
+      (mrec hprogX (hprogX (Skip, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+      (mrec hprogX (hprogX (panLang.Break, s)) : itree (answer a) ev (X2 + (option (result a) * bstate a))) = Ret (inr (SOME Break, s)) /\
+      (mrec hprogX (hprogX (Tick, s)) : itree (answer a) ev (X3 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+      (mrec hprogX (hprogX (Annot x y, s)) : itree (answer a) ev (X4 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+      (mrec hprogX (hprogX (panLang.Continue, s)) : itree (answer a) ev (X5 + (option (result a) * bstate a))) = Ret (inr (SOME Continue, s))) /\
+   (forall e s,
+      (mrec hprogX (hprogX (panLang.Return e, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) =
+      Ret (inr (match eval s e with
+                | NONE => (SOME Error, s)
+                | SOME v0 =>
+                    if size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32
+                    then (SOME (Return v0), empty_locals s) else (SOME Error, s)
+                end))) /\
+   (forall eid e s,
+      (mrec hprogX (hprogX (Raise eid e, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) =
+      Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
+                | SOME sh, SOME v0 =>
+                    if andb (bool_decide (shape_of v0 = sh)) (size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32)
+                    then (SOME (Exception eid v0), empty_locals s) else (SOME Error, s)
+                | _, _ => (SOME Error, s)
+                end))) /\
+   (forall x sh e p s,
+      mrec h_prog (h_prog (Dec x sh e p, s)) =
+      match eval s e with
+      | SOME v0 =>
+          if bool_decide (shape_of v0 = sh)
+          then Tau (itree_bind (mrec h_prog (h_prog (p, set_locals (locals s |+ (x, v0)) s)))
+                 (fun r => Ret (inr (match r with
+                    | inl l => (SOME Error, s)
+                    | inr (res, s') => (res, set_locals (res_var (locals s') (x, FLOOKUP (locals s) x)) s')
+                    end))))
+          else Ret (inr (SOME Error, s))
+      | _ => Ret (inr (SOME Error, s))
+      end) /\
+   (forall vk x v0 s,
+      mrec h_prog (h_prog (Assign vk x v0, s)) =
+      match eval s v0 with
+      | SOME v0 => Ret (inr (if is_valid_value s vk x v0 then (NONE, set_kvar vk x v0 s) else (SOME Error, s)))
+      | _ => Ret (inr (SOME Error, s))
+      end) /\
+   (forall vname pop es s,
+      mrec h_prog (h_prog (Primitive vname pop es, s)) =
+      Ret (inr (match OPT_MMAP (eval s) es with
+                | SOME vs =>
+                    match pan_primop pop vs with
+                    | SOME value =>
+                        if is_valid_value s Local vname value then (NONE, set_var vname value s)
+                        else (SOME Error, s)
+                    | NONE => (SOME Error, s)
+                    end
+                | _ => (SOME Error, s)
+                end))) /\
+   (forall dst src s,
+      mrec h_prog (h_prog (Store dst src, s)) =
+      Ret (inr (match eval s dst, eval s src with
+                | NONE, v3 => (SOME Error, s)
+                | SOME (Val (Word ad)), NONE => (SOME Error, s)
+                | SOME (Val (Word ad)), SOME v0 =>
+                    match mem_stores ad (flatten v0) (memaddrs s) (memory s) with
+                    | NONE => (SOME Error, s)
+                    | SOME m => (NONE, set_memory m s)
+                    end
+                | _, _ => (SOME Error, s)
+                end))) /\
+   (forall dst src s,
+      mrec h_prog (h_prog (Store32 dst src, s)) =
+      Ret (inr (match eval s dst, eval s src with
+                | NONE, v3 => (SOME Error, s)
+                | SOME (Val (Word ad)), NONE => (SOME Error, s)
+                | SOME (Val (Word ad)), SOME (Val (Word v0)) =>
+                    match mem_store_32 (memory s) (memaddrs s) (be s) ad (w2w v0) with
+                    | NONE => (SOME Error, s)
+                    | SOME m => (NONE, set_memory m s)
+                    end
+                | _, _ => (SOME Error, s)
+                end))) /\
+   (forall dst src s,
+      mrec h_prog (h_prog (StoreByte dst src, s)) =
+      Ret (inr (match eval s dst, eval s src with
+                | NONE, v3 => (SOME Error, s)
+                | SOME (Val (Word ad)), NONE => (SOME Error, s)
+                | SOME (Val (Word ad)), SOME (Val (Word v0)) =>
+                    match mem_store_byte (memory s) (memaddrs s) (be s) ad (w2w v0) with
+                    | NONE => (SOME Error, s)
+                    | SOME m => (NONE, set_memory m s)
+                    end
+                | _, _ => (SOME Error, s)
+                end)))) /\
+  (forall op addr e s,
+     mrec h_prog (h_prog (ShMemStore op addr e, s)) =
+     match eval s addr, eval s e with
+     | SOME (Val (Word ad)), SOME (Val (Word w)) =>
+         if nb_op op =? 0 then
+           if classical_dec (ad IN sh_memaddrs s) then
+             Vis (SharedMem MappedWrite, ([n2w 0], word_to_bytes w false ++ word_to_bytes ad false))
+               (fun res => Tau (mrec h_prog (Ret (inr
+                  (match res with
+                   | inl (inl outcome) =>
+                       (SOME (FinalFFI (Final_event (SharedMem MappedWrite) [n2w 0]
+                          (word_to_bytes w false ++ word_to_bytes ad false) outcome)), s)
+                   | inl (inr new_bytes) =>
+                       if LENGTH new_bytes =? 2 * (dimindex a DIV 8) then (NONE, s)
+                       else
+                         (SOME (FinalFFI (Final_event (SharedMem MappedWrite) [n2w 0]
+                            (word_to_bytes w false ++ word_to_bytes ad false) FFI_failed)), s)
+                   | inr _ => (SOME Error, s)
+                   end)))))
+           else Ret (inr (SOME Error, s))
+         else if classical_dec (byte_align ad IN sh_memaddrs s) then
+           Vis (SharedMem MappedWrite, ([n2w (nb_op op)], TAKE (nb_op op) (word_to_bytes w false) ++ word_to_bytes ad false))
+             (fun res => Tau (mrec h_prog (Ret (inr
+                (match res with
+                 | inl (inl outcome) =>
+                     (SOME (FinalFFI (Final_event (SharedMem MappedWrite) [n2w (nb_op op)]
+                        (TAKE (nb_op op) (word_to_bytes w false) ++ word_to_bytes ad false) outcome)), s)
+                 | inl (inr new_bytes) =>
+                     if LENGTH new_bytes =? LENGTH (TAKE (nb_op op) (word_to_bytes w false)) + dimindex a DIV 8
+                     then (NONE, s)
+                     else
+                       (SOME (FinalFFI (Final_event (SharedMem MappedWrite) [n2w (nb_op op)]
+                          (TAKE (nb_op op) (word_to_bytes w false) ++ word_to_bytes ad false) FFI_failed)), s)
+                 | inr v1 => (SOME Error, s)
+                 end)))))
+         else Ret (inr (SOME Error, s))
+     | _, _ => Ret (inr (SOME Error, s))
+     end) /\
+  (forall op vk v0 addr s,
+     mrec h_prog (h_prog (ShMemLoad op vk v0 addr, s)) =
+     match eval s addr, lookup_kvar vk v0 s with
+     | SOME (Val (Word ad)), SOME (Val _) =>
+         if nb_op op =? 0 then
+           if classical_dec (ad IN sh_memaddrs s) then
+             Vis (SharedMem MappedRead, ([n2w 0], word_to_bytes ad false))
+               (fun res => Tau (mrec h_prog (Ret (inr
+                  (match res with
+                   | inl (inl outcome) =>
+                       (SOME (FinalFFI (Final_event (SharedMem MappedRead) [n2w 0] (word_to_bytes ad false) outcome)),
+                        empty_locals s)
+                   | inl (inr new_bytes) =>
+                       if LENGTH new_bytes =? dimindex a DIV 8 then
+                         (NONE, set_kvar vk v0 (ValWord (word_of_bytes false (n2w 0) new_bytes)) s)
+                       else
+                         (SOME (FinalFFI (Final_event (SharedMem MappedRead) [n2w 0] (word_to_bytes ad false) FFI_failed)),
+                          empty_locals s)
+                   | inr _ => (SOME Error, s)
+                   end)))))
+           else Ret (inr (SOME Error, s))
+         else if classical_dec (byte_align ad IN sh_memaddrs s) then
+           Vis (SharedMem MappedRead, ([n2w (nb_op op)], word_to_bytes ad false))
+             (fun res => Tau (mrec h_prog (Ret (inr
+                (match res with
+                 | inl (inl outcome) =>
+                     (SOME (FinalFFI (Final_event (SharedMem MappedRead) [n2w (nb_op op)] (word_to_bytes ad false) outcome)),
+                      empty_locals s)
+                 | inl (inr new_bytes) =>
+                     if LENGTH new_bytes =? dimindex a DIV 8 then
+                       (NONE, set_kvar vk v0 (ValWord (word_of_bytes false (n2w 0) new_bytes)) s)
+                     else
+                       (SOME (FinalFFI (Final_event (SharedMem MappedRead) [n2w (nb_op op)] (word_to_bytes ad false) FFI_failed)),
+                        empty_locals s)
+                 | inr _ => (SOME Error, s)
+                 end)))))
+         else Ret (inr (SOME Error, s))
+     | _, _ => Ret (inr (SOME Error, s))
+     end) /\
+  (forall p q s,
+     mrec h_prog (h_prog (Seq p q, s)) =
+     Tau (itree_bind (mrec h_prog (h_prog (p, s)))
+       (fun x => match x with
+          | inl l => Ret (inr (SOME Error, s))
+          | inr (NONE, s') =>
+              Tau (itree_bind (mrec h_prog (h_prog (q, s')))
+                (fun x => Ret (inr (match x with
+                   | inl v => (SOME Error, s)
+                   | inr (res, s') => (res, s')
+                   end))))
+          | inr (SOME res, s') => Ret (inr (SOME res, s'))
+          end))) /\
+  (forall typ fname aexps s,
+     mrec h_prog (h_prog (Call typ fname aexps, s)) =
+     match OPT_MMAP (eval s) aexps with
+     | NONE => Ret (inr (SOME Error, s))
+     | SOME args =>
+         match lookup_code (code s) fname args with
+         | NONE => Ret (inr (SOME Error, s))
+         | SOME (q, (r, rsh)) =>
+             Tau (itree_bind (mrec h_prog (h_prog (q, set_locals r s)))
+                    (fun x => mrec h_prog (h_handle_call_ret typ rsh s x)))
+         end
+     end) /\
+  (forall rt sh fname aexps prog0 s,
+     mrec h_prog (h_prog (DecCall rt sh fname aexps prog0, s)) =
+     match OPT_MMAP (eval s) aexps with
+     | NONE => Ret (inr (SOME Error, s))
+     | SOME args =>
+         match lookup_code (code s) fname args with
+         | NONE => Ret (inr (SOME Error, s))
+         | SOME (q, (r, rsh)) =>
+             Tau (itree_bind (mrec h_prog (h_prog (q, set_locals r s)))
+                    (fun x => mrec h_prog (h_handle_deccall_ret rt sh prog0 rsh s x)))
+         end
+     end).
+Proof.
+  intros. exact (conj mrec_prog_simps (conj mrec_ShMemStore (conj mrec_ShMemLoad (conj mrec_Seq
+    (conj mrec_Call mrec_DecCall))))).
+Qed.
+
+End EquationBundles.
 
 (** ** Results and loops *)
 

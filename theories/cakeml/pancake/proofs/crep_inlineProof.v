@@ -30,9 +30,8 @@
       [crepProps.every_exp] takes a [bool]-valued predicate.
     - HOL's tuples [(name, params, body)] are [(name, (params, body))].
 
-    Not ported: [unreach_elim_prog_size] (about HOL's generated [prog_size],
-    which has no Rocq counterpart); its uses are replaced by the Galette-only
-    [unreach_elim_psize] on [crepSem.psize].
+    Where HOL uses [unreach_elim_prog_size], the Galette-only
+    [unreach_elim_psize] on [crepSem.psize] is used.
 
     Proof method: HOL's [recInduct evaluate_ind] is well-founded induction on
     [eval_lt], as in [crepProps]; HOL's tactic proofs are not followed
@@ -455,7 +454,7 @@ Proof. split; [repeat split|reflexivity]. Qed.
 Lemma ext_res_nc X r s' t' : cres r = false -> state_rel s' t' -> ext_res X r s' t'.
 Proof. intros Hc Hs; split; [exact Hs|congruence]. Qed.
 
-Lemma sh_mem_op_FUNION op v (addr : word a) s X r s' :
+Lemma sh_mem_op_FUNION op v (addr : word a) s X (r : option (result a)) s' :
   sh_mem_op op v addr s = (r, s') -> r <> SOME Error ->
   exists t', sh_mem_op op v addr (set_locals (FUNION (locals s) X) s) = (r, t') /\ ext_res X r s' t'.
 Proof.
@@ -864,7 +863,7 @@ Proof. intros n a0 v Hv H. apply genlist_less_than in H. lia. Qed.
 Theorem genlist_all_distinct : forall n a0, ALL_DISTINCT (GENLIST (fun x => a0 + SUC x) n).
 Proof. intros n a0. apply ALL_DISTINCT_GENLIST. intros m1 m2 (_ & _ & E). lia. Qed.
 
-Lemma sh_mem_op_res op v (ad : word a) s r s' :
+Lemma sh_mem_op_res op v (ad : word a) s (r : option (result a)) s' :
   sh_mem_op op v ad s = (r, s') -> r = NONE \/ r = SOME Error \/ exists f, r = SOME (FinalFFI f).
 Proof.
   intros H. destruct op; cbn [sh_mem_op] in H; unfold sh_mem_load, sh_mem_store in H;
@@ -1542,8 +1541,34 @@ Section Unreach.
 Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
-(** [unreach_elim] does not grow [psize] (Galette-only; HOL's
-    [unreach_elim_prog_size] is about the generated [prog_size]). *)
+(*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "unreach_elim_prog_size" *)
+Theorem unreach_elim_prog_size : forall {X} (p : prog a) q r (f : X -> N),
+  unreach_elim p = (q, r) -> crepLang.prog_size f q <= crepLang.prog_size f p.
+Proof.
+  intros X p q r f; revert q r.
+  induction p using cprog_nested_ind; intros q0 r0 Hq; cbn [unreach_elim] in Hq;
+    try (injection Hq as <- <-; apply N.le_refl).
+  - destruct (unreach_elim p) as [p' r'] eqn:E. injection Hq as <- <-. cbn [crepLang.prog_size].
+    specialize (IHp _ _ eq_refl). lia.
+  - destruct (unreach_elim p1) as [p1' r1] eqn:E1. specialize (IHp1 _ _ eq_refl).
+    destruct (decide (r1 <> None)).
+    + injection Hq as <- <-. cbn [crepLang.prog_size]. lia.
+    + destruct (unreach_elim p2) as [p2' r2] eqn:E2. specialize (IHp2 _ _ eq_refl).
+      injection Hq as <- <-. cbn [crepLang.prog_size]. lia.
+  - destruct (unreach_elim p1) as [p1' r1] eqn:E1, (unreach_elim p2) as [p2' r2] eqn:E2.
+    specialize (IHp1 _ _ eq_refl). specialize (IHp2 _ _ eq_refl).
+    injection Hq as <- <-. cbn [crepLang.prog_size]. lia.
+  - destruct (unreach_elim p) as [p' r'] eqn:E. injection Hq as <- <-. cbn [crepLang.prog_size].
+    specialize (IHp _ _ eq_refl). lia.
+  - destruct o as [[rts [[w hdl]|]]|]; [|injection Hq as <- <-; apply N.le_refl..].
+    destruct (unreach_elim hdl) as [h' rh] eqn:E. injection Hq as <- <-.
+    match goal with IH : forall rts0 w0 p0, _ -> _ |- _ =>
+      pose proof (IH _ _ _ eq_refl _ _ E) as Hh end.
+    cbn [crepLang.prog_size]. lia.
+Qed.
+
+(** [unreach_elim] does not grow [psize] (Galette-only; the termination
+    measure used here). *)
 Lemma unreach_elim_psize (p : prog a) : forall q r, unreach_elim p = (q, r) -> (psize q <= psize p)%nat.
 Proof.
   induction p using cprog_nested_ind; intros q0 r0 Hq; cbn [unreach_elim] in Hq;
@@ -2805,9 +2830,9 @@ Proof.
     unfold locals_strong_rel in H10; cbn in *; subst; reflexivity.
 Qed.
 
-Lemma sh_mem_op_set_code op v (addr : word a) c s :
-  sh_mem_op op v addr (set_code c s) =
-  (fst (sh_mem_op op v addr s), set_code c (snd (sh_mem_op op v addr s))).
+Lemma sh_mem_op_set_code {b : N} op v (addr : word a) c s :
+  sh_mem_op (b := b) op v addr (set_code c s) =
+  (fst (sh_mem_op (b := b) op v addr s), set_code c (snd (sh_mem_op (b := b) op v addr s))).
 Proof.
   destruct op; cbn [sh_mem_op]; unfold sh_mem_load, sh_mem_store; destruct s; cbn;
     repeat match goal with |- context [match ?x with _ => _ end] =>
