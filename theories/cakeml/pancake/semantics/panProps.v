@@ -120,7 +120,7 @@ Qed.
 
 Lemma eval_set_clock k s : eval (set_clock k s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
-Lemma eval_set_ffi f s : eval (set_ffi f s) = eval s.
+Lemma eval_set_ffi (f : ffi_state ffi_t) s : eval (set_ffi f s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
 Lemma eval_set_code c s : eval (set_code c s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
@@ -131,9 +131,11 @@ Lemma lookup_kvar_set_clock vk v0 k s : lookup_kvar vk v0 (set_clock k s) = look
 Proof. destruct vk; reflexivity. Qed.
 Lemma lookup_kvar_set_code vk v0 c s : lookup_kvar vk v0 (set_code c s) = lookup_kvar vk v0 s.
 Proof. destruct vk; reflexivity. Qed.
-Lemma is_valid_value_set_clock vk v0 k s : is_valid_value (set_clock k s) vk v0 = is_valid_value s vk v0.
+Lemma is_valid_value_set_clock {b : N} vk v0 k s :
+  is_valid_value (b := b) (set_clock k s) vk v0 = is_valid_value s vk v0.
 Proof. destruct vk; reflexivity. Qed.
-Lemma is_valid_value_set_code vk v0 c s : is_valid_value (set_code c s) vk v0 = is_valid_value s vk v0.
+Lemma is_valid_value_set_code {b : N} vk v0 c s :
+  is_valid_value (b := b) (set_code c s) vk v0 = is_valid_value s vk v0.
 Proof. destruct vk; reflexivity. Qed.
 
 Lemma set_clock_id s : set_clock (clock s) s = s.
@@ -351,9 +353,9 @@ Lemma evaluate_unfold (p : prog a) s :
   evaluate_body (fun p' s' => evaluate (p', s')) (fun p' s' => evaluate (p', s')) p s.
 Proof. apply evaluate_eqn. Qed.
 
-Lemma sh_mem_load_set_clock vk v0 addr nb k s :
-  sh_mem_load vk v0 addr nb (set_clock k s) =
-  (fst (sh_mem_load vk v0 addr nb s), set_clock k (snd (sh_mem_load vk v0 addr nb s))).
+Lemma sh_mem_load_set_clock {c : N} vk v0 addr nb k s :
+  sh_mem_load (c := c) vk v0 addr nb (set_clock k s) =
+  (fst (sh_mem_load vk v0 addr nb s), set_clock k (snd (sh_mem_load (c := c) vk v0 addr nb s))).
 Proof.
   unfold sh_mem_load; destruct s; cbn.
   repeat match goal with |- context [match ?x with _ => _ end] =>

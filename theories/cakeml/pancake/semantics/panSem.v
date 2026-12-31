@@ -108,7 +108,8 @@ Definition set_globals x (s : state a ffi_t) := mk_state s.(locals) x s.(structs
 Definition set_structs x (s : state a ffi_t) := mk_state s.(locals) s.(globals) x s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) s.(ffi) s.(base_addr) s.(top_addr).
 Definition set_memory x (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) x s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) s.(ffi) s.(base_addr) s.(top_addr).
 Definition set_clock x (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) x s.(be) s.(ffi) s.(base_addr) s.(top_addr).
-Definition set_ffi (x : ffi_state ffi_t) (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) x s.(base_addr) s.(top_addr).
+(** The new FFI state may have another type, as in HOL. *)
+Definition set_ffi {ffi_b : Type} (x : ffi_state ffi_b) (s : state a ffi_t) : state a ffi_b := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) x s.(base_addr) s.(top_addr).
 End Updates.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "result" *)
@@ -750,15 +751,15 @@ Definition empty_locals (s : state a ffi_t) : state a ffi_t := set_locals FEMPTY
 Definition dec_clock (s : state a ffi_t) : state a ffi_t := set_clock (clock s - 1) s.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "fix_clock_def" *)
-Definition fix_clock {R} (old_s : state a ffi_t) (p : R * state a ffi_t) : R * state a ffi_t :=
+Definition fix_clock {R} {b : N} {ffi_b : Type} (old_s : state a ffi_t) (p : R * state b ffi_b) : R * state b ffi_b :=
   let '(res, new_s) := p in
   (res, set_clock (if clock old_s <? clock new_s then clock old_s else clock new_s) new_s).
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "fix_clock_IMP_LESS_EQ" *)
-Theorem fix_clock_IMP_LESS_EQ : forall {R} (s : state a ffi_t) (x : R * state a ffi_t) res s1,
+Theorem fix_clock_IMP_LESS_EQ : forall {R} {b : N} {ffi_b : Type} (s : state a ffi_t) (x : R * state b ffi_b) res s1,
   fix_clock s x = (res, s1) -> (clock s1 <= clock s)%N.
 Proof.
-  intros R s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
+  intros R b ffi_b s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
   destruct (N.ltb_spec (clock s) (clock s')); lia.
 Qed.
 
@@ -777,7 +778,7 @@ Definition lookup_code {K Nm P R} `{EqDecision Nm}
   end.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_def" *)
-Definition is_valid_value (s : state a ffi_t) (vk : varkind) (v0 : varname) (value : v a) : bool :=
+Definition is_valid_value {b : N} (s : state a ffi_t) (vk : varkind) (v0 : varname) (value : v b) : bool :=
   match lookup_kvar vk v0 s with
   | SOME w => bool_decide (shape_of value = shape_of w)
   | NONE => false
@@ -795,8 +796,8 @@ Definition nb_op (op : opsize) : N :=
   match op with Op8 => 1 | Op16 => 2 | OpW => 0 | Op32 => 4 end.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "sh_mem_load_def" *)
-Definition sh_mem_load (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_load {c : N} (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result c) * state a ffi_t :=
   if (nb =? 0)%N then
     (if classical_dec (addr IN sh_memaddrs s) then
        match call_FFI (ffi s) (SharedMem MappedRead) [n2w nb] (word_to_bytes addr false) with
@@ -815,8 +816,8 @@ Definition sh_mem_load (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s
      else (SOME Error, s)).
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "sh_mem_store_def" *)
-Definition sh_mem_store {b} (w : word b) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_store {b c : N} (w : word b) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result c) * state a ffi_t :=
   if (nb =? 0)%N then
     (if classical_dec (addr IN sh_memaddrs s) then
        match call_FFI (ffi s) (SharedMem MappedWrite) [n2w nb]
@@ -1652,7 +1653,7 @@ Theorem kvar_simps : forall v0 value (s : state a ffi_t),
 Proof. repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_simps" *)
-Theorem is_valid_value_simps : forall (s : state a ffi_t) v0 value,
+Theorem is_valid_value_simps : forall {b : N} (s : state a ffi_t) v0 (value : v b),
   is_valid_value s Local v0 value =
     match FLOOKUP (locals s) v0 with
     | SOME w => bool_decide (shape_of value = shape_of w)
@@ -1666,7 +1667,7 @@ Theorem is_valid_value_simps : forall (s : state a ffi_t) v0 value,
 Proof. repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_simps2" *)
-Theorem is_valid_value_simps2 : forall (s : state a ffi_t) k ffi0 cd m vk v0 vl,
+Theorem is_valid_value_simps2 : forall {b : N} {ffi_b : Type} (s : state a ffi_t) k (ffi0 : ffi_state ffi_b) cd m vk v0 (vl : v b),
   is_valid_value (set_clock k s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_ffi ffi0 s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_code cd s) vk v0 vl = is_valid_value s vk v0 vl /\
@@ -1678,12 +1679,12 @@ Theorem is_valid_value_simps2 : forall (s : state a ffi_t) k ffi0 cd m vk v0 vl,
 Proof. intros; destruct vk; repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "kvar_defs" *)
-Theorem kvar_defs :
+Theorem kvar_defs : forall {b : N} {ffi_b : Type},
   (forall v0 value (s : state a ffi_t), set_var v0 value s = set_locals (locals s |+ (v0, value)) s) /\
   (forall v0 value (s : state a ffi_t), set_global v0 value s = set_globals (globals s |+ (v0, value)) s) /\
   (forall vk v0 value (s : state a ffi_t),
      set_kvar vk v0 value s = match vk with Local => set_var v0 value s | Global => set_global v0 value s end) /\
-  (forall (s : state a ffi_t) vk v0 value,
+  (forall (s : state a ffi_b) vk v0 (value : v b),
      is_valid_value s vk v0 value =
      match lookup_kvar vk v0 s with
      | SOME w => bool_decide (shape_of value = shape_of w)
@@ -1703,3 +1704,24 @@ Proof.
 Qed.
 
 End Semantics.
+
+(** Checks that these are as general as HOL's: the value and the state of
+    [is_valid_value], the two states of [fix_clock], and the result and the
+    state of [sh_mem_load] and [sh_mem_store], have unrelated types. *)
+Succeed Definition is_valid_value_64_32 (s : state 64 nat) vk x (value : v 32) : bool := is_valid_value s vk x value.
+Succeed Definition fix_clock_64_32 (s : state 64 nat) (p : bool * state 32 unit) : bool * state 32 unit := fix_clock s p.
+Succeed Definition sh_mem_load_64_32 vk x addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_load vk x addr nb s.
+Succeed Definition sh_mem_store_16_64_32 (w : word 16) addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_store w addr nb s.
+Succeed Definition set_ffi_nat_unit (g : ffi_state unit) (s : state 64 nat) : state 64 unit := set_ffi g s.
+(** The [is_valid_value] conjunct of [kvar_defs] has its own FFI type. *)
+Succeed Definition kvar_defs_nat_unit :
+    (forall v0 value (s : state 64 nat), set_var v0 value s = set_locals (locals s |+ (v0, value)) s) /\
+    (forall (s : state 64 unit) vk v0 (value : v 32),
+       is_valid_value s vk v0 value =
+       match lookup_kvar vk v0 s with
+       | SOME w => bool_decide (shape_of value = shape_of w)
+       | NONE => false
+       end) :=
+  conj (proj1 (@kvar_defs 64 nat 32 unit)) (proj1 (proj2 (proj2 (proj2 (@kvar_defs 64 nat 32 unit))))).

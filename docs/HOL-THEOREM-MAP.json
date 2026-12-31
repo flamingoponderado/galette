@@ -82095,7 +82095,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same",
+  "note": "reviewer: same; the new ffi may have another type, as in HOL",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_globalsProof.v",
   "rocq_name": "state_rel_change_ffi"
  },
@@ -82285,7 +82285,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "LFINITE_LAPPEND_EQ_NIL"
  },
@@ -82295,7 +82295,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "bounded_trace_eq"
  },
@@ -82305,7 +82305,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "div_imp_timeout"
  },
@@ -82315,7 +82315,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "div_no_trace_LNIL"
  },
@@ -82325,7 +82325,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_behaviour"
  },
@@ -82335,7 +82335,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_imp_nondiv"
  },
@@ -82345,7 +82345,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_invariant_oracle"
  },
@@ -82355,7 +82355,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_mrec_FUNPOW_Ret"
  },
@@ -82365,7 +82365,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_mrec_FUNPOW_Ret_io_events"
  },
@@ -82375,7 +82375,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_nondiv_trace_eq"
  },
@@ -82385,7 +82385,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "evaluate_to_itree"
  },
@@ -82395,7 +82395,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "explode_eq_implode"
  },
@@ -82405,7 +82405,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "itree_behaviour"
  },
@@ -82415,7 +82415,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "mrec_FUNPOW_Ret_evaluate"
  },
@@ -82425,7 +82425,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "mrec_Ret_evaluate"
  },
@@ -82435,7 +82435,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "mrec_Vis_no_trace_lemma"
  },
@@ -82445,7 +82445,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "mrec_Vis_nondiv_lemma"
  },
@@ -82455,7 +82455,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_evaluate"
  },
@@ -82465,7 +82465,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_evaluate'"
  },
@@ -82475,7 +82475,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_imp_evaluate"
  },
@@ -82485,7 +82485,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_imp_evaluate'"
  },
@@ -82495,7 +82495,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_not_timeout"
  },
@@ -82505,7 +82505,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "nondiv_timeout_add_clock"
  },
@@ -82515,7 +82515,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "not_less_opt_lemma"
  },
@@ -82525,7 +82525,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script; proof through evaluate_sim instead of HOL's induction",
+  "note": "reviewer: compared with pan_itreeEquivProofScript.sml; s with clock := k as set_clock k s, s.ffi.oracle/ffi_state as the prefixed field names, INL/INR as inl/inr; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_itreeEquivProof.v",
   "rocq_name": "timeout_div_LPREFIX"
  },
@@ -88535,7 +88535,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: result type generalised to any R (HOL polymorphic); num->N",
+  "note": "reviewer: result type generalised to any R (HOL polymorphic); num->N; the two states may have different types, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "fix_clock_IMP_LESS_EQ"
  },
@@ -88545,7 +88545,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: tupled pair arg; polymorphic result type",
+  "note": "reviewer: tupled pair arg; polymorphic result type; the two states may have different types, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "fix_clock"
  },
@@ -88595,7 +88595,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: bool with bool_decide for =",
+  "note": "reviewer: bool with bool_decide for =; value width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value"
  },
@@ -88605,7 +88605,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same conjuncts",
+  "note": "reviewer: same conjuncts; value width independent of the state's, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value_simps"
  },
@@ -88615,7 +88615,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers",
+  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers; value width independent of the state's, as in HOL; the new ffi may have another type, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value_simps2"
  },
@@ -88625,7 +88625,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs",
+  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs; is_valid_value conjunct at any value width and with its own FFI type, as in HOL's LIST_CONJ",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "kvar_defs"
  },
@@ -88855,7 +88855,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same both branches; nb num->N; with ffi via set_ffi outermost",
+  "note": "reviewer: same both branches; nb num->N; with ffi via set_ffi outermost; result width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "sh_mem_load"
  },
@@ -88865,7 +88865,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "coordinator: generalised to HOL's most general type",
+  "note": "coordinator: generalised to HOL's most general type; result width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "sh_mem_store"
  },
