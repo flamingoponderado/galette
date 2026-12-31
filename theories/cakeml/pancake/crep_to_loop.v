@@ -349,8 +349,8 @@ Definition comp_func {a : N} (target : architecture) (fs : fmap mlstring (N * N)
 Definition first_name : N := 64.
 
 (*! HOL "cakeml/pancake/crep_to_loopScript.sml" "make_funcs_def" *)
-Definition make_funcs {a : N} (prog : list (mlstring * (list N * crepLang.prog a)))
-    : fmap mlstring (N * N) :=
+Definition make_funcs {A B C} `{EqDecision A} (prog : list (A * (list B * C)))
+    : fmap A (N * N) :=
   let fnames := MAP FST prog in
   let fnums := GENLIST (fun n => n + first_name) (LENGTH prog) in
   let lens := MAP (fun x => LENGTH (FST (SND x))) prog in

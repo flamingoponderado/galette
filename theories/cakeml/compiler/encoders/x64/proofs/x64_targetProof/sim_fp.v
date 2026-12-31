@@ -1,8 +1,8 @@
 (** * [x64_targetProof], part 7: floating point (Galette-only)
 
     The real-valued IEEE operations are the unspecified stand-ins of
-    [machine_ieee.v]; both the ASM semantics and the x64 model refer to
-    them, so the proofs treat them as opaque functions, as HOL's do. *)
+    [machine_ieee.v].  These are distinct opaque constants, so the proofs
+    have to match the operation and its operands, as HOL's do. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -474,7 +474,7 @@ Proof.
   set (j3 := Zjcc (Z_P, n2w 4)) in *. set (j4 := Zset (k, (true, reg r))) in *.
   destruct (run_comisd (cF (core_of ms)) (cM (core_of ms)) (cR (core_of ms)) (word_add (cP (core_of ms)) (n2w (LENGTH (x64_encode j1))))
     (cX (core_of ms)) a b) as (F' & E1 & HCF & HPF & HZF).
-  set (q := fp64_compare _ _) in *.
+  clear Ei. set (q := fp64_compare _ _) in *.
   assert (Hne : codes (x64_ast i) <> []).
   { rewrite Ha, codes_cons. destruct (ra_comisd a b) as ((Hl & _) & _); try assumption. intros E.
     apply (f_equal LENGTH) in E. rewrite LENGTH_app in E. fold j1 in Hl. cbn [LENGTH] in E. lia. }

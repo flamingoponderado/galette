@@ -46,7 +46,9 @@ describes the x86-64 port.
   are not line-by-line translations of HOL's tactics. `x64_encoder_correct`
   covers floating-point instructions, but their arithmetic is an unspecified
   stand-in in Galette on both sides (see below), so for them it says only that
-  the machine applies the same operation to the same operands.
+  the machine applies the same operation to the same operands. Each operation
+  is an opaque constant of its own, so the proof cannot confuse two of them or
+  their operands; `machine_ieee.v` checks this when it is compiled.
 - **Bookkeeping.** `scripts/check-hol-refs.py --kernel` checks that every
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
@@ -96,7 +98,8 @@ the file header. The main groups are:
 - **Floating point.** HOL's `machine_ieee`/`binary_ieee` are not ported. The
   floating-point operations of word, stack and assembly semantics, and the
   floating-point instructions of the L3 RISC-V and x86-64 models
-  (`dfn'FADD_D`, `sse_binop64` and others), use `ARB` stand-ins for the IEEE-754 operations. Pancake never
+  (`dfn'FADD_D`, `sse_binop64` and others), use `ARB` stand-ins for the
+  IEEE-754 operations, one opaque constant per operation. Pancake never
   emits floating-point instructions, so the compiler and the top-level
   theorem do not depend on their values.
 - **Unspecified HOL values.** Where HOL leaves a value unspecified

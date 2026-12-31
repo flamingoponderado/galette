@@ -140,10 +140,10 @@ Theorem MAP_MAP2 : forall {A B C D} (f : C -> D) (g : A -> B -> C) xs ys,
 Proof. intros A B C D f g xs; induction xs as [|x xs IH]; intros [|y ys]; cbn; try reflexivity. f_equal; apply IH. Qed.
 
 (*! HOL "cakeml/pancake/pan_passesScript.sml" "make_funcs_MAP" *)
-Theorem make_funcs_MAP : forall (f : crepLang.prog a -> crepLang.prog a) xs,
+Theorem make_funcs_MAP : forall {A B C D} `{EqDecision A} (f : C -> D) (xs : list (A * (list B * C))),
   crep_to_loop.make_funcs (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs) = crep_to_loop.make_funcs xs.
 Proof.
-  intros f xs. unfold crep_to_loop.make_funcs. cbv zeta.
+  intros A B C D HA f xs. unfold crep_to_loop.make_funcs. cbv zeta.
   assert (E1 : MAP FST (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs) = MAP FST xs)
     by (rewrite map_map; apply map_ext; intros [n [ps e]]; reflexivity).
   assert (E2 : MAP (fun x => LENGTH (FST (SND x))) (MAP (fun '(n, (ps, e)) => (n, (ps, f e))) xs)
