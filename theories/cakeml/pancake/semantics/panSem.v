@@ -750,15 +750,15 @@ Definition empty_locals (s : state a ffi_t) : state a ffi_t := set_locals FEMPTY
 Definition dec_clock (s : state a ffi_t) : state a ffi_t := set_clock (clock s - 1) s.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "fix_clock_def" *)
-Definition fix_clock {R} (old_s : state a ffi_t) (p : R * state a ffi_t) : R * state a ffi_t :=
+Definition fix_clock {R} {b : N} {ffi_b : Type} (old_s : state a ffi_t) (p : R * state b ffi_b) : R * state b ffi_b :=
   let '(res, new_s) := p in
   (res, set_clock (if clock old_s <? clock new_s then clock old_s else clock new_s) new_s).
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "fix_clock_IMP_LESS_EQ" *)
-Theorem fix_clock_IMP_LESS_EQ : forall {R} (s : state a ffi_t) (x : R * state a ffi_t) res s1,
+Theorem fix_clock_IMP_LESS_EQ : forall {R} {b : N} {ffi_b : Type} (s : state a ffi_t) (x : R * state b ffi_b) res s1,
   fix_clock s x = (res, s1) -> (clock s1 <= clock s)%N.
 Proof.
-  intros R s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
+  intros R b ffi_b s [r s'] res s1 H; cbn in H; inversion H; subst; cbn.
   destruct (N.ltb_spec (clock s) (clock s')); lia.
 Qed.
 
@@ -1703,3 +1703,8 @@ Proof.
 Qed.
 
 End Semantics.
+
+(** Checks that these are as general as HOL's: the value and the state of
+    [is_valid_value], and the two states of [fix_clock], have unrelated types. *)
+Succeed Definition is_valid_value_64_32 (s : state 64 nat) vk x (value : v 32) : bool := is_valid_value s vk x value.
+Succeed Definition fix_clock_64_32 (s : state 64 nat) (p : bool * state 32 unit) : bool * state 32 unit := fix_clock s p.

@@ -88285,7 +88285,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: result type generalised to any R (HOL polymorphic); num->N",
+  "note": "reviewer: result type generalised to any R (HOL polymorphic); num->N; the two states may have different types, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "fix_clock_IMP_LESS_EQ"
  },
@@ -88295,7 +88295,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: tupled pair arg; polymorphic result type",
+  "note": "reviewer: tupled pair arg; polymorphic result type; the two states may have different types, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "fix_clock"
  },
@@ -88345,7 +88345,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: bool with bool_decide for =",
+  "note": "reviewer: bool with bool_decide for =; value width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value"
  },
@@ -88355,7 +88355,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same conjuncts",
+  "note": "reviewer: same conjuncts; value width independent of the state's, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value_simps"
  },
@@ -88365,7 +88365,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers",
+  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers; value width independent of the state's, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value_simps2"
  },
@@ -88375,7 +88375,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs",
+  "note": "reviewer: LIST_CONJ of set_var/set_global/set_kvar/is_valid_value/lookup_kvar defs; is_valid_value conjunct at any value width",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "kvar_defs"
  },
