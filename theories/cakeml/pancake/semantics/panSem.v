@@ -777,7 +777,7 @@ Definition lookup_code {K Nm P R} `{EqDecision Nm}
   end.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_def" *)
-Definition is_valid_value (s : state a ffi_t) (vk : varkind) (v0 : varname) (value : v a) : bool :=
+Definition is_valid_value {b : N} (s : state a ffi_t) (vk : varkind) (v0 : varname) (value : v b) : bool :=
   match lookup_kvar vk v0 s with
   | SOME w => bool_decide (shape_of value = shape_of w)
   | NONE => false
@@ -1652,7 +1652,7 @@ Theorem kvar_simps : forall v0 value (s : state a ffi_t),
 Proof. repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_simps" *)
-Theorem is_valid_value_simps : forall (s : state a ffi_t) v0 value,
+Theorem is_valid_value_simps : forall {b : N} (s : state a ffi_t) v0 (value : v b),
   is_valid_value s Local v0 value =
     match FLOOKUP (locals s) v0 with
     | SOME w => bool_decide (shape_of value = shape_of w)
@@ -1666,7 +1666,7 @@ Theorem is_valid_value_simps : forall (s : state a ffi_t) v0 value,
 Proof. repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_simps2" *)
-Theorem is_valid_value_simps2 : forall (s : state a ffi_t) k ffi0 cd m vk v0 vl,
+Theorem is_valid_value_simps2 : forall {b : N} (s : state a ffi_t) k ffi0 cd m vk v0 (vl : v b),
   is_valid_value (set_clock k s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_ffi ffi0 s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_code cd s) vk v0 vl = is_valid_value s vk v0 vl /\
@@ -1678,12 +1678,12 @@ Theorem is_valid_value_simps2 : forall (s : state a ffi_t) k ffi0 cd m vk v0 vl,
 Proof. intros; destruct vk; repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "kvar_defs" *)
-Theorem kvar_defs :
+Theorem kvar_defs : forall {b : N},
   (forall v0 value (s : state a ffi_t), set_var v0 value s = set_locals (locals s |+ (v0, value)) s) /\
   (forall v0 value (s : state a ffi_t), set_global v0 value s = set_globals (globals s |+ (v0, value)) s) /\
   (forall vk v0 value (s : state a ffi_t),
      set_kvar vk v0 value s = match vk with Local => set_var v0 value s | Global => set_global v0 value s end) /\
-  (forall (s : state a ffi_t) vk v0 value,
+  (forall (s : state a ffi_t) vk v0 (value : v b),
      is_valid_value s vk v0 value =
      match lookup_kvar vk v0 s with
      | SOME w => bool_decide (shape_of value = shape_of w)

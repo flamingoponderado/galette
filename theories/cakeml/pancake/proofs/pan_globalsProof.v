@@ -1106,7 +1106,7 @@ Proof.
   intros Hne H Hin. apply H, filter_In. split; [exact Hin|]. apply bool_decide_spec. intros ->; apply Hne; reflexivity.
 Qed.
 
-Lemma ivv_sz (s : state a ffi_t) z o vk x v0 :
+Lemma ivv_sz {b : N} (s : state a ffi_t) z o vk x (v0 : v b) :
   (vk = Local -> x <> z) ->
   is_valid_value (set_locals (res_var (locals s) (z, o)) s) vk x v0 = is_valid_value s vk x v0.
 Proof.
@@ -1413,7 +1413,7 @@ Proof. intros (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _). exact
 Lemma sr_sh_memaddrs ls ctxt s t : state_rel ls ctxt s t -> sh_memaddrs s = sh_memaddrs t.
 Proof. intros (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
 
-Lemma ivv_local_rel ctxt s t vn x :
+Lemma ivv_local_rel {b : N} ctxt s t vn (x : v b) :
   state_rel true ctxt s t -> is_valid_value t Local vn x = is_valid_value s Local vn x.
 Proof. intros Hr. unfold is_valid_value, lookup_kvar. rewrite (sr_locals _ _ _ Hr). reflexivity. Qed.
 

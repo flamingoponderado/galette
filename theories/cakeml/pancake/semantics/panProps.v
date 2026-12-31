@@ -131,9 +131,11 @@ Lemma lookup_kvar_set_clock vk v0 k s : lookup_kvar vk v0 (set_clock k s) = look
 Proof. destruct vk; reflexivity. Qed.
 Lemma lookup_kvar_set_code vk v0 c s : lookup_kvar vk v0 (set_code c s) = lookup_kvar vk v0 s.
 Proof. destruct vk; reflexivity. Qed.
-Lemma is_valid_value_set_clock vk v0 k s : is_valid_value (set_clock k s) vk v0 = is_valid_value s vk v0.
+Lemma is_valid_value_set_clock {b : N} vk v0 k s :
+  is_valid_value (b := b) (set_clock k s) vk v0 = is_valid_value s vk v0.
 Proof. destruct vk; reflexivity. Qed.
-Lemma is_valid_value_set_code vk v0 c s : is_valid_value (set_code c s) vk v0 = is_valid_value s vk v0.
+Lemma is_valid_value_set_code {b : N} vk v0 c s :
+  is_valid_value (b := b) (set_code c s) vk v0 = is_valid_value s vk v0.
 Proof. destruct vk; reflexivity. Qed.
 
 Lemma set_clock_id s : set_clock (clock s) s = s.
