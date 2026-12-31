@@ -1,10 +1,12 @@
-(** * HOL4 [While]: [LEAST]
+(** * HOL4 [While]: [WHILE] and [LEAST]
 
     HOL defines [LEAST P = WHILE ($~ o P) SUC 0], a loop whose value is
     unspecified when [P] holds nowhere.  Here [LEAST P] is chosen by Hilbert
-    choice as the least [n] with [P n]; it is not executable.  [WHILE] itself
-    is not ported, so [LEAST_DEF] is not tagged; HOL's characterising
-    theorems are.  HOL's binder [LEAST n. P n] is written [LEAST (fun n => P n)]. *)
+    choice as the least [n] with [P n]; it is not executable, and
+    [LEAST_DEF] is not tagged; HOL's characterising theorems are.  HOL
+    introduces [WHILE] by [new_specification]; here it is defined (as [ARB] if
+    the loop does not terminate) and the specification is the tagged theorem
+    [WHILE_thm].  HOL's binder [LEAST n. P n] is written [LEAST (fun n => P n)]. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -80,3 +82,29 @@ Proof. apply LEAST_unique; [exact I|intros m hm; lia]. Qed.
 (*! HOL "HOL/src/num/theories/WhileScript.sml" "LEAST_LESS_EQ" *)
 Theorem LEAST_LESS_EQ : forall y, LEAST (fun x => y <= x) = y.
 Proof. intros y; apply LEAST_unique; [lia|intros m hm h; lia]. Qed.
+
+(** ** [WHILE] *)
+
+Definition WHILE {A} `{Inhabited A} (P : A -> bool) (g : A -> A) (x : A) : A :=
+  if classical_dec (exists n, P (FUNPOW g n x) = false)
+  then FUNPOW g (LEAST (fun n => P (FUNPOW g n x) = false)) x else ARB.
+
+(*! HOL "HOL/src/num/theories/WhileScript.sml" "WHILE" *)
+Theorem WHILE_thm : forall {A} `{Inhabited A} (P : A -> bool) (g : A -> A) x,
+  WHILE P g x = if P x then WHILE P g (g x) else x.
+Proof.
+  intros A IA P g x. unfold WHILE. destruct (P x) eqn:Ex.
+  - assert (S : forall n, FUNPOW g (SUC n) x = FUNPOW g n (g x)) by (intros n; apply FUNPOW_SUC_r).
+    destruct (classical_dec (exists n, P (FUNPOW g n x) = false)) as [[n Hn]|H1];
+      destruct (classical_dec (exists n, P (FUNPOW g n (g x)) = false)) as [[m Hm]|H2]; [| | |reflexivity].
+    + destruct (LEAST_spec (fun n => P (FUNPOW g n (g x)) = false) m Hm) as [L1 L2].
+      rewrite (LEAST_unique (fun n => P (FUNPOW g n x) = false)
+                 (SUC (LEAST (fun n => P (FUNPOW g n (g x)) = false)))); [apply S|rewrite S; exact L1|].
+      intros k Hk. destruct k as [|k _] using N.peano_ind; [rewrite FUNPOW_0, Ex; discriminate|].
+      change (N.succ k) with (SUC k) in *. rewrite S. apply L2. lia.
+    + destruct H2. destruct n as [|n _] using N.peano_ind; [rewrite FUNPOW_0, Ex in Hn; discriminate|].
+      exists n. rewrite <- S. exact Hn.
+    + destruct H1. exists (SUC m). rewrite S. exact Hm.
+  - destruct (classical_dec _) as [_|H]; [|destruct H; exists 0; exact Ex].
+    rewrite (LEAST_unique _ 0); [reflexivity|exact Ex|intros m Hm; lia].
+Qed.
