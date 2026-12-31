@@ -1860,7 +1860,7 @@ Lemma convert_s_set_globals ctxt g s : convert_s ctxt (set_globals g s) = set_gl
 Proof. reflexivity. Qed.
 Lemma convert_s_set_memory ctxt m s : convert_s ctxt (set_memory m s) = set_memory m (convert_s ctxt s).
 Proof. reflexivity. Qed.
-Lemma convert_s_set_ffi ctxt f s : convert_s ctxt (set_ffi f s) = set_ffi f (convert_s ctxt s).
+Lemma convert_s_set_ffi ctxt (f : ffi_state ffi_t) s : convert_s ctxt (set_ffi f s) = set_ffi f (convert_s ctxt s).
 Proof. reflexivity. Qed.
 Lemma convert_s_set_clock ctxt k s : convert_s ctxt (set_clock k s) = set_clock k (convert_s ctxt s).
 Proof. reflexivity. Qed.

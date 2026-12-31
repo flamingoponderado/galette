@@ -120,7 +120,7 @@ Qed.
 
 Lemma eval_set_clock k s : eval (set_clock k s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
-Lemma eval_set_ffi f s : eval (set_ffi f s) = eval s.
+Lemma eval_set_ffi (f : ffi_state ffi_t) s : eval (set_ffi f s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
 Lemma eval_set_code c s : eval (set_code c s) = eval s.
 Proof. apply eval_state_cong; reflexivity. Qed.
@@ -353,9 +353,9 @@ Lemma evaluate_unfold (p : prog a) s :
   evaluate_body (fun p' s' => evaluate (p', s')) (fun p' s' => evaluate (p', s')) p s.
 Proof. apply evaluate_eqn. Qed.
 
-Lemma sh_mem_load_set_clock vk v0 addr nb k s :
-  sh_mem_load vk v0 addr nb (set_clock k s) =
-  (fst (sh_mem_load vk v0 addr nb s), set_clock k (snd (sh_mem_load vk v0 addr nb s))).
+Lemma sh_mem_load_set_clock {c : N} vk v0 addr nb k s :
+  sh_mem_load (c := c) vk v0 addr nb (set_clock k s) =
+  (fst (sh_mem_load vk v0 addr nb s), set_clock k (snd (sh_mem_load (c := c) vk v0 addr nb s))).
 Proof.
   unfold sh_mem_load; destruct s; cbn.
   repeat match goal with |- context [match ?x with _ => _ end] =>

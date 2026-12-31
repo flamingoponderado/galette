@@ -82095,7 +82095,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same",
+  "note": "reviewer: same; the new ffi may have another type, as in HOL",
   "rocq_path": "theories/cakeml/pancake/proofs/pan_globalsProof.v",
   "rocq_name": "state_rel_change_ffi"
  },
@@ -88365,7 +88365,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers; value width independent of the state's, as in HOL",
+  "note": "reviewer: same 8 conjuncts; with-updates via set_* helpers; value width independent of the state's, as in HOL; the new ffi may have another type, as in HOL",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "is_valid_value_simps2"
  },
@@ -88605,7 +88605,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: same both branches; nb num->N; with ffi via set_ffi outermost",
+  "note": "reviewer: same both branches; nb num->N; with ffi via set_ffi outermost; result width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "sh_mem_load"
  },
@@ -88615,7 +88615,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "coordinator: generalised to HOL's most general type",
+  "note": "coordinator: generalised to HOL's most general type; result width independent of the state's, as HOL infers",
   "rocq_path": "theories/cakeml/pancake/semantics/panSem.v",
   "rocq_name": "sh_mem_store"
  },

@@ -758,12 +758,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_change_ffi" *)
-Theorem state_rel_change_ffi : forall ls' ctxt s t x,
+Theorem state_rel_change_ffi : forall {ffi_b : Type} ls' ctxt s t (x : ffi_state ffi_b),
   state_rel ls' ctxt s t -> state_rel ls' ctxt (set_ffi x s) (set_ffi x t).
 Proof.
-  intros ls' ctxt s t x H; pose proof H as Hc;
-    destruct Hc as (_ & Hl & _ & _ & _ & Hck & _ & _ & _ & _ & _ & _ & _ & Hf & _).
-  sframe H; cbn; assumption.
+  intros ffi_b ls' ctxt s t x H. unfold state_rel in H |- *.
+  repeat match goal with K : _ /\ _ |- _ => destruct K end.
+  repeat match goal with |- _ /\ _ => split end; first [reflexivity|assumption].
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_memory_update" *)
@@ -1509,11 +1509,11 @@ Qed.
 
 Lemma sh_mem_load_rel vk vk' r r' addr nb s (T : state a ffi_t) :
   sh_memaddrs T = sh_memaddrs s -> ffi T = ffi s ->
-  (exists f, sh_mem_load vk r addr nb s = (SOME (FinalFFI f), empty_locals s) /\
-             sh_mem_load vk' r' addr nb T = (SOME (FinalFFI f), empty_locals T)) \/
-  (exists nf w, sh_mem_load vk r addr nb s = (NONE, set_ffi nf (set_kvar vk r (ValWord w) s)) /\
-                sh_mem_load vk' r' addr nb T = (NONE, set_ffi nf (set_kvar vk' r' (ValWord w) T))) \/
-  (sh_mem_load vk r addr nb s = (SOME Error, s) /\ sh_mem_load vk' r' addr nb T = (SOME Error, T)).
+  (exists f, sh_mem_load (c := a) vk r addr nb s = (SOME (FinalFFI f), empty_locals s) /\
+             sh_mem_load (c := a) vk' r' addr nb T = (SOME (FinalFFI f), empty_locals T)) \/
+  (exists nf w, sh_mem_load (c := a) vk r addr nb s = (NONE, set_ffi nf (set_kvar vk r (ValWord w) s)) /\
+                sh_mem_load (c := a) vk' r' addr nb T = (NONE, set_ffi nf (set_kvar vk' r' (ValWord w) T))) \/
+  (sh_mem_load (c := a) vk r addr nb s = (SOME Error, s) /\ sh_mem_load (c := a) vk' r' addr nb T = (SOME Error, T)).
 Proof.
   intros E1 E2. unfold sh_mem_load. rewrite E1, E2.
   destruct (nb =? 0);
@@ -1526,9 +1526,9 @@ Qed.
 
 Lemma sh_mem_store_rel {b} (w : word b) addr nb s (T : state a ffi_t) :
   sh_memaddrs T = sh_memaddrs s -> ffi T = ffi s ->
-  (exists f, sh_mem_store w addr nb s = (SOME (FinalFFI f), s) /\ sh_mem_store w addr nb T = (SOME (FinalFFI f), T)) \/
-  (exists nf, sh_mem_store w addr nb s = (NONE, set_ffi nf s) /\ sh_mem_store w addr nb T = (NONE, set_ffi nf T)) \/
-  (sh_mem_store w addr nb s = (SOME Error, s) /\ sh_mem_store w addr nb T = (SOME Error, T)).
+  (exists f, sh_mem_store (c := a) w addr nb s = (SOME (FinalFFI f), s) /\ sh_mem_store (c := a) w addr nb T = (SOME (FinalFFI f), T)) \/
+  (exists nf, sh_mem_store (c := a) w addr nb s = (NONE, set_ffi nf s) /\ sh_mem_store (c := a) w addr nb T = (NONE, set_ffi nf T)) \/
+  (sh_mem_store (c := a) w addr nb s = (SOME Error, s) /\ sh_mem_store (c := a) w addr nb T = (SOME Error, T)).
 Proof.
   intros E1 E2. unfold sh_mem_store. rewrite E1, E2.
   destruct (nb =? 0);
@@ -1772,7 +1772,7 @@ Proof.
 Qed.
 
 
-Lemma locals_sf f s : locals (set_ffi f s) = locals s. Proof. reflexivity. Qed.
+Lemma locals_sf (f : ffi_state ffi_t) s : locals (set_ffi f s) = locals s. Proof. reflexivity. Qed.
 Lemma locals_sv k x s : locals (set_var k x s) = locals s |+ (k, x). Proof. reflexivity. Qed.
 Lemma locals_sm m s : locals (set_memory m s) = locals s. Proof. reflexivity. Qed.
 Lemma locals_el s : locals (empty_locals s) = FEMPTY. Proof. reflexivity. Qed.

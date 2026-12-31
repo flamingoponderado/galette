@@ -108,7 +108,8 @@ Definition set_globals x (s : state a ffi_t) := mk_state s.(locals) x s.(structs
 Definition set_structs x (s : state a ffi_t) := mk_state s.(locals) s.(globals) x s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) s.(ffi) s.(base_addr) s.(top_addr).
 Definition set_memory x (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) x s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) s.(ffi) s.(base_addr) s.(top_addr).
 Definition set_clock x (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) x s.(be) s.(ffi) s.(base_addr) s.(top_addr).
-Definition set_ffi (x : ffi_state ffi_t) (s : state a ffi_t) := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) x s.(base_addr) s.(top_addr).
+(** The new FFI state may have another type, as in HOL. *)
+Definition set_ffi {ffi_b : Type} (x : ffi_state ffi_b) (s : state a ffi_t) : state a ffi_b := mk_state s.(locals) s.(globals) s.(structs) s.(code) s.(eshapes) s.(memory) s.(memaddrs) s.(sh_memaddrs) s.(clock) s.(be) x s.(base_addr) s.(top_addr).
 End Updates.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "result" *)
@@ -795,8 +796,8 @@ Definition nb_op (op : opsize) : N :=
   match op with Op8 => 1 | Op16 => 2 | OpW => 0 | Op32 => 4 end.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "sh_mem_load_def" *)
-Definition sh_mem_load (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_load {c : N} (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result c) * state a ffi_t :=
   if (nb =? 0)%N then
     (if classical_dec (addr IN sh_memaddrs s) then
        match call_FFI (ffi s) (SharedMem MappedRead) [n2w nb] (word_to_bytes addr false) with
@@ -815,8 +816,8 @@ Definition sh_mem_load (vk : varkind) (v0 : varname) (addr : word a) (nb : N) (s
      else (SOME Error, s)).
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "sh_mem_store_def" *)
-Definition sh_mem_store {b} (w : word b) (addr : word a) (nb : N) (s : state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition sh_mem_store {b c : N} (w : word b) (addr : word a) (nb : N) (s : state a ffi_t)
+    : option (result c) * state a ffi_t :=
   if (nb =? 0)%N then
     (if classical_dec (addr IN sh_memaddrs s) then
        match call_FFI (ffi s) (SharedMem MappedWrite) [n2w nb]
@@ -1666,7 +1667,7 @@ Theorem is_valid_value_simps : forall {b : N} (s : state a ffi_t) v0 (value : v 
 Proof. repeat split. Qed.
 
 (*! HOL "cakeml/pancake/semantics/panSemScript.sml" "is_valid_value_simps2" *)
-Theorem is_valid_value_simps2 : forall {b : N} (s : state a ffi_t) k ffi0 cd m vk v0 (vl : v b),
+Theorem is_valid_value_simps2 : forall {b : N} {ffi_b : Type} (s : state a ffi_t) k (ffi0 : ffi_state ffi_b) cd m vk v0 (vl : v b),
   is_valid_value (set_clock k s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_ffi ffi0 s) vk v0 vl = is_valid_value s vk v0 vl /\
   is_valid_value (set_code cd s) vk v0 vl = is_valid_value s vk v0 vl /\
@@ -1705,6 +1706,12 @@ Qed.
 End Semantics.
 
 (** Checks that these are as general as HOL's: the value and the state of
-    [is_valid_value], and the two states of [fix_clock], have unrelated types. *)
+    [is_valid_value], the two states of [fix_clock], and the result and the
+    state of [sh_mem_load] and [sh_mem_store], have unrelated types. *)
 Succeed Definition is_valid_value_64_32 (s : state 64 nat) vk x (value : v 32) : bool := is_valid_value s vk x value.
 Succeed Definition fix_clock_64_32 (s : state 64 nat) (p : bool * state 32 unit) : bool * state 32 unit := fix_clock s p.
+Succeed Definition sh_mem_load_64_32 vk x addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_load vk x addr nb s.
+Succeed Definition sh_mem_store_16_64_32 (w : word 16) addr nb (s : state 64 nat) : option (result 32) * state 64 nat :=
+  sh_mem_store w addr nb s.
+Succeed Definition set_ffi_nat_unit (g : ffi_state unit) (s : state 64 nat) : state 64 unit := set_ffi g s.
