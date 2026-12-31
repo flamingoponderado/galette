@@ -53,9 +53,9 @@ describes the x86-64 port.
   `(*! HOL ... *)` tag cites an existing HOL declaration, that no HOL
   declaration has two translations, that every tag has a manifest row, and
   that every tagged Rocq name exists in the compiled library.
-- **Review.** Every one of the 9,146 tagged declarations in
+- **Review.** Every one of the 9,264 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  8,892 are `reviewed_exact` and 254 are `documented_mismatch`. For the
+  9,010 are `reviewed_exact` and 254 are `documented_mismatch`. For the
   generated L3 x86-64 model, definitions without a case analysis were compared
   by script with the raw L3 source, and `x64_decode`, `encode` and
   `encode_sse` by evaluating about 12,000 inputs in HOL and in Rocq; the notes

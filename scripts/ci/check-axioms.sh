@@ -11,6 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 cat > "$tmp/axioms.v" <<'V'
 From Galette.cakeml.pancake.proofs Require pan_to_targetProof.
 From Galette.cakeml.pancake.proofs Require pan_itreeEquivProof.
+From Galette.cakeml.compiler.backend.semantics Require target_itreeEquiv.
 From Galette.cakeml.compiler.encoders.riscv.proofs Require riscv_targetProof.
 From Galette.cakeml.compiler.encoders.arm8.proofs Require arm8_targetProof.
 From Galette.cakeml.compiler.encoders.x64.proofs Require x64_targetProof.
@@ -19,6 +20,7 @@ Print Assumptions riscv_targetProof.riscv_encoder_correct.
 Print Assumptions arm8_targetProof.arm8_encoder_correct.
 Print Assumptions x64_targetProof.x64_encoder_correct.
 Print Assumptions pan_itreeEquivProof.evaluate_to_itree.
+Print Assumptions target_itreeEquiv.itree_machine_semantics.
 V
 sort > "$tmp/allowed" <<'A'
 classic
@@ -29,9 +31,9 @@ propositional_extensionality
 A
 
 rocq c -R _build/default/theories Galette "$tmp/axioms.v" > "$tmp/out"
-if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 5 ]; then
+if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 6 ]; then
   cat "$tmp/out"
-  echo "error: expected the assumptions of 5 theorems"
+  echo "error: expected the assumptions of 6 theorems"
   exit 1
 fi
 # An assumption is printed at the start of a line, its type after a colon.

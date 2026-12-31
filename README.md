@@ -252,9 +252,20 @@ agrees with `panSem`: `evaluate_to_itree` in
 [`pan_itreeEquivProof.v`](theories/cakeml/pancake/proofs/pan_itreeEquivProof.v)
 (`pan_itreeEquivProofScript`), checked by `scripts/ci/check-axioms.sh`.
 
-**Review: complete for all tagged declarations.** All 9,146 tags in
+At the other end, the target machine's code also has an interaction tree,
+`machine_sem_itree` in
+[`target_itreeSem.v`](theories/cakeml/compiler/backend/semantics/target_itreeSem.v)
+(`target_itreeSemScript`). `itree_machine_semantics` in
+[`target_itreeEquiv.v`](theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v)
+(`target_itreeEquivScript`), also checked for axioms, says that the traces of
+this tree are exactly the behaviours of `machine_sem`, which the compiler
+correctness theorem speaks about. A theorem that relates the two trees
+directly is not stated; CakeML has one for its ML source language, not for
+Pancake.
+
+**Review: complete for all tagged declarations.** All 9,264 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 8,892 are `reviewed_exact`, 254 are
+line by line with HOL: 9,010 are `reviewed_exact`, 254 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers. The
 generated x86-64 model was compared partly by script and by evaluation against

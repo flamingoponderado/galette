@@ -10390,6 +10390,436 @@
   "rocq_name": "unique_lprefix_lub"
  },
  {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Div_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Div"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Div_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Div_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Ret_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Ret_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Ret_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Ret"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Ret_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Ret_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Ret_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Ret_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Vis_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Vis_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Vis_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Vis_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Vis_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Vis_rep_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "Vis_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE",
+  "hol_line": 282,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_CASE"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE",
+  "hol_line": 290,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_CASE_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_cong",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_CASE_cong"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_elim",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_CASE_elim"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_CASE_eq"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_abs_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_abs_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_all_distinct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_all_distinct"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_bisimulation",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_bisimulation"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_cases",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_cases"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_distinct",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_distinct"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el",
+  "hol_line": 40,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_el"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 469,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_el_at"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 476,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_el_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_eqv",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_el_eqv"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_next",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_next"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_11",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_11"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_err_path",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_abs_itree_unfold_err_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_path",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_abs_itree_unfold_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Div",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_ok_Div"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Ret",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_ok_Ret"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_ok_Vis"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_ok"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_itree_rep",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_rep_ok_itree_rep"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 356,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 374,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_err",
+  "hol_line": 417,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold_err"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_err",
+  "hol_line": 440,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold_err_thm"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_err_path_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold_err_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_path_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "itree_unfold_path"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "path_ok_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "path_ok"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "rep_exists",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "rep_exists"
+ },
+ {
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "type_inhabited",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itreeScript.sml; itree as the subtype of itree_rep with itree_rep_ok, Inhabited for ARB, type arguments (answers, events, results) explicit, sums and options as Rocq's, functions composed pointwise; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/HOL/src/coalgebras/itree.v",
+  "rocq_name": "type_inhabited"
+ },
+ {
   "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
   "hol_name": "FUNPOW_Ret_spin_F",
   "hol_line": null,
@@ -63950,6 +64380,646 @@
   "rocq_name": "target_configured"
  },
  {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_error",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_evaluate_error"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_halt_rel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_evaluate_halt_rel"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_timeout",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_evaluate_timeout"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_1_ffi_evaluate",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_to'_1_ffi_evaluate"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_error",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_to'_evaluate'_error"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_halt_rel",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_to'_evaluate'_halt_rel"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_timeout",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "eval_to'_evaluate'_timeout"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_0",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_0"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_changed",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_1_ffi_changed"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_changed_eval_to'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_1_ffi_changed_eval_to'"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_failed",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_1_ffi_failed"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_failed_eval_to'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_1_ffi_failed_eval_to'"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_unchanged",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_1_ffi_unchanged"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_add"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_add_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_clock",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_add_clock"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_agree",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_agree"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_def"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_io_events_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_io_events_mono"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_min",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_min"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_remove_clock",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_remove_clock"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_step"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_step_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_diverge",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_trace_prefix_diverge"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_io_events",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate'_trace_prefix_io_events"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate_evaluate'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "evaluate_evaluate'"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_alt_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "halt_rel_alt_def"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "halt_rel"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_imps",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "halt_rel_imps"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "itree_machine_semantics",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "itree_machine_semantics"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "lprefix_chain_evaluate'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "lprefix_chain_evaluate'"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "mk_ffi_I",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "mk_ffi_I"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_evaluate'_io_events",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_evaluate'_io_events"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_error",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_error"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_error_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_error_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_ffi_error",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_ffi_error"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_ffi_error_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_ffi_error_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_halt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_halt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_halt_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeEquivScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem, s.ffi fields as the prefixed names; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeEquiv.v",
+  "rocq_name": "trace_prefix_machine_halt_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "Sh_not_Ext",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "Sh_not_Ext"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_alt_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_alt_def"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_prefix",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_prefix"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_0",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_0"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_1_Vis",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_1_Vis"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_Ret_FinalFFI",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_Ret_FinalFFI"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_add"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_add_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_clock",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_add_clock"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_agree",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_agree"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_def"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_min",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_min"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_remove_clock",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_remove_clock"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_step"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step_alt",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to'_step_alt"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to_eval_to'",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "eval_to_eval_to'"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "machine_sem_itree_thm"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree_eq",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "machine_sem_itree_eq"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "not_Sh_Ext",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "not_Sh_Ext"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "trace_prefix_machine_sem_itree",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreePropsScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeProps.v",
+  "rocq_name": "trace_prefix_machine_sem_itree"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeSemScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeSem.v",
+  "rocq_name": "eval"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_to_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeSemScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeSem.v",
+  "rocq_name": "eval_to_def"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "machine_sem_itree_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeSemScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeSem.v",
+  "rocq_name": "machine_sem_itree"
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "result",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with target_itreeSemScript.sml; right-nested tuples, mc with f := v as set_f v mc, classical conditions as in targetSem; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/compiler/backend/semantics/target_itreeSem.v",
+  "rocq_name": "result"
+ },
+ {
   "hol_path": "cakeml/compiler/backend/semantics/wordConvsScript.sml",
   "hol_name": "call_arg_convention_def",
   "hol_line": null,
@@ -90780,6 +91850,66 @@
   "rocq_name": "trace_prefix_simps"
  },
  {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "lprefix_chain_trace_prefix",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "lprefix_chain_trace_prefix"
+ },
+ {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_Div",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "trace_prefix_Div"
+ },
+ {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_NONE_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "trace_prefix_NONE_mono"
+ },
+ {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_SOME_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "trace_prefix_SOME_mono"
+ },
+ {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "trace_prefix_def"
+ },
+ {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_prefix",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with itree_semanticsPropsScript.sml; right-nested tuples, INL/INR as inl/inr, set comprehension as a predicate; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/alt_semantics/proofs/itree_semanticsProps.v",
+  "rocq_name": "trace_prefix_prefix"
+ },
+ {
   "hol_path": "cakeml/semantics/astScript.sml",
   "hol_name": "conN",
   "hol_line": null,
@@ -91128,6 +92258,56 @@
   "note": "reviewer: exists n conf bytes t, call_FFI s1 n conf bytes = FFI_return s2 t.",
   "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
   "rocq_name": "call_FFI_rel"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+  "hol_name": "call_FFI_rel_io_events_mono",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with evaluatePropsScript.sml; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
+  "rocq_name": "call_FFI_rel_io_events_mono"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+  "hol_name": "io_events_mono_antisym",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with evaluatePropsScript.sml; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
+  "rocq_name": "io_events_mono_antisym"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+  "hol_name": "io_events_mono_def",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with evaluatePropsScript.sml; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
+  "rocq_name": "io_events_mono"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+  "hol_name": "io_events_mono_refl",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with evaluatePropsScript.sml; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
+  "rocq_name": "io_events_mono_refl"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+  "hol_name": "io_events_mono_trans",
+  "hol_line": null,
+  "case": null,
+  "status": "reviewed_exact",
+  "note": "reviewer: compared with evaluatePropsScript.sml; type compared with the one HOL infers for the original script",
+  "rocq_path": "theories/cakeml/semantics/proofs/evaluateProps.v",
+  "rocq_name": "io_events_mono_trans"
  },
  {
   "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
