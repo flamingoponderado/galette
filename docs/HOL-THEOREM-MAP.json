@@ -89905,7 +89905,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_handle_call_ret"
  },
@@ -89915,7 +89915,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_handle_deccall_ret"
  },
@@ -89925,7 +89925,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_assign"
  },
@@ -89935,7 +89935,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_call"
  },
@@ -89945,7 +89945,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_cond"
  },
@@ -89955,7 +89955,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_dec"
  },
@@ -89965,7 +89965,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_deccall"
  },
@@ -89975,7 +89975,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog"
  },
@@ -89985,7 +89985,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_ext_call"
  },
@@ -89995,7 +89995,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_primitive"
  },
@@ -90005,7 +90005,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_raise"
  },
@@ -90015,7 +90015,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_return"
  },
@@ -90025,7 +90025,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_seq"
  },
@@ -90035,7 +90035,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_sh_mem_load"
  },
@@ -90045,7 +90045,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_sh_mem_store"
  },
@@ -90055,7 +90055,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_store_32"
  },
@@ -90065,7 +90065,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_store_byte"
  },
@@ -90075,7 +90075,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_store"
  },
@@ -90085,7 +90085,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "h_prog_while"
  },
@@ -90095,7 +90095,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "is_valid_value"
  },
@@ -90205,7 +90205,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_ExtCall"
  },
@@ -90245,7 +90245,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_Raise"
  },
@@ -90255,7 +90255,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_Ret_INR"
  },
@@ -90265,7 +90265,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_Return"
  },
@@ -90375,7 +90375,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_h_handle_call_ret_lemma"
  },
@@ -90385,7 +90385,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_h_handle_deccall_ret_lemma"
  },
@@ -90395,7 +90395,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables",
+  "note": "reviewer: compared with pan_itreeSemScript.sml; HOL's INL/INR as inl/inr, s with f := v as set_f, set membership and equality tests through classical_dec/bool_decide, function composition written pointwise; same case order, conclusions and type variables; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/pancake/semantics/pan_itreeSem.v",
   "rocq_name": "mrec_prog_triv"
  },

@@ -258,7 +258,8 @@ Proof.
       destruct n as [|n _] using N.peano_ind; [apply (HM (SUC 0)); [lia|]; apply HT|change (N.succ n) with (SUC n) in *; apply HT].
       + apply HB. intros x fs m r L K. replace m with 0 in K by lia. revert K.
         destruct x as [l|[[[]|] s']]; intros K; try exact (HR 0 _ fs 0 r (N.le_refl 0) K);
-          rewrite ltree_Tau, FUNPOW_0 in K; destruct (Ret_ne_Tau _ _ (eq_sym K)).
+          pose proof (eq_trans (eq_sym (ltree_Tau fs _)) K) as K1; rewrite FUNPOW_0 in K1;
+          destruct (Ret_ne_Tau _ _ (eq_sym K1)).
       + apply HB. intros [l|[[[]|] s']]; try apply HR; apply (HM (SUC n)); try lia; apply HT, IH; lia. }
   intros fs p s n r. exact (H n p s fs n r (N.le_refl n)).
 Qed.

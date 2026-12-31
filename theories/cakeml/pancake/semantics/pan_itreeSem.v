@@ -18,8 +18,10 @@
       [kvar_defs2], [h_prog_simple_defs], [mrec_prog_simps] and
       [mrec_prog_nonrec] are ML bundles of theorems for the simplifier and
       are not ported.
-    - [trace_prefix0] and [ltree] are as general in the types of answers and
-      events as HOL's. *)
+    - Definitions have HOL's inferred types: the handlers are general in the
+      types of the programs, answers, events and results that they do not
+      use, [is_valid_value] in the width of the value, and [trace_prefix0]
+      and [ltree] in the types of answers and events. *)
 
 From Galette Require Import Base Classical.
 From Galette.HOL.src.num.theories Require Import arithmetic While.
@@ -91,7 +93,7 @@ Definition lookup_kvar (vk : varkind) (v0 : varname) (s : bstate a) : option (v 
   match vk with Local => FLOOKUP (locals s) v0 | Global => FLOOKUP (globals s) v0 end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "is_valid_value_def" *)
-Definition is_valid_value (s : bstate a) (vk : varkind) (v0 : varname) (value : v a) : bool :=
+Definition is_valid_value {b : N} (s : bstate a) (vk : varkind) (v0 : varname) (value : v b) : bool :=
   match lookup_kvar vk v0 s with
   | SOME w => bool_decide (shape_of value = shape_of w)
   | NONE => false
@@ -393,16 +395,20 @@ Qed.
 (** Answers to events: the environment's (left) or a result (right). *)
 Definition answer (a : N) : Type :=
   ((ffi_outcome + list word8) + (option (result a) * bstate a))%type.
-Definition htree (a : N) : Type := itree (answer a) ((prog a * bstate a) + ev) (answer a).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ptree" *)
 Definition ptree (a : N) : Type := itree (answer a) ev (answer a).
 
+(** The types of the handlers are HOL's inferred ones.  A handler that only
+    passes a program on takes any type [P] for it, and the parts of its
+    answers, events and results that it does not use are arbitrary ([L], [E],
+    [X]).  [h_prog] combines them at one type of answers and events. *)
 Section Handlers.
 Context {a : N}.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_dec_def" *)
-Definition h_prog_dec (vname : varname) (sh : shape) (e : exp a) (p : prog a) (s : bstate a) : htree a :=
+Definition h_prog_dec {b : N} {P L E X : Type} (vname : varname) (sh : shape) (e : exp a) (p : P) (s : bstate a)
+    : itree (L + (option (result b) * bstate a)) ((P * bstate a) + E) (X + (option (result b) * bstate a)) :=
   match eval s e with
   | SOME value =>
       if bool_decide (sh = shape_of value) then
@@ -417,7 +423,8 @@ Definition h_prog_dec (vname : varname) (sh : shape) (e : exp a) (p : prog a) (s
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_seq_def" *)
-Definition h_prog_seq (p1 p2 : prog a) (s : bstate a) : htree a :=
+Definition h_prog_seq {b : N} {P L E X : Type} (p1 p2 : P) (s : bstate a)
+    : itree (L + (option (result b) * bstate a)) ((P * bstate a) + E) (X + (option (result b) * bstate a)) :=
   Vis (inl (p1, s))
     (fun a => match a with
      | inl _ => Ret (inr (SOME Error, s))
@@ -433,7 +440,8 @@ Definition h_prog_seq (p1 p2 : prog a) (s : bstate a) : htree a :=
      end).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_assign_def" *)
-Definition h_prog_assign (vk : varkind) (vname : varname) (e : exp a) (s : bstate a) : htree a :=
+Definition h_prog_assign {b : N} {A E X : Type} (vk : varkind) (vname : varname) (e : exp a) (s : bstate a)
+    : itree A E (X + (option (result b) * bstate a)) :=
   Ret (inr (match eval s e with
             | SOME value =>
                 if is_valid_value s vk vname value then (NONE, set_kvar vk vname value s)
@@ -442,7 +450,8 @@ Definition h_prog_assign (vk : varkind) (vname : varname) (e : exp a) (s : bstat
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_primitive_def" *)
-Definition h_prog_primitive (vname : varname) (pop : primop) (es : list (exp a)) (s : bstate a) : htree a :=
+Definition h_prog_primitive {b : N} {A E X : Type} (vname : varname) (pop : primop) (es : list (exp a)) (s : bstate a)
+    : itree A E (X + (option (result b) * bstate a)) :=
   Ret (inr (match OPT_MMAP (eval s) es with
             | SOME vs =>
                 match pan_primop pop vs with
@@ -455,7 +464,8 @@ Definition h_prog_primitive (vname : varname) (pop : primop) (es : list (exp a))
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_store_def" *)
-Definition h_prog_store (dst src : exp a) (s : bstate a) : htree a :=
+Definition h_prog_store {b : N} {A E X : Type} (dst src : exp a) (s : bstate a)
+    : itree A E (X + (option (result b) * bstate a)) :=
   Ret (inr (match eval s dst, eval s src with
             | SOME (Val (Word addr)), SOME value =>
                 match mem_stores addr (flatten value) (memaddrs s) (memory s) with
@@ -466,7 +476,8 @@ Definition h_prog_store (dst src : exp a) (s : bstate a) : htree a :=
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_store_byte_def" *)
-Definition h_prog_store_byte (dst src : exp a) (s : bstate a) : htree a :=
+Definition h_prog_store_byte {b : N} {A E X : Type} (dst src : exp a) (s : bstate a)
+    : itree A E (X + (option (result b) * bstate a)) :=
   Ret (inr (match eval s dst, eval s src with
             | SOME (Val (Word addr)), SOME (Val (Word w)) =>
                 match mem_store_byte (memory s) (memaddrs s) (be s) addr (w2w w) with
@@ -477,7 +488,8 @@ Definition h_prog_store_byte (dst src : exp a) (s : bstate a) : htree a :=
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_store_32_def" *)
-Definition h_prog_store_32 (dst src : exp a) (s : bstate a) : htree a :=
+Definition h_prog_store_32 {b : N} {A E X : Type} (dst src : exp a) (s : bstate a)
+    : itree A E (X + (option (result b) * bstate a)) :=
   Ret (inr (match eval s dst, eval s src with
             | SOME (Val (Word addr)), SOME (Val (Word w)) =>
                 match mem_store_32 (memory s) (memaddrs s) (be s) addr (w2w w) with
@@ -488,7 +500,8 @@ Definition h_prog_store_32 (dst src : exp a) (s : bstate a) : htree a :=
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_cond_def" *)
-Definition h_prog_cond (gexp : exp a) (p1 p2 : prog a) (s : bstate a) : htree a :=
+Definition h_prog_cond {b : N} {P L E X : Type} (gexp : exp a) (p1 p2 : P) (s : bstate a)
+    : itree (L + (option (result b) * bstate a)) ((P * bstate a) + E) (X + (option (result b) * bstate a)) :=
   match eval s gexp with
   | SOME (Val (Word g)) =>
       Vis (inl (if negb (bool_decide (g = n2w 0)) then p1 else p2, s))
@@ -500,7 +513,8 @@ Definition h_prog_cond (gexp : exp a) (p1 p2 : prog a) (s : bstate a) : htree a 
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_while_def" *)
-Definition h_prog_while (g : exp a) (p : prog a) (s : bstate a) : htree a :=
+Definition h_prog_while {b : N} {P L E X : Type} (g : exp a) (p : P) (s : bstate a)
+    : itree (L + (option (result b) * bstate a)) ((P * bstate a) + E) (X + (option (result b) * bstate a)) :=
   itree_iter
     (fun '(p, s) => match eval s g with
        | SOME (Val (Word w)) =>
@@ -522,9 +536,10 @@ Definition h_prog_while (g : exp a) (p : prog a) (s : bstate a) : htree a :=
     (p, s).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_handle_call_ret_def" *)
-Definition h_handle_call_ret
-    (calltyp : option (option (varkind * varname) * option (eid * (varname * prog a))))
-    (rsh : shape) (s : bstate a) (r : answer a) : htree a :=
+Definition h_handle_call_ret {P L E X Y : Type}
+    (calltyp : option (option (varkind * varname) * option (eid * (varname * P))))
+    (rsh : shape) (s : bstate a) (r : Y + (option (result a) * bstate a))
+    : itree (L + (option (result a) * bstate a)) ((P * bstate a) + E) (X + (option (result a) * bstate a)) :=
   match r with
   | inl _ => Ret (inr (SOME Error, s))
   | inr (NONE, s') => Ret (inr (SOME Error, s'))
@@ -563,9 +578,10 @@ Definition h_handle_call_ret
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_call_def" *)
-Definition h_prog_call
+Definition h_prog_call {L E X : Type}
     (calltyp : option (option (varkind * varname) * option (eid * (varname * prog a))))
-    (fname : funname) (argexps : list (exp a)) (s : bstate a) : htree a :=
+    (fname : funname) (argexps : list (exp a)) (s : bstate a)
+    : itree (L + (option (result a) * bstate a)) ((prog a * bstate a) + E) (X + (option (result a) * bstate a)) :=
   match OPT_MMAP (eval s) argexps with
   | SOME args =>
       match lookup_code (code s) fname args with
@@ -577,8 +593,9 @@ Definition h_prog_call
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_handle_deccall_ret_def" *)
-Definition h_handle_deccall_ret (rt : varname) (shape : shape) (prog1 : prog a) (rsh : panLang.shape)
-    (s : bstate a) (r : answer a) : htree a :=
+Definition h_handle_deccall_ret {P L E X Y : Type} (rt : varname) (shape : shape) (prog1 : P) (rsh : panLang.shape)
+    (s : bstate a) (r : Y + (option (result a) * bstate a))
+    : itree (L + (option (result a) * bstate a)) ((P * bstate a) + E) (X + (option (result a) * bstate a)) :=
   match r with
   | inl _ => Ret (inr (SOME Error, s))
   | inr (NONE, s') => Ret (inr (SOME Error, s'))
@@ -597,8 +614,9 @@ Definition h_handle_deccall_ret (rt : varname) (shape : shape) (prog1 : prog a) 
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_deccall_def" *)
-Definition h_prog_deccall (rt : varname) (shape : shape) (fname : funname) (argexps : list (exp a))
-    (prog1 : prog a) (s : bstate a) : htree a :=
+Definition h_prog_deccall {L E X : Type} (rt : varname) (shape : shape) (fname : funname) (argexps : list (exp a))
+    (prog1 : prog a) (s : bstate a)
+    : itree (L + (option (result a) * bstate a)) ((prog a * bstate a) + E) (X + (option (result a) * bstate a)) :=
   match OPT_MMAP (eval s) argexps with
   | SOME args =>
       match lookup_code (code s) fname args with
@@ -610,8 +628,9 @@ Definition h_prog_deccall (rt : varname) (shape : shape) (fname : funname) (arge
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_ext_call_def" *)
-Definition h_prog_ext_call (ffi_name : funname) (conf_ptr conf_len array_ptr array_len : exp a)
-    (s : bstate a) : htree a :=
+Definition h_prog_ext_call {b : N} {L E X : Type} (ffi_name : funname) (conf_ptr conf_len array_ptr array_len : exp a)
+    (s : bstate a)
+    : itree ((ffi_outcome + list word8) + L) (E + ev) (X + (option (result b) * bstate a)) :=
   match eval s conf_ptr, eval s conf_len, eval s array_ptr, eval s array_len with
   | SOME (Val (Word conf_ptr_adr)), SOME (Val (Word conf_sz)),
     SOME (Val (Word array_ptr_adr)), SOME (Val (Word array_sz)) =>
@@ -642,7 +661,8 @@ Definition h_prog_ext_call (ffi_name : funname) (conf_ptr conf_len array_ptr arr
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_raise_def" *)
-Definition h_prog_raise (eid : eid) (e : exp a) (s : bstate a) : htree a :=
+Definition h_prog_raise {A E X : Type} (eid : eid) (e : exp a) (s : bstate a)
+    : itree A E (X + (option (result a) * bstate a)) :=
   Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
             | SOME sh, SOME value =>
                 if andb (bool_decide (shape_of value = sh))
@@ -653,7 +673,8 @@ Definition h_prog_raise (eid : eid) (e : exp a) (s : bstate a) : htree a :=
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_return_def" *)
-Definition h_prog_return (e : exp a) (s : bstate a) : htree a :=
+Definition h_prog_return {A E X : Type} (e : exp a) (s : bstate a)
+    : itree A E (X + (option (result a) * bstate a)) :=
   Ret (inr (match eval s e with
             | SOME value =>
                 if size_of_sh_with_ctxt (structs s) (shape_of value) <=? 32
@@ -663,8 +684,8 @@ Definition h_prog_return (e : exp a) (s : bstate a) : htree a :=
             end)).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_sh_mem_load_def" *)
-Definition h_prog_sh_mem_load (op : opsize) (vk : varkind) (v0 : varname) (ad : exp a) (s : bstate a)
-    : htree a :=
+Definition h_prog_sh_mem_load {b c : N} {L E X : Type} (op : opsize) (vk : varkind) (v0 : varname) (ad : exp a) (s : bstate a)
+    : itree ((ffi_outcome + list word8) + L) (E + (ffiname * (list (word c) * list word8))) (X + (option (result b) * bstate a)) :=
   match eval s ad with
   | SOME (Val (Word addr)) =>
       match lookup_kvar vk v0 s with
@@ -711,7 +732,8 @@ Definition h_prog_sh_mem_load (op : opsize) (vk : varkind) (v0 : varname) (ad : 
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_sh_mem_store_def" *)
-Definition h_prog_sh_mem_store (op : opsize) (ad e : exp a) (s : bstate a) : htree a :=
+Definition h_prog_sh_mem_store {b c : N} {T L E X : Type} (op : opsize) (ad e : exp a) (s : bstate a)
+    : itree ((ffi_outcome + list T) + L) (E + (ffiname * (list (word c) * list word8))) (X + (option (result b) * bstate a)) :=
   match eval s ad, eval s e with
   | SOME (Val (Word addr)), SOME (Val (Word w)) =>
       let nb := nb_op op in
@@ -753,7 +775,8 @@ Definition h_prog_sh_mem_store (op : opsize) (ad e : exp a) (s : bstate a) : htr
   end.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_def" *)
-Definition h_prog (ps : prog a * bstate a) : htree a :=
+Definition h_prog {X : Type} (ps : prog a * bstate a)
+    : itree (answer a) ((prog a * bstate a) + ev) (X + (option (result a) * bstate a)) :=
   let '(p, s) := ps in
   match p with
   | Skip => Ret (inr (NONE, s))
@@ -790,7 +813,7 @@ Definition itree_evaluate (ps : prog a * bstate a)
     (mrec h_prog (h_prog (p, s))).
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_sem" *)
-Definition mrec_sem (p : prog a) (s : bstate a) : ptree a := mrec h_prog (h_prog (p, s)).
+Definition mrec_sem {X : Type} (p : prog a) (s : bstate a) : itree (answer a) ev (X + (option (result a) * bstate a)) := mrec h_prog (h_prog (p, s)).
 
 End Handlers.
 
@@ -1080,16 +1103,27 @@ Theorem bst_ext_id : forall s t (f : ffi_state ffi_t) k (ffi : ffi_state ffi_t')
 Proof. intros [] *. repeat split. Qed.
 End ConvTypes.
 
+(** Instances that HOL's types allow. *)
+Succeed Definition h_prog_seq_bool (s : bstate 64)
+    : itree (nat + (option (result 32) * bstate 64)) ((bool * bstate 64) + nat) (bool + (option (result 32) * bstate 64)) :=
+  h_prog_seq true false s.
+Succeed Definition is_valid_value_32_64 (s : bstate 64) vk x (value : v 32) : bool := is_valid_value s vk x value.
+
 (** ** Equations of [mrec h_prog] *)
 
-Section Equations.
-Context {a : N}.
-Implicit Types (p q : prog a) (s : bstate a).
-
-Ltac mrec_simp := rewrite ?itree_bind_Ret, ?mrec_Ret, ?mrec_Tau, ?mrec_Vis_inl, ?mrec_Vis_inr.
+Ltac red_h_prog := cbn [h_prog].
+Tactic Notation "red_h_prog" "in" hyp(H) := cbn [h_prog] in H.
 Ltac cases := repeat (match goal with |- context [match ?x with _ => _ end] =>
                         lazymatch x with context [match _ with _ => _ end] => fail | _ => destruct x eqn:? end end;
                       try reflexivity).
+
+Section Equations.
+Context {a : N}.
+(** The equations that HOL states at the type ['a ptree]. *)
+#[local] Abbreviation h_prog := (@h_prog a (ffi_outcome + list word8)).
+Implicit Types (p q : prog a) (s : bstate a).
+
+Ltac mrec_simp := rewrite ?itree_bind_Ret, ?mrec_Ret, ?mrec_Tau, ?mrec_Vis_inl, ?mrec_Vis_inr.
 
 #[local] Lemma LENGTH_app {X} (l1 l2 : list X) : LENGTH (l1 ++ l2) = LENGTH l1 + LENGTH l2.
 Proof. induction l1 as [|x l1 IH]; [reflexivity|]. cbn [app LENGTH]. rewrite IH. lia. Qed.
@@ -1117,7 +1151,7 @@ Theorem mrec_While : forall e p s,
   | _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros e p s. cbn [h_prog]. unfold h_prog_while at 1. rewrite itree_iter_thm.
+  intros e p s. red_h_prog. unfold h_prog_while at 1. rewrite itree_iter_thm.
   destruct (eval s e) as [[[w]| |]|]; mrec_simp; try reflexivity.
   destruct (bool_decide (w = n2w 0)); cbn [negb]; mrec_simp; [reflexivity|].
   rewrite itree_bind_Vis, mrec_Vis_inl, mrec_bind. f_equal. f_equal. apply functional_extensionality. intros [l|[res s']].
@@ -1140,7 +1174,7 @@ Theorem mrec_Seq : forall p q s,
        | inr (SOME res, s') => Ret (inr (SOME res, s'))
        end)).
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_seq. rewrite mrec_Vis_inl, mrec_bind. f_equal. f_equal.
+  intros. red_h_prog. unfold h_prog_seq. rewrite mrec_Vis_inl, mrec_bind. f_equal. f_equal.
   apply functional_extensionality. intros [l|[[r|] s']]; mrec_simp; try reflexivity.
   rewrite mrec_bind. f_equal. f_equal. apply functional_extensionality. intros x. apply mrec_Ret.
 Qed.
@@ -1160,7 +1194,7 @@ Theorem mrec_Dec : forall x sh e p s,
   | _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_dec. destruct (eval s e) as [v0|]; [|apply mrec_Ret].
+  intros. red_h_prog. unfold h_prog_dec. destruct (eval s e) as [v0|]; [|apply mrec_Ret].
   rewrite (bool_decide_sym sh (shape_of v0) (d2 := classical_decision _)).
   destruct (bool_decide _); [|apply mrec_Ret]. rewrite mrec_Vis_inl, mrec_bind. f_equal. f_equal.
   apply functional_extensionality. intros r. apply mrec_Ret.
@@ -1173,7 +1207,7 @@ Theorem mrec_Assign : forall vk x v0 s,
   | SOME v0 => Ret (inr (if is_valid_value s vk x v0 then (NONE, set_kvar vk x v0 s) else (SOME Error, s)))
   | _ => Ret (inr (SOME Error, s))
   end.
-Proof. intros. cbn [h_prog]. unfold h_prog_assign. rewrite mrec_Ret. destruct (eval s v0); reflexivity. Qed.
+Proof. intros. red_h_prog. unfold h_prog_assign. rewrite mrec_Ret. destruct (eval s v0); reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Primitive" *)
 Theorem mrec_Primitive : forall vname pop es s,
@@ -1203,7 +1237,7 @@ Theorem mrec_If : forall e p q s,
   | _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_cond. destruct (eval s e) as [[[w]| |]|]; try apply mrec_Ret.
+  intros. red_h_prog. unfold h_prog_cond. destruct (eval s e) as [[[w]| |]|]; try apply mrec_Ret.
   rewrite mrec_Vis_inl, mrec_bind. f_equal. f_equal. apply functional_extensionality. intros x. apply mrec_Ret.
 Qed.
 
@@ -1220,7 +1254,7 @@ Theorem mrec_Store : forall dst src s,
                 end
             | _, _ => (SOME Error, s)
             end)).
-Proof. intros. cbn [h_prog]. unfold h_prog_store. rewrite mrec_Ret. cases. Qed.
+Proof. intros. red_h_prog. unfold h_prog_store. rewrite mrec_Ret. cases. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_StoreByte" *)
 Theorem mrec_StoreByte : forall dst src s,
@@ -1235,7 +1269,7 @@ Theorem mrec_StoreByte : forall dst src s,
                 end
             | _, _ => (SOME Error, s)
             end)).
-Proof. intros. cbn [h_prog]. unfold h_prog_store_byte. rewrite mrec_Ret. cases. Qed.
+Proof. intros. red_h_prog. unfold h_prog_store_byte. rewrite mrec_Ret. cases. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Store32" *)
 Theorem mrec_Store32 : forall dst src s,
@@ -1250,7 +1284,7 @@ Theorem mrec_Store32 : forall dst src s,
                 end
             | _, _ => (SOME Error, s)
             end)).
-Proof. intros. cbn [h_prog]. unfold h_prog_store_32. rewrite mrec_Ret. cases. Qed.
+Proof. intros. red_h_prog. unfold h_prog_store_32. rewrite mrec_Ret. cases. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_ShMemLoad" *)
 Theorem mrec_ShMemLoad : forall op vk v0 addr s,
@@ -1293,7 +1327,7 @@ Theorem mrec_ShMemLoad : forall op vk v0 addr s,
   | _, _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_sh_mem_load.
+  intros. red_h_prog. unfold h_prog_sh_mem_load.
   destruct (eval s addr) as [[[ad]| |]|]; try apply mrec_Ret.
   destruct (lookup_kvar vk v0 s) as [[w'| |]|]; try apply mrec_Ret. cbv zeta. rewrite LENGTH_word_to_bytes.
   destruct (N.eqb_spec (nb_op op) 0) as [->|_]; destruct (classical_dec _); try apply mrec_Ret; apply mrec_Vis_inr.
@@ -1339,43 +1373,12 @@ Theorem mrec_ShMemStore : forall op addr e s,
   | _, _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_sh_mem_store.
+  intros. red_h_prog. unfold h_prog_sh_mem_store.
   destruct (eval s addr) as [[[ad]| |]|]; try apply mrec_Ret.
   destruct (eval s e) as [[[w]| |]|]; try apply mrec_Ret. cbv zeta. rewrite !LENGTH_app, !LENGTH_word_to_bytes.
   replace (dimindex a DIV 8 + dimindex a DIV 8) with (2 * (dimindex a DIV 8)) by lia.
   destruct (N.eqb_spec (nb_op op) 0) as [->|_]; destruct (classical_dec _); try apply mrec_Ret; apply mrec_Vis_inr.
 Qed.
-
-(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_triv" *)
-Theorem mrec_prog_triv : forall s x y,
-  mrec h_prog (h_prog (Skip, s)) = Ret (inr (NONE, s)) /\
-  mrec h_prog (h_prog (panLang.Break, s)) = Ret (inr (SOME Break, s)) /\
-  mrec h_prog (h_prog (Tick, s)) = Ret (inr (NONE, s)) /\
-  mrec h_prog (h_prog (Annot x y, s)) = Ret (inr (NONE, s)) /\
-  mrec h_prog (h_prog (panLang.Continue, s)) = Ret (inr (SOME Continue, s)).
-Proof. intros. repeat split; apply mrec_Ret. Qed.
-
-(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Return" *)
-Theorem mrec_Return : forall e s,
-  mrec h_prog (h_prog (panLang.Return e, s)) =
-  Ret (inr (match eval s e with
-            | NONE => (SOME Error, s)
-            | SOME v0 =>
-                if size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32
-                then (SOME (Return v0), empty_locals s) else (SOME Error, s)
-            end)).
-Proof. intros. cbn [h_prog]. unfold h_prog_return. rewrite mrec_Ret. cases. Qed.
-
-(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Raise" *)
-Theorem mrec_Raise : forall eid e s,
-  mrec h_prog (h_prog (Raise eid e, s)) =
-  Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
-            | SOME sh, SOME v0 =>
-                if andb (bool_decide (shape_of v0 = sh)) (size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32)
-                then (SOME (Exception eid v0), empty_locals s) else (SOME Error, s)
-            | _, _ => (SOME Error, s)
-            end)).
-Proof. intros. apply mrec_Ret. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Call" *)
 Theorem mrec_Call : forall typ fname aexps s,
@@ -1391,7 +1394,7 @@ Theorem mrec_Call : forall typ fname aexps s,
       end
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_call. destruct (OPT_MMAP _ _); [|apply mrec_Ret].
+  intros. red_h_prog. unfold h_prog_call. destruct (OPT_MMAP _ _); [|apply mrec_Ret].
   destruct (lookup_code _ _ _) as [[q [r rsh]]|]; [|apply mrec_Ret]. rewrite mrec_Vis_inl, mrec_bind. reflexivity.
 Qed.
 
@@ -1409,13 +1412,12 @@ Theorem mrec_DecCall : forall rt sh fname aexps prog0 s,
       end
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_deccall. destruct (OPT_MMAP _ _); [|apply mrec_Ret].
+  intros. red_h_prog. unfold h_prog_deccall. destruct (OPT_MMAP _ _); [|apply mrec_Ret].
   destruct (lookup_code _ _ _) as [[q [r rsh]]|]; [|apply mrec_Ret]. rewrite mrec_Vis_inl, mrec_bind. reflexivity.
 Qed.
-
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_h_handle_call_ret_lemma" *)
-Theorem mrec_h_handle_call_ret_lemma : forall ct rsh s res,
-  mrec h_prog (h_handle_call_ret ct rsh s res) =
+Theorem mrec_h_handle_call_ret_lemma : forall {Y} ct rsh s (res : Y + (option (result a) * bstate a)),
+  (mrec h_prog (h_handle_call_ret ct rsh s res) : ptree a) =
   match res with
   | inr (NONE, s') => Ret (inr (SOME Error, s'))
   | inr (SOME Break, s') => Ret (inr (SOME Error, s'))
@@ -1453,7 +1455,7 @@ Theorem mrec_h_handle_call_ret_lemma : forall ct rsh s res,
   | inl _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros ct rsh s [l|[[[]|] s']]; cbn [h_handle_call_ret]; try apply mrec_Ret.
+  intros Y ct rsh s [l|[[[]|] s']]; cbn [h_handle_call_ret]; try apply mrec_Ret.
   - destruct (negb _); [apply mrec_Ret|]. destruct ct as [[[[rk rt]|] h]|]; try apply mrec_Ret.
     destruct (is_valid_value _ _ _ _); apply mrec_Ret.
   - destruct ct as [[r [[eid' [evar p]]|]]|]; try apply mrec_Ret.
@@ -1463,8 +1465,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_h_handle_deccall_ret_lemma" *)
-Theorem mrec_h_handle_deccall_ret_lemma : forall rt sh p rsh s res,
-  mrec h_prog (h_handle_deccall_ret rt sh p rsh s res) =
+Theorem mrec_h_handle_deccall_ret_lemma : forall {Y} rt sh p rsh s (res : Y + (option (result a) * bstate a)),
+  (mrec h_prog (h_handle_deccall_ret rt sh p rsh s res) : ptree a) =
   match res with
   | inr (NONE, s') => Ret (inr (SOME Error, s'))
   | inr (SOME Break, s') => Ret (inr (SOME Error, s'))
@@ -1482,13 +1484,51 @@ Theorem mrec_h_handle_deccall_ret_lemma : forall rt sh p rsh s res,
   | inl _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros rt sh p rsh s [l|[[[]|] s']]; cbn [h_handle_deccall_ret]; try apply mrec_Ret.
+  intros Y rt sh p rsh s [l|[[[]|] s']]; cbn [h_handle_deccall_ret]; try apply mrec_Ret.
   destruct (andb _ _); [|apply mrec_Ret]. rewrite mrec_Vis_inl, mrec_bind. reflexivity.
 Qed.
+End Equations.
+
+(** The equations that HOL states without a type annotation: the left results
+    of [h_prog] are arbitrary. *)
+Section GeneralEquations.
+Context {a : N}.
+Implicit Types (p q : prog a) (s : bstate a).
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_triv" *)
+Theorem mrec_prog_triv : forall {X1 X2 X3 X4 X5} s x y,
+  (mrec h_prog (h_prog (Skip, s)) : itree (answer a) ev (X1 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+  (mrec h_prog (h_prog (panLang.Break, s)) : itree (answer a) ev (X2 + (option (result a) * bstate a))) = Ret (inr (SOME Break, s)) /\
+  (mrec h_prog (h_prog (Tick, s)) : itree (answer a) ev (X3 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+  (mrec h_prog (h_prog (Annot x y, s)) : itree (answer a) ev (X4 + (option (result a) * bstate a))) = Ret (inr (NONE, s)) /\
+  (mrec h_prog (h_prog (panLang.Continue, s)) : itree (answer a) ev (X5 + (option (result a) * bstate a))) = Ret (inr (SOME Continue, s)).
+Proof. intros. repeat split; apply mrec_Ret. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Return" *)
+Theorem mrec_Return : forall {X} e s,
+  (mrec h_prog (h_prog (panLang.Return e, s)) : itree (answer a) ev (X + (option (result a) * bstate a))) =
+  Ret (inr (match eval s e with
+            | NONE => (SOME Error, s)
+            | SOME v0 =>
+                if size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32
+                then (SOME (Return v0), empty_locals s) else (SOME Error, s)
+            end)).
+Proof. intros. red_h_prog. unfold h_prog_return. rewrite mrec_Ret. cases. Qed.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Raise" *)
+Theorem mrec_Raise : forall {X} eid e s,
+  (mrec h_prog (h_prog (Raise eid e, s)) : itree (answer a) ev (X + (option (result a) * bstate a))) =
+  Ret (inr (match FLOOKUP (eshapes s) eid, eval s e with
+            | SOME sh, SOME v0 =>
+                if andb (bool_decide (shape_of v0 = sh)) (size_of_sh_with_ctxt (structs s) (shape_of v0) <=? 32)
+                then (SOME (Exception eid v0), empty_locals s) else (SOME Error, s)
+            | _, _ => (SOME Error, s)
+            end)).
+Proof. intros. apply mrec_Ret. Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_ExtCall" *)
-Theorem mrec_ExtCall : forall ffiname cptr clen aptr alen s,
-  mrec h_prog (h_prog (panLang.ExtCall ffiname cptr clen aptr alen, s)) =
+Theorem mrec_ExtCall : forall {X} ffiname cptr clen aptr alen s,
+  (mrec h_prog (h_prog (panLang.ExtCall ffiname cptr clen aptr alen, s)) : itree (answer a) ev (X + (option (result a) * bstate a))) =
   match eval s cptr, eval s clen, eval s aptr, eval s alen with
   | SOME (Val (Word c3)), SOME (Val (Word c2)), SOME (Val (Word c')), SOME (Val (Word c)) =>
       match read_bytearray c3 (w2n c2) (mem_load_byte (memory s) (memaddrs s) (be s)) with
@@ -1516,7 +1556,7 @@ Theorem mrec_ExtCall : forall ffiname cptr clen aptr alen s,
   | _, _, _, _ => Ret (inr (SOME Error, s))
   end.
 Proof.
-  intros. cbn [h_prog]. unfold h_prog_ext_call.
+  intros. red_h_prog. unfold h_prog_ext_call.
   destruct (eval s cptr) as [[[c3]| |]|]; try apply mrec_Ret.
   destruct (eval s clen) as [[[c2]| |]|]; try apply mrec_Ret.
   destruct (eval s aptr) as [[[c']| |]|]; try apply mrec_Ret.
@@ -1524,7 +1564,35 @@ Proof.
   destruct (read_bytearray c3 _ _); [|apply mrec_Ret]. destruct (read_bytearray c' _ _); [|apply mrec_Ret].
   destruct (negb _); [apply mrec_Vis_inr|apply mrec_Ret].
 Qed.
-End Equations.
+
+(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Ret_INR" *)
+Theorem mrec_Ret_INR : forall {X} p s (x : X + (option (result a) * bstate a)),
+  mrec h_prog (h_prog (p, s)) = Ret x -> exists y, x = inr y.
+Proof.
+  intros X p s x H.
+  assert (HR : forall y, mrec (@h_prog a (ffi_outcome + list word8)) (Ret (inr y)) = Ret x -> exists y, x = inr y).
+  { intros y K. rewrite mrec_Ret in K. apply (proj1 (Ret_11 _ _)) in K. eauto. }
+  assert (HV : forall e k, mrec (@h_prog a (ffi_outcome + list word8)) (Vis e k) = Ret x -> exists y, x = inr y).
+  { intros [d|e] k K; [rewrite mrec_Vis_inl in K; destruct (Ret_ne_Tau _ _ (eq_sym K))
+                      |rewrite mrec_Vis_inr in K; destruct (Ret_ne_Vis _ _ _ (eq_sym K))]. }
+  destruct p; red_h_prog in H; try exact (HR _ H); try exact (HV _ _ H).
+  all: try (unfold h_prog_while in H; rewrite itree_iter_thm in H).
+  all: repeat match type of H with
+    | mrec _ (h_prog_dec _ _ _ _ _) = _ => unfold h_prog_dec in H
+    | mrec _ (h_prog_cond _ _ _ _) = _ => unfold h_prog_cond in H
+    | mrec _ (h_prog_call _ _ _ _) = _ => unfold h_prog_call in H
+    | mrec _ (h_prog_deccall _ _ _ _ _ _) = _ => unfold h_prog_deccall in H
+    | mrec _ (h_prog_ext_call _ _ _ _ _ _) = _ => unfold h_prog_ext_call in H
+    | mrec _ (h_prog_sh_mem_load _ _ _ _ _) = _ => unfold h_prog_sh_mem_load in H; cbv zeta in H
+    | mrec _ (h_prog_sh_mem_store _ _ _ _) = _ => unfold h_prog_sh_mem_store in H; cbv zeta in H
+    | mrec _ (itree_bind (Ret _) _) = _ => rewrite itree_bind_Ret in H
+    | mrec _ (itree_bind (Vis _ _) _) = _ => rewrite itree_bind_Vis in H
+    | mrec _ (Ret (inr _)) = _ => exact (HR _ H)
+    | mrec _ (Vis _ _) = _ => exact (HV _ _ H)
+    | context [match ?y with _ => _ end] => lazymatch y with context [match _ with _ => _ end] => fail | _ => destruct y end
+    end.
+Qed.
+End GeneralEquations.
 
 (** ** Results and loops *)
 
@@ -1550,6 +1618,7 @@ Qed.
 
 Section Results.
 Context {a : N}.
+#[local] Abbreviation h_prog := (@h_prog a (ffi_outcome + list word8)).
 Implicit Types (p q : prog a) (s : bstate a).
 
 (** A property of trees that holds of the results [inr _] and is closed
@@ -1609,10 +1678,6 @@ Proof.
   - intros e p s m x. apply HW.
 Qed.
 
-(*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Ret_INR" *)
-Theorem mrec_Ret_INR : forall p s x, mrec h_prog (h_prog (p, s)) = Ret x -> exists y, x = inr y.
-Proof. intros p s x H. exact (mrec_FUNPOW_Ret_INR p s 0 x H). Qed.
-
 Lemma one_neq_zero_word : (n2w 1 : word a) <> n2w 0.
 Proof.
   intros H. apply (f_equal w2n) in H. rewrite !w2n_n2w, !N.mod_small in H; [discriminate H| |];
@@ -1624,7 +1689,7 @@ Theorem mrec_Skip_loop_spin : forall s, mrec h_prog (h_prog (While (Const (n2w 1
 Proof.
   intros s. apply eq_Tau_Tau_spin. rewrite mrec_While at 1. change (eval s (Const (n2w 1))) with (SOME (ValWord (n2w 1 : word a))). cbv beta iota delta [ValWord bool_decide].
   match goal with |- context [decide ?P] => destruct (decide P) as [K|_] end; [destruct (one_neq_zero_word K)|].
-  change (h_prog (Skip, s)) with (Ret (inr (NONE, s)) : htree a). rewrite mrec_Ret, itree_bind_Ret. reflexivity.
+  change (h_prog (Skip, s)) with (Ret (inr (NONE, s)) : itree (answer a) ((prog a * bstate a) + ev) (answer a)). rewrite mrec_Ret, itree_bind_Ret. reflexivity.
 Qed.
 
 (*! HOL "cakeml/pancake/semantics/pan_itreeSemScript.sml" "Skip_loop_spin" *)
