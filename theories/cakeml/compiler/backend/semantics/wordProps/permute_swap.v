@@ -125,7 +125,7 @@ Lemma inst_set_permute i p s : inst i (set_permute p s) = OPTION_MAP (set_permut
 Proof. exact (proj1 (proj2 (proj2 (proj2 (proj2 (inst_with_const i s 0 (code s) (compile s) (compile_oracle s) p (stack s))))))). Qed.
 Lemma share_inst_set_permute op v ad p s :
   share_inst (r := a) op v ad (set_permute p s) = PAIR_MAP I (set_permute p) (share_inst (r := a) op v ad s).
-Proof. exact (proj1 (share_inst_with_const op v ad s p 0)). Qed.
+Proof. exact (proj1 (share_inst_with_const (rw2 := a) op v ad s p 0)). Qed.
 
 End SetPermute.
 

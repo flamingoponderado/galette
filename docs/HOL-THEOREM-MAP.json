@@ -67245,7 +67245,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "sh_mem_set_var_with_const"
  },
@@ -67265,7 +67265,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "sh_mem_store16_with_const"
  },
@@ -67285,7 +67285,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "sh_mem_store32_with_const"
  },
@@ -67305,7 +67305,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "sh_mem_store_byte_with_const"
  },
@@ -67325,7 +67325,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "sh_mem_store_with_const"
  },
@@ -67345,7 +67345,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: 2 PAIR_MAP I commutations; type compared with the one HOL infers for the original script",
+  "note": "reviewer: 2 PAIR_MAP I commutations, each with its own result width as in the type HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordProps/consts_with.v",
   "rocq_name": "share_inst_with_const"
  },
@@ -67485,7 +67485,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: HOL's vacuous bound var xs omitted (documented in docstring); x, names free in HOL quantified explicitly; logically identical",
+  "note": "reviewer: HOL's unused bound variable xs kept with its own type; free x and names quantified",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordSem.v",
   "rocq_name": "alloc_clock"
  },
@@ -68275,7 +68275,7 @@
   "hol_line": null,
   "case": null,
   "status": "reviewed_exact",
-  "note": "reviewer: HOL's vacuous bound var v1 omitted (documented; v2 free in HOL quantified); logically identical; type compared with the one HOL infers for the original script",
+  "note": "reviewer: HOL's unused bound variable v1 kept with its own type; v2 free in HOL, quantified here; type compared with the one HOL infers for the original script",
   "rocq_path": "theories/cakeml/compiler/backend/semantics/wordSem.v",
   "rocq_name": "share_inst_clock"
  },

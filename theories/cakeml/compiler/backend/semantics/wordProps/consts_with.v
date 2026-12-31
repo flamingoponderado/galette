@@ -14,7 +14,10 @@
       to [ad]).
     - [sh_mem_set_var_const]: HOL's free variables [outcome], [f], [l] of
       the conditional conjuncts are universally quantified with the
-      others. *)
+      others.
+    - The [_with_const] lemmas of [sh_mem_set_var], the [sh_mem_store]s and
+      [share_inst] have one result width per equality ([rw1], [rw2]): no
+      variable of HOL's statement connects the two result types. *)
 
 From Galette Require Import Base Classical.
 From Galette.HOL.src.list.src Require Import list rich_list.
@@ -474,10 +477,10 @@ Theorem sh_mem_store32_const : forall {rw : N} ad v (s : state) res s',
 Proof. intros rw ad v s res s' H; unfold sh_mem_store32 in H; sh_store_tac H. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_set_var_with_const" *)
-Theorem sh_mem_set_var_with_const : forall {rw : N} res v (s : state) p k,
-  sh_mem_set_var (r := rw) res v (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_set_var (r := rw) res v s) /\
-  sh_mem_set_var (r := rw) res v (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_set_var (r := rw) res v s).
-Proof. intros rw [[|]|] v s p k; split; reflexivity. Qed.
+Theorem sh_mem_set_var_with_const : forall {rw1 rw2 : N} res v (s : state) p k,
+  sh_mem_set_var (r := rw1) res v (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_set_var (r := rw1) res v s) /\
+  sh_mem_set_var (r := rw2) res v (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_set_var (r := rw2) res v s).
+Proof. intros rw1 rw2 [[|]|] v s p k; split; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_load_with_const" *)
 Theorem sh_mem_load_with_const : forall ad (s : state) l p k xs,
@@ -516,39 +519,39 @@ Local Ltac sh_with_tac :=
   (destruct (classical_dec _); [|reflexivity]; destruct (call_FFI _ _ _ _); reflexivity).
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_with_const" *)
-Theorem sh_mem_store_with_const : forall {rw : N} ad w (s : state) p k,
-  sh_mem_store (r := rw) ad w (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_store (r := rw) ad w s) /\
-  sh_mem_store (r := rw) ad w (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_store (r := rw) ad w s).
+Theorem sh_mem_store_with_const : forall {rw1 rw2 : N} ad w (s : state) p k,
+  sh_mem_store (r := rw1) ad w (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (sh_mem_store (r := rw1) ad w s) /\
+  sh_mem_store (r := rw2) ad w (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (sh_mem_store (r := rw2) ad w s).
 Proof. unfold sh_mem_store; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store_byte_with_const" *)
-Theorem sh_mem_store_byte_with_const : forall {rw : N} ad w (s : state) p k,
-  sh_mem_store_byte (r := rw) ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store_byte (r := rw) ad w s) /\
-  sh_mem_store_byte (r := rw) ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store_byte (r := rw) ad w s).
+Theorem sh_mem_store_byte_with_const : forall {rw1 rw2 : N} ad w (s : state) p k,
+  sh_mem_store_byte (r := rw1) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store_byte (r := rw1) ad w s) /\
+  sh_mem_store_byte (r := rw2) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store_byte (r := rw2) ad w s).
 Proof. unfold sh_mem_store_byte; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store16_with_const" *)
-Theorem sh_mem_store16_with_const : forall {rw : N} ad w (s : state) p k,
-  sh_mem_store16 (r := rw) ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store16 (r := rw) ad w s) /\
-  sh_mem_store16 (r := rw) ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store16 (r := rw) ad w s).
+Theorem sh_mem_store16_with_const : forall {rw1 rw2 : N} ad w (s : state) p k,
+  sh_mem_store16 (r := rw1) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store16 (r := rw1) ad w s) /\
+  sh_mem_store16 (r := rw2) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store16 (r := rw2) ad w s).
 Proof. unfold sh_mem_store16; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "sh_mem_store32_with_const" *)
-Theorem sh_mem_store32_with_const : forall {rw : N} ad w (s : state) p k,
-  sh_mem_store32 (r := rw) ad w (set_permute p s) =
-    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store32 (r := rw) ad w s) /\
-  sh_mem_store32 (r := rw) ad w (set_clock k s) =
-    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store32 (r := rw) ad w s).
+Theorem sh_mem_store32_with_const : forall {rw1 rw2 : N} ad w (s : state) p k,
+  sh_mem_store32 (r := rw1) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store32 (r := rw1) ad w s) /\
+  sh_mem_store32 (r := rw2) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store32 (r := rw2) ad w s).
 Proof. unfold sh_mem_store32; sh_with_tac. Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "share_inst_with_const" *)
-Theorem share_inst_with_const : forall {rw : N} op v c0 (s : state) p k,
-  share_inst (r := rw) op v c0 (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (share_inst (r := rw) op v c0 s) /\
-  share_inst (r := rw) op v c0 (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (share_inst (r := rw) op v c0 s).
+Theorem share_inst_with_const : forall {rw1 rw2 : N} op v c0 (s : state) p k,
+  share_inst (r := rw1) op v c0 (set_permute p s) = PAIR_MAP I (fun s => set_permute p s) (share_inst (r := rw1) op v c0 s) /\
+  share_inst (r := rw2) op v c0 (set_clock k s) = PAIR_MAP I (fun s => set_clock k s) (share_inst (r := rw2) op v c0 s).
 Proof.
   intros; destruct op; cbn [share_inst];
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,
@@ -615,3 +618,41 @@ Proof.
 Qed.
 
 End WithConst.
+
+(** Guards: the two equalities may be used at different result widths. *)
+Succeed Definition sh_mem_set_var_with_const_32_64 (res : option (ffi_result bool)) v (s : state 64 nat bool) p k :
+  sh_mem_set_var (r := 32) res v (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_set_var (r := 32) res v s) /\
+  sh_mem_set_var (r := 64) res v (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_set_var (r := 64) res v s) :=
+  sh_mem_set_var_with_const res v s p k.
+Succeed Definition sh_mem_store_with_const_32_64 (ad w : word 64) (s : state 64 nat bool) p k :
+  sh_mem_store (r := 32) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store (r := 32) ad w s) /\
+  sh_mem_store (r := 64) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store (r := 64) ad w s) :=
+  sh_mem_store_with_const ad w s p k.
+Succeed Definition sh_mem_store_byte_with_const_32_64 (ad w : word 64) (s : state 64 nat bool) p k :
+  sh_mem_store_byte (r := 32) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store_byte (r := 32) ad w s) /\
+  sh_mem_store_byte (r := 64) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store_byte (r := 64) ad w s) :=
+  sh_mem_store_byte_with_const ad w s p k.
+Succeed Definition sh_mem_store16_with_const_32_64 (ad w : word 64) (s : state 64 nat bool) p k :
+  sh_mem_store16 (r := 32) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store16 (r := 32) ad w s) /\
+  sh_mem_store16 (r := 64) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store16 (r := 64) ad w s) :=
+  sh_mem_store16_with_const ad w s p k.
+Succeed Definition sh_mem_store32_with_const_32_64 (ad w : word 64) (s : state 64 nat bool) p k :
+  sh_mem_store32 (r := 32) ad w (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (sh_mem_store32 (r := 32) ad w s) /\
+  sh_mem_store32 (r := 64) ad w (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (sh_mem_store32 (r := 64) ad w s) :=
+  sh_mem_store32_with_const ad w s p k.
+Succeed Definition share_inst_with_const_32_64 op v (ad : word 64) (s : state 64 nat bool) p k :
+  share_inst (r := 32) op v ad (set_permute p s) =
+    PAIR_MAP I (fun s => set_permute p s) (share_inst (r := 32) op v ad s) /\
+  share_inst (r := 64) op v ad (set_clock k s) =
+    PAIR_MAP I (fun s => set_clock k s) (share_inst (r := 64) op v ad s) :=
+  share_inst_with_const op v ad s p k.

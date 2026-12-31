@@ -1728,13 +1728,13 @@ Proof.
   injection H as <-; cbn_state; split; lia.
 Qed.
 
-(** HOL's statement also quantifies a vacuous variable [xs]; it is
-    omitted. *)
+(** HOL's statement also quantifies an unused variable [xs], whose type is
+    free. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "alloc_clock" *)
-Theorem alloc_clock : forall (x : word a) names (s1 : state) vs s2,
+Theorem alloc_clock : forall {X : Type} (x : word a) names (xs : X) (s1 : state) vs s2,
   alloc x names s1 = (vs, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
 Proof.
-  intros x names s1 vs s2 H; unfold alloc in H; split_H H;
+  intros X x names xs s1 vs s2 H; unfold alloc in H; split_H H;
     repeat match goal with E : gc _ = SOME _ |- _ => apply gc_clock in E; destruct E end;
     injection H as <- <-; clock_facts; split; lia.
 Qed.
@@ -1747,13 +1747,13 @@ Proof.
     injection H as <- <-; cbn_state; split; lia.
 Qed.
 
-(** HOL's statement also quantifies a vacuous variable [v1]; it is
-    omitted. *)
+(** HOL's statement quantifies an unused variable [v1], whose type is free,
+    and has the result [v2] as a free variable. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "share_inst_clock" *)
-Theorem share_inst_clock : forall {rw : N} op v ad (s1 : state) v2 s2,
+Theorem share_inst_clock : forall {rw : N} {X : Type} op v ad (s1 : state) (v1 : X) v2 s2,
   share_inst (r := rw) op v ad s1 = (v2, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
 Proof.
-  intros rw op v ad s1 v2 s2 H; destruct op; cbn [share_inst] in H;
+  intros rw X op v ad s1 v1 v2 s2 H; destruct op; cbn [share_inst] in H;
     first
       [ apply sh_mem_set_var_clock in H; exact H
       | unfold sh_mem_store, sh_mem_store_byte, sh_mem_store16, sh_mem_store32 in H;
@@ -1786,9 +1786,9 @@ Ltac clock_step IH H :=
           clear H; destruct Hc; clock_facts; split; lia
       | (_, _) = (_, _) => injection H as <- <-; clock_facts; split; lia
       | alloc _ _ _ = (_, _) =>
-          apply alloc_clock in H; destruct H; clock_facts; split; lia
+          apply (alloc_clock _ _ tt) in H; destruct H; clock_facts; split; lia
       | share_inst _ _ _ _ = (_, _) =>
-          apply share_inst_clock in H; destruct H; clock_facts; split; lia
+          apply (share_inst_clock _ _ _ _ tt) in H; destruct H; clock_facts; split; lia
       end
     | match goal with
       | E : evaluate (?p', ?s'') = (?r', ?t) |- _ =>
