@@ -147,6 +147,21 @@ untagged auxiliary definitions.
 
    These are trusted.
 
+   **The exported startup code does not establish `pan_installed`.** That
+   premise requires the first five words of the heap, which starts at
+   `@base`, to hold the bitmap pointer, the start and end of the bitmap
+   buffer, and the start and end of the code buffer. For Pancake programs the
+   exporters are called with `pk = true` (`compile_pancake_64`), and then
+   their `startup` omits the code that writes to the heap, on all three
+   targets. The words keep whatever the environment put there. This is as in
+   HOL. Consequences:
+   - A run that starts with other contents in those words, for example with
+     input data placed at `@base`, is not covered by the theorem.
+   - The initialisation code still loads the five words. From reading the
+     compiler, the bitmap pointer is used only by garbage-collector code,
+     which is not generated for Pancake (`gc_kind_None`), so other contents
+     are expected to be harmless. This is not proved.
+
 2. **The target-specific corollaries keep the other hypotheses.** HOL's
    `riscv_configProofScript.sml`, `arm8_configProofScript.sml` and
    `x64_configProofScript.sml` are ported: `backend_config_ok`, `mc_conf_ok`
@@ -286,6 +301,8 @@ it with `Print Assumptions`, and follow the definitions it uses.
 
 - an independent review of the HOL-to-Rocq correspondence of the theorem
   statements and of the definitions they depend on;
+- a version of the theorem for Pancake that allows any contents in the first
+  five words of the heap, as the exported startup code leaves them;
 - proofs that the hypotheses are satisfiable for programs that use globals,
   shared memory and several functions (done for one small program per target);
 - a port of the floating-point theories in place of the `ARB` stand-ins;
