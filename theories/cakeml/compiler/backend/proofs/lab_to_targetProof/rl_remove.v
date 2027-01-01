@@ -213,7 +213,7 @@ Proof.
     - apply domain_lookup. unfold lab_lookup in Hx. destruct (lookup l1 init_labs); [eexists; reflexivity|discriminate].
     - apply IN_set. exact Hin. }
   intros l1 l2 x2 Hx2. rewrite Hlabs.
-  apply (lab_lookup_compute_labels_test init_pos pad init_labs l1 l2 x2 c labs ffis).
+  apply (lab_lookup_compute_labels_test init_pos pad init_labs l1 l2 x2 c labs ffis tt).
   split; [exact C2|]. split; [rewrite <- (code_similar_MAP_Section_num _ _ S); exact Hdist|].
   split; [change (is_true (EVERY (ALL_DISTINCT ∘ extract_labels ∘ Section_lines) pad));
           rewrite EVERY_ALL_DISTINCT_extract_labels, <- (code_similar_extract_labels _ _ S),

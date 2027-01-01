@@ -14,8 +14,7 @@
       lemmas used by the proofs.
 
     Statement notes:
-    - HOL quantifies the unused variable [v] in [Msub_eqn]; the Rocq
-      statement drops it.
+    - HOL quantifies an unused variable [v] in [Msub_eqn]; its type is free.
     - HOL's theorems [coalesced_sub] and [move_related_sub] are
       [coalesced_sub_thm] and [move_related_sub_thm] here, because the
       names are taken by the accessor constants. *)
@@ -459,10 +458,10 @@ Proof. intros S B C [|? ?] *; reflexivity. Qed.
 (** ** Rewriting lemmas for the array accessors *)
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "Msub_eqn" *)
-Theorem Msub_eqn : forall {A E} `{Inhabited A} (e : E) n (ls : list A),
+Theorem Msub_eqn : forall {A E X} `{Inhabited A} (e : E) n (ls : list A) (v : X),
   Msub e n ls = if n <? LENGTH ls then M_success (EL n ls) else M_failure e.
 Proof.
-  intros A E IA e n ls; revert n; induction ls as [|x ls IH]; intros n; cbn [Msub LENGTH]; [destruct (N.ltb_spec n 0); [lia|reflexivity]|].
+  intros A E X IA e n ls v; revert n; induction ls as [|x ls IH]; intros n; cbn [Msub LENGTH]; [destruct (N.ltb_spec n 0); [lia|reflexivity]|].
   rewrite EL_cons; destruct (N.eqb_spec n 0) as [->|Hn]; [destruct (N.ltb_spec 0 (N.succ (LENGTH ls))); [reflexivity|lia]|].
   rewrite IH; destruct (N.ltb_spec (n - 1) (LENGTH ls)), (N.ltb_spec n (SUC (LENGTH ls))); try lia; reflexivity.
 Qed.
@@ -471,33 +470,33 @@ Qed.
 Theorem adj_ls_sub_eqn : forall n s,
   adj_ls_sub n s =
   if n <? LENGTH s.(adj_ls) then (M_success (EL n s.(adj_ls)), s) else (M_failure Subscript, s).
-Proof. intros; unfold adj_ls_sub, Marray_sub; rewrite Msub_eqn; destruct (_ <? _); reflexivity. Qed.
+Proof. intros; unfold adj_ls_sub, Marray_sub; rewrite (Msub_eqn _ _ _ tt); destruct (_ <? _); reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "node_tag_sub_eqn" *)
 Theorem node_tag_sub_eqn : forall n s,
   node_tag_sub n s =
   if n <? LENGTH s.(node_tag) then (M_success (EL n s.(node_tag)), s) else (M_failure Subscript, s).
-Proof. intros; unfold node_tag_sub, Marray_sub; rewrite Msub_eqn; destruct (_ <? _); reflexivity. Qed.
+Proof. intros; unfold node_tag_sub, Marray_sub; rewrite (Msub_eqn _ _ _ tt); destruct (_ <? _); reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "degrees_sub_eqn" *)
 Theorem degrees_sub_eqn : forall n s,
   degrees_sub n s =
   if n <? LENGTH s.(degrees) then (M_success (EL n s.(degrees)), s) else (M_failure Subscript, s).
-Proof. intros; unfold degrees_sub, Marray_sub; rewrite Msub_eqn; destruct (_ <? _); reflexivity. Qed.
+Proof. intros; unfold degrees_sub, Marray_sub; rewrite (Msub_eqn _ _ _ tt); destruct (_ <? _); reflexivity. Qed.
 
 (** HOL's theorem [coalesced_sub] (named [_thm]: the constant has its name). *)
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "coalesced_sub" *)
 Theorem coalesced_sub_thm : forall n s,
   coalesced_sub n s =
   if n <? LENGTH s.(coalesced) then (M_success (EL n s.(coalesced)), s) else (M_failure Subscript, s).
-Proof. intros; unfold coalesced_sub, Marray_sub; rewrite Msub_eqn; destruct (_ <? _); reflexivity. Qed.
+Proof. intros; unfold coalesced_sub, Marray_sub; rewrite (Msub_eqn _ _ _ tt); destruct (_ <? _); reflexivity. Qed.
 
 (** HOL's theorem [move_related_sub] (named [_thm]). *)
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "move_related_sub" *)
 Theorem move_related_sub_thm : forall n s,
   move_related_sub n s =
   if n <? LENGTH s.(move_related) then (M_success (EL n s.(move_related)), s) else (M_failure Subscript, s).
-Proof. intros; unfold move_related_sub, Marray_sub; rewrite Msub_eqn; destruct (_ <? _); reflexivity. Qed.
+Proof. intros; unfold move_related_sub, Marray_sub; rewrite (Msub_eqn _ _ _ tt); destruct (_ <? _); reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "Mupdate_eqn" *)
 Theorem Mupdate_eqn : forall {A E} (e : E) (x : A) n ls,

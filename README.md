@@ -265,7 +265,7 @@ Pancake.
 
 **Review: complete for all tagged declarations.** All 9,354 tags in
 [`docs/HOL-THEOREM-MAP.json`](docs/HOL-THEOREM-MAP.json) have been compared
-line by line with HOL: 9,109 are `reviewed_exact`, 245 are
+line by line with HOL: 9,159 are `reviewed_exact`, 195 are
 `documented_mismatch`, and none are `pending_review`. Documented differences
 are recorded in the manifest and the corresponding file headers. The
 generated x86-64 model was compared partly by script and by evaluation against

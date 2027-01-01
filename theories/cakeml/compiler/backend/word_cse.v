@@ -583,23 +583,23 @@ Definition word_common_subexp_elim (prog : prog a) : wordLang.prog a :=
 
 End Cse3.
 
-(** ** Tests (HOL's [local] test theorems, at width 64) *)
-
-Section Tests.
+(** ** Tests (HOL's [local] test theorems) *)
 
 (** HOL's test-only [Seqs] (deleted by HOL after the tests). *)
-Local Fixpoint Seqs (l : list (prog 64)) : prog 64 :=
+Local Fixpoint Seqs {a : N} (l : list (prog a)) : prog a :=
   match l with
   | [] => Skip
   | [x] => x
   | x :: ((_ :: _) as t) => Seq x (Seqs t)
   end.
 
-Local Abbreviation w := (n2w : N -> word 64).
+Section Tests.
+Context {a : N}.
+Local Abbreviation w := n2w.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_latest_name_used" *)
 Theorem test_latest_name_used :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (asm.Const 1 (w 0));
            Inst (Arith (Binop asm.Add 7 1 (Reg 1)));
            Inst (Arith (Binop asm.Add 9 1 (Reg 1)));
@@ -615,7 +615,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_get_set" *)
 Theorem test_get_set :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Get 1 NextFree;
            Inst (Arith (Binop asm.Add 7 1 (Reg 1)));
            Set_ NextFree (Var 7);
@@ -637,7 +637,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_pattern_match_and_cons" *)
 Theorem test_pattern_match_and_cons :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := 64)
     (Seqs [Inst (Arith (asm.Shift Lsr 301 297 (Imm (w 9))));
            OpCurrHeap asm.Add 305 301;
            Inst (Mem asm.Load 309 (Addr 305 (w 8)));
@@ -728,7 +728,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_load_cse" *)
 Theorem test_load_cse :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := 64)
     (Seqs [Inst (Mem asm.Load 9 (Addr 7 (w 0)));
            Inst (Arith (asm.Shift Lsr 11 9 (Imm (w 29))));
            Inst (Mem asm.Load 13 (Addr 7 (w 0)));
@@ -748,7 +748,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_set_currheap" *)
 Theorem test_set_currheap :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (asm.Const 1 (w 0));
            Inst (Arith (Binop asm.Add 7 1 (Reg 1)));
            OpCurrHeap asm.Add 3 1;
@@ -766,13 +766,13 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_locvalue" *)
 Theorem test_locvalue :
-  word_common_subexp_elim (Seqs [LocValue 7 100; LocValue 9 100])
+  word_common_subexp_elim (a := a) (Seqs [LocValue 7 100; LocValue 9 100])
   = Seqs [LocValue 7 100; Move 0 [(9, 7)]].
 Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_multi_output_invalidation" *)
 Theorem test_multi_output_invalidation :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (Arith (Binop asm.Add 9 1 (Reg 1)));
            Inst (Arith (LongMul 7 9 3 5));
            Inst (Arith (Binop asm.Add 11 1 (Reg 1)))])
@@ -784,7 +784,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_self_read_not_cse" *)
 Theorem test_self_read_not_cse :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (Arith (Binop asm.Add 7 7 (Imm (w 1))));
            Inst (Arith (Binop asm.Add 9 7 (Imm (w 1))))])
   =
@@ -794,7 +794,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_if_merge" *)
 Theorem test_if_merge :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (asm.Const 1 (w 0));
            Inst (Arith (Binop asm.Add 7 1 (Reg 1)));
            If Equal 1 (Imm (w 0))
@@ -810,7 +810,7 @@ Proof. vm_compute; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/word_cseScript.sml" "test_if_merge_clobber" *)
 Theorem test_if_merge_clobber :
-  word_common_subexp_elim
+  word_common_subexp_elim (a := a)
     (Seqs [Inst (asm.Const 1 (w 0));
            Inst (Arith (Binop asm.Add 7 1 (Reg 1)));
            If Equal 1 (Imm (w 0)) (Move 0 [(7, 3)]) Skip;

@@ -5,13 +5,10 @@
     [do_freeze], [do_spill], [do_step], [rpt_do_step], [do_alloc1])
     succeeds and preserves the state invariant.
 
-    HOL states some of these lemmas with a vacuous existential ([∃s' b.]
-    where [b] does not occur, or [?ts fs.] where [fs] does not occur) or a
-    vacuous universal; the unused variables are omitted here.
-
-    HOL's [st_ex_FIRST_consistency_ok_bg_ok] fixes the move priority to
-    [num] ([λ(p:num,x,y). ...]); the Rocq statement quantifies over an
-    arbitrary priority type [A], so it is strictly more general. *)
+    HOL states some of these lemmas with an unused existential ([∃s' b.]
+    where [b] does not occur, or [?ts fs.] where [fs] does not occur) or an
+    unused universal.  They are kept, with their free types; as HOL types are
+    never empty, the types of the existentials are [Inhabited]. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -285,16 +282,16 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "unspill_success" *)
-Theorem unspill_success : forall k s,
+Theorem unspill_success : forall {X : Type} `{Inhabited X} k s,
   good_ra_state s ->
-  exists s',
+  exists s' (b : X),
     unspill k s = (M_success tt, s') /\
     good_ra_state s' /\
     is_subgraph s.(adj_ls) s'.(adj_ls) /\
     s.(dim) = s'.(dim) /\
     s.(node_tag) = s'.(node_tag).
 Proof.
-  intros k s Hg. good_destr Hg. unfold unspill.
+  intros X IX k s Hg. good_destr Hg. unfold unspill.
   mstep' (get_dim_eq (E:=state_exn) s). mstep' (get_spill_wl_eq (E:=state_exn) s).
   destruct (st_ex_PARTITION_split_degree (spill_wl s) k [] [] s Hg) as (ts & fs & E1 & H1 & H2).
   mstep' E1. rewrite EVERY_iff in H1, H2.
@@ -315,7 +312,7 @@ Proof.
   set (s2 := with_unavail_moves_wl (with_avail_moves_wl s av) uv) in *.
   mstep' (set_spill_wl_eq (E:=state_exn) fs s2). mstep' (add_simp_wl_eq tsimp (with_spill_wl s2 fs)).
   rewrite add_freeze_wl_eq. subst s2. rs2.
-  eexists; split; [reflexivity|]. rs2.
+  eexists; exists (inhabitant X); split; [reflexivity|]. rs2.
   split; [|split; [apply is_subgraph_refl|split; reflexivity]].
   apply good_with_freeze_wl; [apply good_with_simp_wl; [apply good_with_spill_wl|]|]; rs2.
   - apply good_with_unavail; [apply good_with_avail|]; rs; auto.
@@ -383,8 +380,8 @@ Proof.
     destruct (push_stack_success (simp_wl s) (with_degrees s d)) as (d2 & mr & st & E2 & Hl2 & Hm2).
     { rs; split; [exact B4|apply good_with_degrees; [exact Hg|lia]]. }
     mstep' E2. rs. mstep' (set_simp_wl_eq (E:=state_exn) [] (with_stack (with_move_related (with_degrees (with_degrees s d) d2) mr) st)).
-    destruct (unspill_success k (with_simp_wl (with_stack (with_move_related (with_degrees (with_degrees s d) d2) mr) st) []))
-      as (s3 & E3 & Hg3 & Hs3 & Hd3 & Ht3).
+    destruct (unspill_success (X := unit) k (with_simp_wl (with_stack (with_move_related (with_degrees (with_degrees s d) d2) mr) st) []))
+      as (s3 & _ & E3 & Hg3 & Hs3 & Hd3 & Ht3).
     { apply good_with_simp_wl; [|reflexivity].
       apply good_with_stack, good_with_move_related; [apply good_with_degrees; [apply good_with_degrees; [exact Hg|lia]|]|]; rs; lia. }
     mstep' E3. rs2. exists s3, true; split; [reflexivity|split; [exact Hg3|split; [exact Hs3|split; assumption]]].
@@ -393,15 +390,15 @@ Qed.
 (** ** Coalescing *)
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "st_ex_FILTER_is_not_coalesced" *)
-Theorem st_ex_FILTER_is_not_coalesced : forall ls acc s,
+Theorem st_ex_FILTER_is_not_coalesced : forall {X : Type} `{Inhabited X} ls acc s,
   EVERY (fun x => x <? LENGTH s.(coalesced)) ls /\ EVERY (fun x => x <? LENGTH s.(coalesced)) acc ->
-  exists ts, st_ex_FILTER is_not_coalesced ls acc s = (M_success ts, s) /\
+  exists ts (fs : X), st_ex_FILTER is_not_coalesced ls acc s = (M_success ts, s) /\
     EVERY (fun x => x <? LENGTH s.(coalesced)) ts.
 Proof.
-  intros ls acc s [H1 H2]. rewrite EVERY_lt_iff in H1, H2.
+  intros X IX ls acc s [H1 H2]. rewrite EVERY_lt_iff in H1, H2.
   destruct (st_ex_FILTER_pure is_not_coalesced (fun _ => True) ls s acc) as (ts & E & Hts).
   { intros x Hx; unfold is_not_coalesced. eexists; split; [mstep' (coalesced_sub_ok x s (H1 x Hx)); reflexivity|auto]. }
-  exists ts; split; [exact E|]. apply EVERY_lt_iff; intros x Hx; destruct (Hts x Hx) as [[_ ?]|?]; auto.
+  exists ts, (inhabitant X); split; [exact E|]. apply EVERY_lt_iff; intros x Hx; destruct (Hts x Hx) as [[_ ?]|?]; auto.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "consistency_ok_success" *)
@@ -442,15 +439,15 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "st_ex_FILTER_considered_var" *)
-Theorem st_ex_FILTER_considered_var : forall k ls acc s,
+Theorem st_ex_FILTER_considered_var : forall {X : Type} `{Inhabited X} k ls acc s,
   EVERY (fun x => x <? LENGTH s.(node_tag)) ls /\ EVERY (fun x => x <? LENGTH s.(node_tag)) acc ->
-  exists ts, st_ex_FILTER (considered_var k) ls acc s = (M_success ts, s) /\
+  exists ts (fs : X), st_ex_FILTER (considered_var k) ls acc s = (M_success ts, s) /\
     EVERY (fun x => x <? LENGTH s.(node_tag)) ts.
 Proof.
-  intros k ls acc s [H1 H2]. rewrite EVERY_lt_iff in H1, H2.
+  intros X IX k ls acc s [H1 H2]. rewrite EVERY_lt_iff in H1, H2.
   destruct (st_ex_FILTER_pure (considered_var k) (fun _ => True) ls s acc) as (ts & E & Hts).
   { intros x Hx; destruct (considered_var_ok k x s (H1 x Hx)) as [b Hb]; exists b; auto. }
-  exists ts; split; [exact E|]. apply EVERY_lt_iff; intros x Hx; destruct (Hts x Hx) as [[_ ?]|?]; auto.
+  exists ts, (inhabitant X); split; [exact E|]. apply EVERY_lt_iff; intros x Hx; destruct (Hts x Hx) as [[_ ?]|?]; auto.
 Qed.
 
 (** HOL's anonymous [st_ex_MAP_deg_or_inf]. *)
@@ -482,7 +479,7 @@ Proof.
     (intros v Hv; apply (proj2 (In_PARTITION _ _ _ _ v EP)) in Hv; eapply good_bound_adj; eauto).
   assert (Hf : forall l, (forall v, In v l -> v < dim s) ->
      exists ts, st_ex_FILTER (considered_var k) l [] s = (M_success ts, s) /\ forall v, In v ts -> v < dim s).
-  { intros l Hl. destruct (st_ex_FILTER_considered_var k l [] s) as (ts & E & Hts).
+  { intros l Hl. destruct (st_ex_FILTER_considered_var (X := unit) k l [] s) as (ts & _ & E & Hts).
     { split; [apply EVERY_lt_iff; intros; rewrite L2; auto|reflexivity]. }
     exists ts; split; [exact E|]. rewrite EVERY_lt_iff in Hts; intros v Hv; rewrite <- L2; auto. }
   destruct (Hf c1 Hc1) as (ts1 & E1 & H1). mstep' E1.
@@ -539,7 +536,7 @@ Lemma with_coalesced_twice s a b : with_coalesced (with_coalesced s a) b = with_
 Proof. reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "st_ex_FIRST_consistency_ok_bg_ok" *)
-Theorem st_ex_FIRST_consistency_ok_bg_ok : forall {A} k (ls acc : list (A * (N * N))) s,
+Theorem st_ex_FIRST_consistency_ok_bg_ok : forall k (ls acc : list (N * (N * N))) s,
   good_ra_state s /\
   EVERY (fun '(p, (x, y)) => (x <? s.(dim)) && (y <? s.(dim))) ls /\
   EVERY (fun '(p, (x, y)) => (x <? s.(dim)) && (y <? s.(dim))) acc ->
@@ -556,7 +553,7 @@ Theorem st_ex_FIRST_consistency_ok_bg_ok : forall {A} k (ls acc : list (A * (N *
     | None => True
     end.
 Proof.
-  intros A k; induction ls as [|[p [x y]] ms IH]; intros acc s (Hg & Hls & Hacc); cbn [st_ex_FIRST].
+  intros k; induction ls as [|[p [x y]] ms IH]; intros acc s (Hg & Hls & Hacc); cbn [st_ex_FIRST].
   - exists None, acc, s, (coalesced s); split; [reflexivity|split; [exact Hg|split; [destruct s; reflexivity|split; [exact Hacc|exact I]]]].
   - cbn [EVERY] in Hls; apply andb_iff in Hls as [Hxy Hls]; apply andb_iff in Hxy as [Hx Hy]; apply ltb_iff in Hx, Hy.
     destruct (coalesce_parent_success x s (conj Hx Hg)) as (x' & s1 & c1 & E1 & Hx' & Hg1 & ->). mstep' E1.
@@ -698,7 +695,7 @@ Proof.
     destruct (do_coalesce_real_success x y case1 case2 (with_avail_moves_wl s2 ms)) as (s4 & E4 & G4 & S4 & D4 & T4).
     { rewrite <- D3; auto. }
     mstep' E4.
-    destruct (unspill_success k s4 G4) as (s5 & E5 & G5 & S5 & D5 & T5). mstep' E5.
+    destruct (unspill_success (X := unit) k s4 G4) as (s5 & _ & E5 & G5 & S5 & D5 & T5). mstep' E5.
     destruct (respill_ok k x s5 G5 ltac:(lia)) as (s6 & E6 & Hok6). mstep' E6.
     exists s6, true; split; [reflexivity|].
     assert (Hok : hok s s6).
@@ -782,10 +779,10 @@ Theorem do_prefreeze_success : forall k s,
 Proof.
   intros k s Hg. good_destr Hg. unfold do_prefreeze.
   mstep' (get_freeze_wl_eq (E:=state_exn) s).
-  destruct (st_ex_FILTER_is_not_coalesced (freeze_wl s) [] s) as (ts1 & E1 & H1).
+  destruct (st_ex_FILTER_is_not_coalesced (X := unit) (freeze_wl s) [] s) as (ts1 & _ & E1 & H1).
   { split; [rewrite L4; exact B6|reflexivity]. }
   mstep' E1. mstep' (get_spill_wl_eq (E:=state_exn) s).
-  destruct (st_ex_FILTER_is_not_coalesced (spill_wl s) [] s) as (ts2 & E2 & H2).
+  destruct (st_ex_FILTER_is_not_coalesced (X := unit) (spill_wl s) [] s) as (ts2 & _ & E2 & H2).
   { split; [rewrite L4; exact B5|reflexivity]. }
   mstep' E2. mstep' (set_spill_wl_eq (E:=state_exn) ts2 s). rs2.
   mstep' (get_unavail_moves_wl_eq (E:=state_exn) (with_spill_wl s ts2)). rs2.
@@ -846,7 +843,7 @@ Proof.
     assert (Hg3 : good_ra_state (with_freeze_wl s2 xs)).
     { subst s2; apply good_with_freeze_wl; [apply good_with_stack, good_with_move_related;
         [apply good_with_degrees; [exact Hg1|]|]|]; rs2; rewrite ?LENGTH_LUPDATE; auto; lia. }
-    destruct (unspill_success k (with_freeze_wl s2 xs) Hg3) as (s4 & E4 & G4 & S4 & D4 & T4). mstep' E4.
+    destruct (unspill_success (X := unit) k (with_freeze_wl s2 xs) Hg3) as (s4 & _ & E4 & G4 & S4 & D4 & T4). mstep' E4.
     exists s4, true; split; [reflexivity|]. subst s2; rs2. auto.
 Qed.
 
@@ -914,7 +911,7 @@ Proof.
     assert (Hg3 : good_ra_state (with_spill_wl s2 ys)).
     { subst s2; apply good_with_spill_wl; [apply good_with_stack, good_with_move_related;
         [apply good_with_degrees; [exact Hg1|]|]|]; rs2; rewrite ?LENGTH_LUPDATE; auto; lia. }
-    destruct (unspill_success k (with_spill_wl s2 ys) Hg3) as (s4 & E4 & G4 & S4 & D4 & T4). mstep' E4.
+    destruct (unspill_success (X := unit) k (with_spill_wl s2 ys) Hg3) as (s4 & _ & E4 & G4 & S4 & D4 & T4). mstep' E4.
     exists s4, true; split; [reflexivity|]. subst s2; rs2. auto.
 Qed.
 
@@ -948,7 +945,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "rpt_do_step_success" *)
-Theorem rpt_do_step_success : forall scost n s k,
+Theorem rpt_do_step_success : forall {X : Type} scost n s k (sc : X),
   good_ra_state s ->
   exists s',
     rpt_do_step scost k n s = (M_success tt, s') /\
@@ -957,13 +954,13 @@ Theorem rpt_do_step_success : forall scost n s k,
     s.(dim) = s'.(dim) /\
     s.(node_tag) = s'.(node_tag).
 Proof.
-  intros scost n; induction n as [|n IH] using N.peano_ind; intros s k Hg.
+  intros X scost n; induction n as [|n IH] using N.peano_ind; intros s k sc Hg.
   - rewrite (proj1 (rpt_do_step_def scost k 0)). exists s; split; [reflexivity|].
     exact (hok_refl s Hg).
   - rewrite (proj2 (rpt_do_step_def scost k n)).
     destruct (do_step_success scost k s Hg) as (b & s1 & E1 & G1 & S1 & D1 & T1). mstep' E1.
     destruct b.
-    + destruct (IH s1 k G1) as (s2 & E2 & G2 & S2 & D2 & T2). exists s2; split; [exact E2|].
+    + destruct (IH s1 k sc G1) as (s2 & E2 & G2 & S2 & D2 & T2). exists s2; split; [exact E2|].
       exact (hok_trans _ s1 _ (conj G1 (conj S1 (conj D1 T1))) (conj G2 (conj S2 (conj D2 T2)))).
     + exists s1; split; [reflexivity|]. exact (conj G1 (conj S1 (conj D1 T1))).
 Qed.
@@ -1015,7 +1012,7 @@ Proof.
   - assert (Hi : i < dim s) by (apply Hl; left; reflexivity).
     unfold st_ex_ignore_bind at 1.
     rewrite (bind_ok _ _ _ _ _ (adj_ls_sub_ok i (with_degrees s dd) ltac:(rs; lia))). cbv beta. rs.
-    destruct (st_ex_FILTER_considered_var k (EL i (adj_ls s)) [] (with_degrees s dd)) as (ts & E & _).
+    destruct (st_ex_FILTER_considered_var (X := unit) k (EL i (adj_ls s)) [] (with_degrees s dd)) as (ts & _ & E & _).
     { rs; split; [apply EVERY_lt_iff; intros y Hy; rewrite L2; eapply good_bound_adj; eauto|reflexivity]. }
     assert (E' : st_ex_FILTER (fun v => considered_var k v) (EL i (adj_ls s)) [] (with_degrees s dd) =
                  (M_success ts, with_degrees s dd)) by exact E.
@@ -1109,7 +1106,7 @@ Proof.
   intros s moves scost k [Hg Hmv]. unfold do_alloc1.
   mstep' (get_dim_eq (E:=state_exn) s).
   destruct (init_alloc1_heu_ok moves k s Hg Hmv) as (l & s1 & E1 & G1 & A1 & D1 & T1). mstep' E1.
-  destruct (rpt_do_step_success scost l s1 k G1) as (s2 & E2 & G2 & S2 & D2 & T2). mstep' E2.
+  destruct (rpt_do_step_success scost l s1 k tt G1) as (s2 & E2 & G2 & S2 & D2 & T2). mstep' E2.
   mstep' (get_stack_eq (E:=state_exn) s2).
   eexists _, s2; split; [reflexivity|split; [exact G2|split; [rewrite <- A1; exact S2|split; congruence]]].
 Qed.

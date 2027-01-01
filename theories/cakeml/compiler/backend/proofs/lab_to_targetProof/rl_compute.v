@@ -13,7 +13,7 @@
     - [enc_lines_again_simp_ends_with_label] states HOL's [¬NULL ls] as
       [~ NULL ls] (on [bool]).
     - [lab_lookup_compute_labels_test]: HOL quantifies an unused variable
-      [nop]; it is left out.
+      [nop], whose type is free.
     - HOL's [local] theorems are ported as ordinary theorems.
     - Not ported: the evaluation snippets inside HOL comments
       ([val code], [EVAL ...]). *)
@@ -185,7 +185,8 @@ Section ComputeLabels.
 Context {a : N}.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "lab_lookup_compute_labels_test" *)
-Theorem lab_lookup_compute_labels_test : forall pos (sec_list : list (sec a)) acc l1 l2 x2 c labs ffis,
+Theorem lab_lookup_compute_labels_test : forall {X : Type} pos (sec_list : list (sec a)) acc l1 l2 x2 c labs ffis
+    (nop : X),
   EVERY sec_labels_ok sec_list /\
   ALL_DISTINCT (MAP Section_num sec_list) /\
   EVERY (fun s => ALL_DISTINCT (extract_labels (Section_lines s))) sec_list /\
@@ -195,8 +196,8 @@ Theorem lab_lookup_compute_labels_test : forall pos (sec_list : list (sec a)) ac
   lab_lookup l1 l2 (compute_labels_alt pos sec_list acc) =
   SOME (pos_val x2 pos sec_list).
 Proof.
-  intros pos sec_list; revert pos.
-  induction sec_list as [|[k lines] rest IH]; intros pos acc l1 l2 x2 c labs ffis
+  intros X pos sec_list; revert pos.
+  induction sec_list as [|[k lines] rest IH]; intros pos acc l1 l2 x2 c labs ffis nop
     (Hok & Hd & Hdl & Hz & Henc & Hpc).
   { rewrite (proj1 loc_to_pc_def) in Hpc. discriminate. }
   pose proof Henc as Henc0.
@@ -221,7 +222,7 @@ Proof.
                   | SOME x => x end)).
   { intros x2' Hx2'. rewrite sec_pos_val_too_big by lia.
     replace (len_no_lab lines + x2' - len_no_lab lines) with x2' by lia. rewrite <- Hnp.
-    apply (IH _ _ _ _ _ c labs ffis). repeat split; try assumption. rewrite Hnp. exact Henc. }
+    apply (IH _ _ _ _ _ c labs ffis nop). repeat split; try assumption. rewrite Hnp. exact Henc. }
   destruct (N.eqb_spec l1 k) as [->|Hne].
   - destruct (sec_loc_to_pc l2 lines) as [pc|] eqn:Hsl.
     + injection Hpc as <-.
@@ -230,14 +231,14 @@ Proof.
       rewrite lookup_fromAList. cbn [ALOOKUP]. destruct (decide (0 = l2)) as [<-|Hl2].
       * assert (pc = 0) as -> by (clear -Hsl; destruct lines; simpl in Hsl; congruence).
         rewrite <- (proj2 (pos_val_thm 0 pos k lines rest)). f_equal. symmetry.
-        exact (pos_val_0 _ _ _ _ _ Henc0).
+        exact (pos_val_0 _ _ tt _ _ _ Henc0).
       * pose proof (lines_enc_with_nop_length_ok _ _ _ _ _ (lines_ok_lines_enc_with_nop _ _ _ _ _ Hlines))
           as Hlen.
         destruct (ALOOKUP_section_labels k l2 pos lines [] pc) as (i & Hi & Hdisj).
         { repeat split; try assumption. congruence. }
         rewrite Es in Hi. cbn [SND snd] in Hi. rewrite Hi.
         destruct Hdisj as [(H1 & H2 & H3)|H1]; rewrite H1; [|reflexivity].
-        rewrite H3, N.sub_diag, (pos_val_0 _ _ _ _ _ Henc). f_equal. exact H2.
+        rewrite H3, N.sub_diag, (pos_val_0 _ _ tt _ _ _ Henc). f_equal. exact H2.
     + destruct (loc_to_pc k l2 rest) as [x2'|] eqn:Hx2'; [|discriminate].
       cbn [OPTION_MAP option_map] in Hpc. injection Hpc as <-. exact (Hrest _ eq_refl).
   - destruct (loc_to_pc l1 l2 rest) as [x2'|] eqn:Hx2'; [|discriminate].

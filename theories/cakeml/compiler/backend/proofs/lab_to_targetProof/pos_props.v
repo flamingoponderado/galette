@@ -343,7 +343,7 @@ Qed.
 Theorem pos_val_0_aux : forall c labs ffis p (xs : list (sec a)) pos,
   all_enc_ok c labs ffis p xs -> pos_val 0 pos xs = pos.
 Proof.
-  intros c labs ffis p xs pos H. pose proof (pos_val_0 xs c labs ffis p H) as H0.
+  intros c labs ffis p xs pos H. pose proof (pos_val_0 xs c tt labs ffis p H) as H0.
   rewrite <- (pos_val_acc_0 0 p xs) in H0. rewrite <- pos_val_acc_0. lia.
 Qed.
 

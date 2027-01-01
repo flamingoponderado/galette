@@ -9,14 +9,11 @@
       boolean functions ([=?], [negb]); HOL conditions mixing a [Prop] and a
       boolean ([if word_gc_fun_assum conf s /\ c then ...]) use [⌜_⌝] and
       [andb].
-    - HOL statements quantifying a vacuous variable omit it:
-      [next_lab_EQ_MAX]'s [n], [extract_labels_next_lab]'s and
-      [stack_alloc_lab_pres]'s [aux], the [a1] of the [*_bitmap(s)_code_thm]s,
-      [*_roots_bitmaps_code_thm]s and [word_gc_move_list_code_thm], the
-      existential [r9] of [word_gc_move_roots_bitmaps_code_thm] (register 9
-      is [Word 0w]), [r2a2 ib1 pb1 c1 ib2 pb2] of
-      [word_gen_gc_partial_move_ref_list_code_thm] and the existential
-      [t0 t1] of [word_gen_gc_partial_move_data_code_thm].  HOL's free
+    - HOL's unused variables keep their own, free types.  Where they are
+      existential ([r9] of the [*_roots_bitmaps_code_thm]s, [t0] and [t1] of
+      [word_gen_gc_partial_move_bitmaps_code_thm] and
+      [word_gen_gc_partial_move_data_code_thm]), the types are [Inhabited],
+      as HOL types are never empty.  HOL's free
       variables ([conf], [init], [gs], [rs], [compile_rest], [anything], ...)
       are quantified explicitly.
     - HOL's recursions on a word or a [num] counter (the [*_code_thm]s proved
@@ -120,10 +117,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "extract_labels_next_lab" *)
-Theorem extract_labels_next_lab : forall (p : prog a) e,
+Theorem extract_labels_next_lab : forall (p : prog a) (aux : N) e,
   MEM e (extract_labels p) -> SND e < next_lab p 2.
 Proof.
-  intros p; induction p as [ret dest h Hr Hh|p1 p2 IH1 IH2|c0 r ri p1 p2 IH1 IH2|p IH|p Hp]
+  intros p aux; induction p as [ret dest h Hr Hh|p1 p2 IH1 IH2|c0 r ri p1 p2 IH1 IH2|p IH|p Hp]
     using prog_nested_ind; intros e He; unfold is_true in He; rewrite MEM_In in He;
     rewrite next_lab_thm; rewrite ?MAX_max.
   - destruct ret as [[p1 [lr [l1 l2]]]|]; [|contradiction].
@@ -168,7 +165,7 @@ Local Lemma lab_pres_aux n : forall (p : prog a) nl,
   nl <= snd (comp n nl p).
 Proof.
   assert (Hnl : forall (q : prog a) e, In e (extract_labels q) -> SND e < next_lab q 2).
-  { intros q e He; apply extract_labels_next_lab; unfold is_true; rewrite MEM_In; exact He. }
+  { intros q e He; apply (extract_labels_next_lab _ 0); unfold is_true; rewrite MEM_In; exact He. }
   intros p; induction p as [ret dest h Hr Hh|p1 p2 IH1 IH2|c0 r ri p1 p2 IH1 IH2|p IH|p Hp]
     using prog_nested_ind; intros nl HF HD HN; rewrite next_lab_thm in HN.
   - destruct ret as [[p1 [lr [l1 l2]]]|].
@@ -273,7 +270,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "stack_alloc_lab_pres" *)
-Theorem stack_alloc_lab_pres : forall n nl (p : prog a),
+Theorem stack_alloc_lab_pres : forall {X : Type} n nl (p : prog a) (aux : X),
   EVERY (fun '(l1, l2) => (l1 =? n) && negb (l2 =? 0) && negb (l2 =? 1)) (extract_labels p) /\
   ALL_DISTINCT (extract_labels p) /\
   next_lab p 2 <= nl ->
@@ -283,7 +280,7 @@ Theorem stack_alloc_lab_pres : forall n nl (p : prog a),
   (forall lab, MEM lab (extract_labels cp) -> MEM lab (extract_labels p) \/ (nl <= SND lab /\ SND lab < nl')) /\
   nl <= nl'.
 Proof.
-  intros n nl p (HF & HD & HN).
+  intros X n nl p aux (HF & HD & HN).
   assert (Hc : forall l, is_true (EVERY (fun '(l1, l2) => (l1 =? n) && negb (l2 =? 0) && negb (l2 =? 1)) l) <->
                          Forall (fun '(l1, l2) => l1 = n /\ l2 <> 0 /\ l2 <> 1) l).
   { intros l; unfold is_true; rewrite EVERY_Forall; split; apply Forall_impl; intros [l1 l2] H;
@@ -3299,8 +3296,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gc_move_bitmap_code_thm" *)
-Theorem word_gc_move_bitmap_code_thm : forall (w : word a) stack (s : state) i pa curr m dm new stack1
-    i1 pa1 m1 old init conf,
+Theorem word_gc_move_bitmap_code_thm : forall {X1 : Type} (w : word a) stack (s : state) i pa curr m dm new stack1
+    (a1 : X1) i1 pa1 m1 old init conf,
   word_gc_move_bitmap conf (w, (stack, (i, (pa, (curr, (m, dm)))))) = SOME (new, (stack1, (i1, (pa1, (m1, true))))) /\
   (shift_length conf < dimindex a)%N /\ (word_shift a < dimindex a)%N /\ (2 < dimindex a)%N /\
   len_size conf <> 0%N /\ good_dimindex a /\
@@ -3319,7 +3316,7 @@ Theorem word_gc_move_bitmap_code_thm : forall (w : word a) stack (s : state) i p
                                  (7, r7); (8, Word (bytes_in_word * n2w (LENGTH (old ++ new))))])
              (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) s))).
 Proof.
-  intros w stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf H.
+  intros X1 w stack s i pa curr m dm new stack1 a1 i1 pa1 m1 old init conf H.
   exact (word_gc_move_bitmap_code_thm_n (w2n w + 1) w stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf
            ltac:(lia) H).
 Qed.
@@ -3403,7 +3400,7 @@ Proof.
     injection H as _ _ _ _ _ E. apply andb_prop in E; tauto. }
   pose proof (word_gc_move_bitmap_LENGTH _ _ _ _ _ _ _ _ _ _ _ _ _ _ Eb) as HlenB.
   set (s2 := set_regs (regs s |+ (7, Word h)) s).
-  destruct (word_gc_move_bitmap_code_thm h stack s2 i pa curr (memory s) (mdomain s) hd ws i2 pa2 m2 old init conf)
+  destruct (word_gc_move_bitmap_code_thm h stack s2 i pa curr (memory s) (mdomain s) hd ws tt i2 pa2 m2 old init conf)
     as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
@@ -3469,8 +3466,8 @@ Qed.
 
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gc_move_bitmaps_code_thm" *)
-Theorem word_gc_move_bitmaps_code_thm : forall (w : word a) bitmaps z stack (s : state) i pa curr m dm
-    new stack1 i1 pa1 m1 old init conf,
+Theorem word_gc_move_bitmaps_code_thm : forall {X1 : Type} (w : word a) bitmaps z stack (s : state) i pa curr m dm
+    new stack1 (a1 : X1) i1 pa1 m1 old init conf,
   word_gc_move_bitmaps conf (Word w, (stack, (bitmaps, (i, (pa, (curr, (m, dm))))))) =
     SOME (new, (stack1, (i1, (pa1, (m1, true))))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -3491,9 +3488,9 @@ Theorem word_gc_move_bitmaps_code_thm : forall (w : word a) bitmaps z stack (s :
     evaluate (word_gc_move_bitmaps_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa1); (4, Word i1); (5, r5); (6, r6);
                                  (7, r7); (8, Word (bytes_in_word * n2w (LENGTH (old ++ new)))); (9, r9)])
-             (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) s))).
+             (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) (set_clock (clock s) s)))).
 Proof.
-  intros w bitmaps z stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf H.
+  intros X1 w bitmaps z stack s i pa curr m dm new stack1 a1 i1 pa1 m1 old init conf H.
   exact (word_gc_move_bitmaps_code_thm_n (LENGTH bitmaps - w2n (w - n2w 1) + 1) w bitmaps z stack s i pa curr m dm
            new stack1 i1 pa1 m1 old init conf ltac:(lia) H).
 Qed.
@@ -3567,7 +3564,7 @@ Proof.
   set (s2 := set_regs (regs s |+ (0, Word c) |+ (9, Word (c - n2w 1))
                               |+ (8, Word (bytes_in_word * n2w (LENGTH old + 1)))) s).
   destruct (word_gc_move_bitmaps_code_thm c (stackSem.bitmaps s) c stack s2 i pa curr (memory s) (mdomain s)
-              x0 (h :: t) x2 x3 x4 (old ++ [Word c]) init conf) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & Ev).
+              x0 (h :: t) tt x2 x3 x4 (old ++ [Word c]) init conf) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
       try (unfold pred_set.IN, FDOM; rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb]; congruence).
@@ -3623,8 +3620,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gc_move_roots_bitmaps_code_thm" *)
-Theorem word_gc_move_roots_bitmaps_code_thm : forall stack bitmaps (s : state) i pa curr m dm
-    stack1 i1 pa1 m1 old init conf,
+Theorem word_gc_move_roots_bitmaps_code_thm : forall {X1 X2 X3 : Type} `{Inhabited X3} stack bitmaps (s : state) i pa curr m dm
+    (new : X1) stack1 (a1 : X2) i1 pa1 m1 old init conf,
   word_gc_move_roots_bitmaps conf (stack, (bitmaps, (i, (pa, (curr, (m, dm)))))) =
     (stack1, (i1, (pa1, (m1, true)))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -3640,15 +3637,17 @@ Theorem word_gc_move_roots_bitmaps_code_thm : forall stack bitmaps (s : state) i
   get_var 9 s = SOME (HD stack) /\
   stackSem.stack s = init ++ old ++ stack /\ stack_space s = LENGTH init /\
   (dimindex a DIV 8 * LENGTH (stackSem.stack s) < dimword a)%N ->
-  exists ck r0 r1 r2 r5 r6 r7 r8,
+  exists ck r0 r1 r2 r5 r6 r7 r8 (r9 : X3),
     evaluate (word_gc_move_roots_bitmaps_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa1); (4, Word i1); (5, r5); (6, r6);
                                  (7, r7); (8, r8); (9, Word (n2w 0))])
-             (set_memory m1 (set_stack (init ++ old ++ stack1) s))).
+             (set_memory m1 (set_stack (init ++ old ++ stack1) (set_clock (clock s) s)))).
 Proof.
-  intros stack bitmaps s i pa curr m dm stack1 i1 pa1 m1 old init conf H.
-  exact (word_gc_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa curr m dm
-           stack1 i1 pa1 m1 old init conf ltac:(lia) H).
+  intros X1 X2 X3 Ir9 stack bitmaps s i pa curr m dm new stack1 a1 i1 pa1 m1 old init conf H.
+  destruct (word_gc_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa curr m dm
+           stack1 i1 pa1 m1 old init conf ltac:(lia) H)
+    as (ck & r0 & r1 & r2 & r5 & r6 & r7 & r8 & E).
+  exists ck, r0, r1, r2, r5, r6, r7, r8, (inhabitant X3). exact E.
 Qed.
 
 End RootsThm.
@@ -3774,8 +3773,8 @@ Proof.
   set (R4 := (R3 |++ [(0, q0); (1, q1); (2, q2); (3, Word pa1); (4, Word i1); (5, Word g1w); (6, q6)])
                |+ (7, Word (n2w 0)) |+ (9, h0) |+ (8, Word (n2w 0))).
   set (S4 := set_regs R4 (set_memory m1 (set_store_fld ST4 B))).
-  destruct (word_gc_move_roots_bitmaps_code_thm (h0 :: t0) (bitmaps s) S4 i1 pa1 old m1 (mdomain s)
-              stack1 i2 pa2 m2 [] init conf) as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & Ev2).
+  destruct (word_gc_move_roots_bitmaps_code_thm (X3 := unit) (h0 :: t0) (bitmaps s) S4 i1 pa1 old m1 (mdomain s)
+              tt stack1 tt i2 pa2 m2 [] init conf) as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & _ & Ev2).
   { subst S4 R4 R3 ST4 B. unfold get_var. nf_fields. cbn [FUPDATE_LIST FOLDL]. rewrite ?FLOOKUP_UPD, ?sx_store_upd.
     cbn [N.eqb Pos.eqb HD]. sx_dec.
     splits; try assumption; try reflexivity;
@@ -3945,7 +3944,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_roots_APPEND" *)
-Local Theorem word_gen_gc_partial_move_roots_APPEND : forall conf curr dm gs rs xs ys (i1 pa1 : word a) (m : mem),
+Local Theorem word_gen_gc_partial_move_roots_APPEND : forall {X1 X2 : Type} conf curr dm gs rs xs ys (i1 pa1 : word a) (ib1 : X1) (pb1 : X2) (m : mem),
   word_gen_gc_partial_move_roots conf (xs ++ ys, (i1, (pa1, (curr, (m, (dm, (gs, rs))))))) =
   let '(ws1, (i1, (pa1, (m1, c1)))) :=
     word_gen_gc_partial_move_roots conf (xs, (i1, (pa1, (curr, (m, (dm, (gs, rs))))))) in
@@ -3953,12 +3952,12 @@ Local Theorem word_gen_gc_partial_move_roots_APPEND : forall conf curr dm gs rs 
     word_gen_gc_partial_move_roots conf (ys, (i1, (pa1, (curr, (m1, (dm, (gs, rs))))))) in
   (ws1 ++ ws2, (i2, (pa2, (m2, andb c1 c2)))).
 Proof.
-  intros conf curr dm gs rs xs; induction xs as [|x xs IH]; intros ys i1 pa1 m.
+  intros X1 X2 conf curr dm gs rs xs; induction xs as [|x xs IH]; intros ys i1 pa1 ib1 pb1 m.
   - cbn [app]. rewrite (proj1 (word_gen_gc_partial_move_roots_def conf i1 pa1 curr m dm gs rs (Word (n2w 0)) [])).
     destruct (word_gen_gc_partial_move_roots conf (ys, _)) as (ws2, (i2, (pa2, (m2, c2)))). reflexivity.
   - cbn [app]. rewrite !(proj2 (word_gen_gc_partial_move_roots_def _ _ _ _ _ _ _ _ _ _)).
     destruct (word_gen_gc_partial_move conf _) as (w1, (i1', (pa1', (m1', c1')))).
-    rewrite IH.
+    rewrite (IH _ _ _ ib1 pb1).
     destruct (word_gen_gc_partial_move_roots conf (xs, _)) as (ws1, (i2, (pa2, (m2, c2)))).
     destruct (word_gen_gc_partial_move_roots conf (ys, _)) as (ws3, (i3, (pa3, (m3, c3)))).
     cbn [app]. rewrite Bool.andb_assoc. reflexivity.
@@ -4073,7 +4072,7 @@ Proof.
     destruct (filter_bitmap bs ws) as [[ts ws']|] eqn:Ef; [|reflexivity].
     destruct (enc_stack bitmaps ws') as [rest|] eqn:Ee.
     2:{ intros H. cbn beta iota zeta in H. injection H as _ _ _ _ E. discriminate. }
-    rewrite word_gen_gc_partial_move_roots_APPEND.
+    rewrite (word_gen_gc_partial_move_roots_APPEND _ _ _ _ _ _ _ _ _ tt tt).
     destruct (word_gen_gc_partial_move_roots conf (ts, _)) as (wl1, (i3, (pa3, (m3, c3)))) eqn:Er1.
     destruct (word_gen_gc_partial_move_roots conf (rest, _)) as (wl2, (i4, (pa4, (m4, c4)))) eqn:Er2.
     rewrite (proj2 dec_stack_def), (bd_F (fun E => Hw E)), Ebs.
@@ -4325,7 +4324,7 @@ Proof.
       assert (Hl1 : LENGTH zs = LENGTH wl1) by (symmetry; eapply word_gen_gc_partial_move_roots_IMP_LENGTH; exact Er1).
       destruct (map_bitmap (get_bits h) wl1 stack) as [[t1 [t2 t3]]|] eqn:Em1.
       2:{ destruct (filter_bitmap bs' rs) as [[zs2 rs']|]; [|reflexivity]. cbn beta iota.
-          rewrite word_gen_gc_partial_move_roots_APPEND, Er1.
+          rewrite (word_gen_gc_partial_move_roots_APPEND _ _ _ _ _ _ _ _ _ tt tt), Er1.
           destruct (word_gen_gc_partial_move_roots conf (zs2, _)) as (wl2, (i3, (pa3, (m3, c3)))).
           rewrite (map_bitmap_APPEND_APPEND _ _ _ _ wl2 bs' _ (conj Ef1 Hl1)), Em1. reflexivity. }
       destruct (filter_bitmap_map_bitmap (get_bits h) stack wl1 zs rs t2 t1 t3 (conj Ef1 (conj (eq_sym Hl1) Em1)))
@@ -4333,7 +4332,7 @@ Proof.
       cbn [negb]. unfold word_gen_gc_partial_move_bitmaps, full_read_bitmap. rewrite (bd_F Hw1).
       replace (w + n2w 1 - n2w 1) with w by word_ring. rewrite Ed', Er.
       destruct (filter_bitmap bs' rs) as [[zs2 rs']|] eqn:Ef2; [|reflexivity]. cbn beta iota.
-      rewrite word_gen_gc_partial_move_roots_APPEND, Er1.
+      rewrite (word_gen_gc_partial_move_roots_APPEND _ _ _ _ _ _ _ _ _ tt tt), Er1.
       destruct (word_gen_gc_partial_move_roots conf (zs2, _)) as (wl2, (i3, (pa3, (m3, c3)))).
       rewrite (map_bitmap_APPEND_APPEND _ _ _ _ wl2 bs' _ (conj Ef1 Hl1)), Em1.
       destruct (map_bitmap bs' wl2 rs) as [[u1 [u2 u3]]|]; reflexivity.
@@ -4765,8 +4764,8 @@ Qed.
 
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_bitmap_code_thm" *)
-Theorem word_gen_gc_partial_move_bitmap_code_thm : forall (w : word a) stack (s : state) i pa curr m dm new stack1
-    i1 pa1 m1 old init conf gs rs,
+Theorem word_gen_gc_partial_move_bitmap_code_thm : forall {X1 : Type} (w : word a) stack (s : state) i pa curr m dm new stack1
+    (a1 : X1) i1 pa1 m1 old init conf gs rs,
   word_gen_gc_partial_move_bitmap conf (w, (stack, (i, (pa, (curr, (m, (dm, (gs, rs)))))))) = SOME (new, (stack1, (i1, (pa1, (m1, true))))) /\
   (shift_length conf < dimindex a)%N /\ (word_shift a < dimindex a)%N /\ (2 < dimindex a)%N /\
   len_size conf <> 0%N /\ good_dimindex a /\
@@ -4786,7 +4785,7 @@ Theorem word_gen_gc_partial_move_bitmap_code_thm : forall (w : word a) stack (s 
                                  (7, r7); (8, Word (bytes_in_word * n2w (LENGTH (old ++ new))))])
              (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) s))).
 Proof.
-  intros w stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf gs rs H.
+  intros X1 w stack s i pa curr m dm new stack1 a1 i1 pa1 m1 old init conf gs rs H.
   exact (word_gen_gc_partial_move_bitmap_code_thm_n (w2n w + 1) w stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf
            gs rs ltac:(lia) H).
 Qed.
@@ -4932,8 +4931,8 @@ Qed.
 
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_move_bitmap_code_thm" *)
-Theorem word_gen_gc_move_bitmap_code_thm : forall (w : word a) stack (s : state) i pa ib pb curr m dm new stack1
-    i1 pa1 ib1 pb1 m1 old init conf,
+Theorem word_gen_gc_move_bitmap_code_thm : forall {X1 : Type} (w : word a) stack (s : state) i pa ib pb curr m dm new stack1
+    (a1 : X1) i1 pa1 ib1 pb1 m1 old init conf,
   word_gen_gc_move_bitmap conf (w, (stack, (i, (pa, (ib, (pb, (curr, (m, dm)))))))) = SOME (new, (stack1, (i1, (pa1, (ib1, (pb1, (m1, true))))))) /\
   (shift_length conf < dimindex a)%N /\ (word_shift a < dimindex a)%N /\ (2 < dimindex a)%N /\
   len_size conf <> 0%N /\ good_dimindex a /\
@@ -4956,7 +4955,7 @@ Theorem word_gen_gc_move_bitmap_code_thm : forall (w : word a) stack (s : state)
                                                   (Temp (n2w 2), Word pb1); (Temp (n2w 3), Word ib1)])
                (set_stack (init ++ old ++ new ++ stack1) s)))).
 Proof.
-  intros w stack s i pa ib pb curr m dm new stack1 i1 pa1 ib1 pb1 m1 old init conf H.
+  intros X1 w stack s i pa ib pb curr m dm new stack1 a1 i1 pa1 ib1 pb1 m1 old init conf H.
   exact (word_gen_gc_move_bitmap_code_thm_n (w2n w + 1) w stack s i pa ib pb curr m dm new stack1 i1 pa1 ib1 pb1 m1
            old init conf ltac:(lia) H).
 Qed.
@@ -5039,7 +5038,7 @@ Proof.
     injection H as _ _ _ _ _ E. apply andb_prop in E; tauto. }
   pose proof (word_gen_gc_partial_move_bitmap_LENGTH _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Eb) as HlenB.
   set (s2 := set_regs (regs s |+ (7, Word h)) s).
-  destruct (word_gen_gc_partial_move_bitmap_code_thm h stack s2 i pa curr (memory s) (mdomain s) hd ws i2 pa2 m2 old init conf gs rs)
+  destruct (word_gen_gc_partial_move_bitmap_code_thm h stack s2 i pa curr (memory s) (mdomain s) hd ws tt i2 pa2 m2 old init conf gs rs)
     as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
@@ -5104,8 +5103,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_bitmaps_code_thm" *)
-Theorem word_gen_gc_partial_move_bitmaps_code_thm : forall (w : word a) bitmaps z stack (s : state) i pa curr m dm
-    new stack1 i1 pa1 m1 old init conf gs rs,
+Theorem word_gen_gc_partial_move_bitmaps_code_thm : forall {X1 X2 X3 X4 X5 X6 X7 : Type} `{Inhabited X6} `{Inhabited X7} (w : word a) bitmaps z stack (s : state) i pa (ib : X1) (pb : X2) curr m dm
+    new stack1 (a1 : X3) i1 pa1 (ib1 : X4) (pb1 : X5) m1 old init conf gs rs,
   word_gen_gc_partial_move_bitmaps conf (Word w, (stack, (bitmaps, (i, (pa, (curr, (m, (dm, (gs, rs))))))))) =
     SOME (new, (stack1, (i1, (pa1, (m1, true))))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -5123,15 +5122,17 @@ Theorem word_gen_gc_partial_move_bitmaps_code_thm : forall (w : word a) bitmaps 
   FLOOKUP (store s) (Temp (n2w 0)) = SOME (Word gs) /\ FLOOKUP (store s) (Temp (n2w 1)) = SOME (Word rs) /\
   stackSem.stack s = init ++ old ++ stack /\ stack_space s = LENGTH init /\
   (dimindex a DIV 8 * LENGTH (stackSem.stack s) < dimword a)%N ->
-  exists ck r0 r1 r2 r5 r6 r7 r9,
+  exists ck r0 r1 r2 r5 r6 r7 r9 (t0 : X6) (t1 : X7),
     evaluate (word_gen_gc_partial_move_bitmaps_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa1); (4, Word i1); (5, r5); (6, r6);
                                  (7, r7); (8, Word (bytes_in_word * n2w (LENGTH (old ++ new)))); (9, r9)])
-             (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) s))).
+             (set_memory m1 (set_stack (init ++ old ++ new ++ stack1) (set_clock (clock s) s)))).
 Proof.
-  intros w bitmaps z stack s i pa curr m dm new stack1 i1 pa1 m1 old init conf gs rs H.
-  exact (word_gen_gc_partial_move_bitmaps_code_thm_n (LENGTH bitmaps - w2n (w - n2w 1) + 1) w bitmaps z stack s i pa curr m dm
-           new stack1 i1 pa1 m1 old init conf gs rs ltac:(lia) H).
+  intros X1 X2 X3 X4 X5 X6 X7 It0 It1 w bitmaps z stack s i pa ib pb curr m dm new stack1 a1 i1 pa1 ib1 pb1 m1 old init conf gs rs H.
+  destruct (word_gen_gc_partial_move_bitmaps_code_thm_n (LENGTH bitmaps - w2n (w - n2w 1) + 1) w bitmaps z stack s i pa curr m dm
+           new stack1 i1 pa1 m1 old init conf gs rs ltac:(lia) H)
+    as (ck & r0 & r1 & r2 & r5 & r6 & r7 & r9 & E).
+  exists ck, r0, r1, r2, r5, r6, r7, r9, (inhabitant X6), (inhabitant X7). exact E.
 Qed.
 
 Local Theorem word_gen_gc_partial_move_roots_bitmaps_code_thm_n : forall n stack bitmaps (s : state) i pa curr m dm
@@ -5187,8 +5188,8 @@ Proof.
     rewrite (proj1 enc_stack_def) in Er3. injection Er3 as _ _ _ _ E; discriminate. }
   set (s2 := set_regs (regs s |+ (0, Word c) |+ (9, Word (c - n2w 1))
                               |+ (8, Word (bytes_in_word * n2w (LENGTH old + 1)))) s).
-  destruct (word_gen_gc_partial_move_bitmaps_code_thm c (stackSem.bitmaps s) c stack s2 i pa curr (memory s) (mdomain s)
-              x0 (h :: t) x2 x3 x4 (old ++ [Word c]) init conf gs rs) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & Ev).
+  destruct (word_gen_gc_partial_move_bitmaps_code_thm (X6 := unit) (X7 := unit) c (stackSem.bitmaps s) c stack s2 i pa tt tt curr (memory s) (mdomain s)
+              x0 (h :: t) tt x2 x3 tt tt x4 (old ++ [Word c]) init conf gs rs) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & _ & _ & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
       try (unfold pred_set.IN, FDOM; rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb]; congruence).
@@ -5244,8 +5245,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_roots_bitmaps_code_thm" *)
-Theorem word_gen_gc_partial_move_roots_bitmaps_code_thm : forall stack bitmaps (s : state) i pa curr m dm
-    stack1 i1 pa1 m1 old init conf gs rs,
+Theorem word_gen_gc_partial_move_roots_bitmaps_code_thm : forall {X1 X2 X3 : Type} `{Inhabited X3} stack bitmaps (s : state) i pa curr m dm
+    (new : X1) stack1 (a1 : X2) i1 pa1 m1 old init conf gs rs,
   word_gen_gc_partial_move_roots_bitmaps conf (stack, (bitmaps, (i, (pa, (curr, (m, (dm, (gs, rs)))))))) =
     (stack1, (i1, (pa1, (m1, true)))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -5262,15 +5263,17 @@ Theorem word_gen_gc_partial_move_roots_bitmaps_code_thm : forall stack bitmaps (
   FLOOKUP (store s) (Temp (n2w 0)) = SOME (Word gs) /\ FLOOKUP (store s) (Temp (n2w 1)) = SOME (Word rs) /\
   stackSem.stack s = init ++ old ++ stack /\ stack_space s = LENGTH init /\
   (dimindex a DIV 8 * LENGTH (stackSem.stack s) < dimword a)%N ->
-  exists ck r0 r1 r2 r5 r6 r7 r8,
+  exists ck r0 r1 r2 r5 r6 r7 r8 (r9 : X3),
     evaluate (word_gen_gc_partial_move_roots_bitmaps_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa1); (4, Word i1); (5, r5); (6, r6);
                                  (7, r7); (8, r8); (9, Word (n2w 0))])
-             (set_memory m1 (set_stack (init ++ old ++ stack1) s))).
+             (set_memory m1 (set_stack (init ++ old ++ stack1) (set_clock (clock s) s)))).
 Proof.
-  intros stack bitmaps s i pa curr m dm stack1 i1 pa1 m1 old init conf gs rs H.
-  exact (word_gen_gc_partial_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa curr m dm
-           stack1 i1 pa1 m1 old init conf gs rs ltac:(lia) H).
+  intros X1 X2 X3 Ir9 stack bitmaps s i pa curr m dm new stack1 a1 i1 pa1 m1 old init conf gs rs H.
+  destruct (word_gen_gc_partial_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa curr m dm
+           stack1 i1 pa1 m1 old init conf gs rs ltac:(lia) H)
+    as (ck & r0 & r1 & r2 & r5 & r6 & r7 & r8 & E).
+  exists ck, r0, r1, r2, r5, r6, r7, r8, (inhabitant X3). exact E.
 Qed.
 
 End GenBitmapsP.
@@ -5360,7 +5363,7 @@ Proof.
     injection H as _ _ _ _ _ _ _ E. apply andb_prop in E; tauto. }
   pose proof (word_gen_gc_move_bitmap_LENGTH _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Eb) as HlenB.
   set (s2 := set_regs (regs s |+ (7, Word h)) s).
-  destruct (word_gen_gc_move_bitmap_code_thm h stack s2 i pa ib pb curr (memory s) (mdomain s) hd ws i2 pa2 ib2 pb2 m2 old init conf)
+  destruct (word_gen_gc_move_bitmap_code_thm h stack s2 i pa ib pb curr (memory s) (mdomain s) hd ws tt i2 pa2 ib2 pb2 m2 old init conf)
     as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & qt0 & qt1 & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
@@ -5428,8 +5431,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_move_bitmaps_code_thm" *)
-Theorem word_gen_gc_move_bitmaps_code_thm : forall (w : word a) bitmaps z stack (s : state) i pa ib pb curr m dm
-    new stack1 i1 pa1 ib1 pb1 m1 old init conf,
+Theorem word_gen_gc_move_bitmaps_code_thm : forall {X1 : Type} (w : word a) bitmaps z stack (s : state) i pa ib pb curr m dm
+    new stack1 (a1 : X1) i1 pa1 ib1 pb1 m1 old init conf,
   word_gen_gc_move_bitmaps conf (Word w, (stack, (bitmaps, (i, (pa, (ib, (pb, (curr, (m, dm))))))))) =
     SOME (new, (stack1, (i1, (pa1, (ib1, (pb1, (m1, true))))))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -5454,9 +5457,9 @@ Theorem word_gen_gc_move_bitmaps_code_thm : forall (w : word a) bitmaps z stack 
                                  (7, r7); (8, Word (bytes_in_word * n2w (LENGTH (old ++ new)))); (9, r9)])
              (set_memory m1 (set_store_fld (store s |++ [(Temp (n2w 0), t0); (Temp (n2w 1), t1);
                                                   (Temp (n2w 2), Word pb1); (Temp (n2w 3), Word ib1)])
-               (set_stack (init ++ old ++ new ++ stack1) s)))).
+               (set_stack (init ++ old ++ new ++ stack1) (set_clock (clock s) s))))).
 Proof.
-  intros w bitmaps z stack s i pa ib pb curr m dm new stack1 i1 pa1 ib1 pb1 m1 old init conf H.
+  intros X1 w bitmaps z stack s i pa ib pb curr m dm new stack1 a1 i1 pa1 ib1 pb1 m1 old init conf H.
   exact (word_gen_gc_move_bitmaps_code_thm_n (LENGTH bitmaps - w2n (w - n2w 1) + 1) w bitmaps z stack s i pa ib pb curr m dm
            new stack1 i1 pa1 ib1 pb1 m1 old init conf ltac:(lia) H).
 Qed.
@@ -5523,7 +5526,7 @@ Proof.
   set (s2 := set_regs (regs s |+ (0, Word c) |+ (9, Word (c - n2w 1))
                               |+ (8, Word (bytes_in_word * n2w (LENGTH old + 1)))) s).
   destruct (word_gen_gc_move_bitmaps_code_thm c (stackSem.bitmaps s) c stack s2 i pa ib pb curr (memory s) (mdomain s)
-              x0 (h :: t) x2 x3 xib xpb x4 (old ++ [Word c]) init conf) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & qt0 & qt1 & Ev).
+              x0 (h :: t) tt x2 x3 xib xpb x4 (old ++ [Word c]) init conf) as (ck1 & q0 & q1 & q2 & q5 & q6 & q7 & q9 & qt0 & qt1 & Ev).
   { subst s2; unfold get_var; nf_fields. rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb].
     splits; try assumption; try reflexivity;
       try (unfold pred_set.IN, FDOM; rewrite ?FLOOKUP_UPD; cbn [N.eqb Pos.eqb]; congruence).
@@ -5582,8 +5585,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_move_roots_bitmaps_code_thm" *)
-Theorem word_gen_gc_move_roots_bitmaps_code_thm : forall stack bitmaps (s : state) i pa ib pb curr m dm
-    stack1 i1 pa1 ib1 pb1 m1 old init conf,
+Theorem word_gen_gc_move_roots_bitmaps_code_thm : forall {X1 X2 X3 : Type} `{Inhabited X3} stack bitmaps (s : state) i pa ib pb curr m dm
+    (new : X1) stack1 (a1 : X2) i1 pa1 ib1 pb1 m1 old init conf,
   word_gen_gc_move_roots_bitmaps conf (stack, (bitmaps, (i, (pa, (ib, (pb, (curr, (m, dm)))))))) =
     (stack1, (i1, (pa1, (ib1, (pb1, (m1, true)))))) /\
   (LENGTH bitmaps < dimword a - 1)%N /\ good_dimindex a /\
@@ -5601,17 +5604,19 @@ Theorem word_gen_gc_move_roots_bitmaps_code_thm : forall stack bitmaps (s : stat
   FLOOKUP (store s) (Temp (n2w 2)) = SOME (Word pb) /\ FLOOKUP (store s) (Temp (n2w 3)) = SOME (Word ib) /\
   stackSem.stack s = init ++ old ++ stack /\ stack_space s = LENGTH init /\
   (dimindex a DIV 8 * LENGTH (stackSem.stack s) < dimword a)%N ->
-  exists ck r0 r1 r2 r5 r6 r7 r8 t0 t1,
+  exists ck r0 r1 r2 r5 r6 r7 r8 (r9 : X3) t0 t1,
     evaluate (word_gen_gc_move_roots_bitmaps_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa1); (4, Word i1); (5, r5); (6, r6);
                                  (7, r7); (8, r8); (9, Word (n2w 0))])
              (set_memory m1 (set_store_fld (store s |++ [(Temp (n2w 0), t0); (Temp (n2w 1), t1);
                                                   (Temp (n2w 2), Word pb1); (Temp (n2w 3), Word ib1)])
-               (set_stack (init ++ old ++ stack1) s)))).
+               (set_stack (init ++ old ++ stack1) (set_clock (clock s) s))))).
 Proof.
-  intros stack bitmaps s i pa ib pb curr m dm stack1 i1 pa1 ib1 pb1 m1 old init conf H.
-  exact (word_gen_gc_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa ib pb curr m dm
-           stack1 i1 pa1 ib1 pb1 m1 old init conf ltac:(lia) H).
+  intros X1 X2 X3 Ir9 stack bitmaps s i pa ib pb curr m dm new stack1 a1 i1 pa1 ib1 pb1 m1 old init conf H.
+  destruct (word_gen_gc_move_roots_bitmaps_code_thm_n (LENGTH stack + 1) stack bitmaps s i pa ib pb curr m dm
+           stack1 i1 pa1 ib1 pb1 m1 old init conf ltac:(lia) H)
+    as (ck & r0 & r1 & r2 & r5 & r6 & r7 & r8 & t0 & t1 & E).
+  exists ck, r0, r1, r2, r5, r6, r7, r8, (inhabitant X3), t0, t1. exact E.
 Qed.
 
 End GenBitmapsG.
@@ -5923,8 +5928,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_ref_list_code_thm" *)
-Local Theorem word_gen_gc_partial_move_ref_list_code_thm : forall conf gs rs k (r2a1 r1a1 : word a) i1 pa1
-    old1 m1 dm1 i2 pa2 m2 (s : state),
+Local Theorem word_gen_gc_partial_move_ref_list_code_thm : forall {X1 X2 X3 X4 X5 X6 : Type} conf gs rs k (r2a1 r1a1 : word a) (r2a2 : X1) i1 pa1
+    (ib1 : X2) (pb1 : X3) old1 m1 dm1 (c1 : X4) i2 pa2 (ib2 : X5) (pb2 : X6) m2 (s : state),
   word_gen_gc_partial_move_ref_list k conf (r1a1, (i1, (pa1, (old1, (m1, (dm1, (true, (gs, (rs, r2a1))))))))) =
     (i2, (pa2, (m2, true))) /\
   (shift_length conf < dimindex a)%N /\ (word_shift a < dimindex a)%N /\ (2 < dimindex a)%N /\
@@ -5943,7 +5948,7 @@ Local Theorem word_gen_gc_partial_move_ref_list_code_thm : forall conf gs rs k (
                                  (7, r7); (8, r8); (9, r9)])
              (set_memory m2 s)).
 Proof.
-  intros conf gs rs k r2a1 r1a1 i1 pa1 old1 m1 dm1 i2 pa2 m2 s (H & Hr).
+  intros X1 X2 X3 X4 X5 X6 conf gs rs k r2a1 r1a1 r2a2 i1 pa1 ib1 pb1 old1 m1 dm1 c1 i2 pa2 ib2 pb2 m2 s (H & Hr).
   apply (word_gen_gc_partial_move_ref_list_code_thm_f (N.to_nat k) conf gs rs r2a1 r1a1 i1 pa1 old1 m1 dm1 i2 pa2 m2 s).
   split; [exact H|exact Hr].
 Qed.
@@ -6307,7 +6312,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_partial_move_data_code_thm" *)
-Local Theorem word_gen_gc_partial_move_data_code_thm : forall conf gs rs k ha1 i1 pa1 old1 m1 dm1 (c1 : bool) i2 pa2 m2
+Local Theorem word_gen_gc_partial_move_data_code_thm : forall {X1 X2 : Type} `{Inhabited X1} `{Inhabited X2} conf gs rs k ha1 i1 pa1 old1 m1 dm1 (c1 : bool) i2 pa2 m2
     (s : state),
   word_gen_gc_partial_move_data conf k (ha1, (i1, (pa1, (old1, (m1, (dm1, (gs, rs))))))) = (i2, (pa2, (m2, true))) /\
   (shift_length conf < dimindex a)%N /\ (word_shift a < dimindex a)%N /\ (2 < dimindex a)%N /\
@@ -6322,15 +6327,17 @@ Local Theorem word_gen_gc_partial_move_data_code_thm : forall conf gs rs k ha1 i
   6 IN FDOM (regs s) ->
   7 IN FDOM (regs s) ->
   get_var 8 s = SOME (Word ha1) /\ c1 ->
-  exists ck r0 r1 r2 r5 r6 r7,
+  exists ck r0 r1 r2 r5 r6 r7 (t0 : X1) (t1 : X2),
     evaluate (word_gen_gc_partial_move_data_code conf, set_clock (clock s + ck) s) =
     (NONE, set_regs (regs s |++ [(0, r0); (1, r1); (2, r2); (3, Word pa2); (4, Word i2); (5, r5); (6, r6);
                                  (7, r7); (8, Word pa2)])
              (set_memory m2 s)).
 Proof.
-  intros conf gs rs k ha1 i1 pa1 old1 m1 dm1 c1 i2 pa2 m2 s H H6 H7 (H8 & _).
-  apply (word_gen_gc_partial_move_data_code_thm_f (N.to_nat k) conf gs rs ha1 i1 pa1 old1 m1 dm1 i2 pa2 m2 s).
-  unfold word_gen_gc_partial_move_data in H. tauto.
+  intros X1 X2 I1 I2 conf gs rs k ha1 i1 pa1 old1 m1 dm1 c1 i2 pa2 m2 s H H6 H7 (H8 & _).
+  destruct (word_gen_gc_partial_move_data_code_thm_f (N.to_nat k) conf gs rs ha1 i1 pa1 old1 m1 dm1 i2 pa2 m2 s)
+    as (ck & r0 & r1 & r2 & r5 & r6 & r7 & E).
+  { unfold word_gen_gc_partial_move_data in H. tauto. }
+  exists ck, r0, r1, r2, r5, r6, r7, (inhabitant X1), (inhabitant X2). exact E.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "word_gen_gc_move_refs_code_thm" *)
@@ -6821,9 +6828,9 @@ Proof.
                  |+ (Globals, Word g1w)
                  |+ (GlobReal, Word (g1w >>> shift_length conf << word_shift a + other)%w)).
     set (S4 := set_regs R4 (set_memory m1 (set_store_fld ST4 B))).
-    destruct (word_gen_gc_move_roots_bitmaps_code_thm (h0 :: t0) (bitmaps s) S4 i1 pa1 ib1 pb1 curr m1 (mdomain s)
-                stack1 i2 pa2 ib2 pb2 m2 [] init conf)
-      as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & ut0 & ut1 & Ev2).
+    destruct (word_gen_gc_move_roots_bitmaps_code_thm (X3 := unit) (h0 :: t0) (bitmaps s) S4 i1 pa1 ib1 pb1 curr m1 (mdomain s)
+                tt stack1 tt i2 pa2 ib2 pb2 m2 [] init conf)
+      as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & _ & ut0 & ut1 & Ev2).
     { subst S4 R4 ST4 S3 R3 ST3 B. unfold get_var. nf_fields. cbn [FUPDATE_LIST FOLDL].
       rewrite ?FLOOKUP_UPD, ?sx_store_upd; cbn [N.eqb Pos.eqb HD]. sx_dec; sx_temp.
       splits; try assumption; try reflexivity;
@@ -6945,9 +6952,9 @@ Proof.
   set (R4 := (R3 |++ [(0, q0); (1, q1); (2, q2); (3, Word pa1); (4, Word i1); (5, Word g1w); (6, q6)])
                |+ (9, Word curr) |+ (8, Word (n2w 0)) |+ (9, h0)).
   set (S4 := set_regs R4 (set_memory m1 (set_store_fld ST4 B))).
-  destruct (word_gen_gc_partial_move_roots_bitmaps_code_thm (h0 :: t0) (bitmaps s) S4 i1 pa1 curr m1 (mdomain s)
-              stack1 i2 pa2 m2 [] init conf gsv (endh - curr)%w)
-    as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & Ev2).
+  destruct (word_gen_gc_partial_move_roots_bitmaps_code_thm (X3 := unit) (h0 :: t0) (bitmaps s) S4 i1 pa1 curr m1 (mdomain s)
+              tt stack1 tt i2 pa2 m2 [] init conf gsv (endh - curr)%w)
+    as (ck2 & u0 & u1 & u2 & u5 & u6 & u7 & u8 & _ & Ev2).
   { subst S4 R4 ST4 S3 R3 ST3 B. unfold get_var. nf_fields. cbn [FUPDATE_LIST FOLDL].
     rewrite ?FLOOKUP_UPD, ?sx_store_upd; cbn [N.eqb Pos.eqb HD]. sx_dec; sx_temp.
     splits; try assumption; try reflexivity;
@@ -6959,8 +6966,8 @@ Proof.
   set (R5 := (R4 |++ [(0, u0); (1, u1); (2, u2); (3, Word pa2); (4, Word i2); (5, u5); (6, u6); (7, u7); (8, u8);
                       (9, Word (n2w 0))]) |+ (9, Word (len + curr)%w) |+ (8, Word endh)).
   set (S5 := set_regs R5 (set_memory m2 (set_store_fld ST4 (set_stack (init ++ [] ++ stack1) B)))).
-  destruct (word_gen_gc_partial_move_ref_list_code_thm conf gsv (endh - curr)%w (dimword a) (len + curr)%w endh
-              i2 pa2 curr m2 (mdomain s) i3 pa3 m3 S5) as (ck3 & v0 & v1 & v2 & v5 & v6 & v7 & v8 & v9 & Ev3).
+  destruct (word_gen_gc_partial_move_ref_list_code_thm conf gsv (endh - curr)%w (dimword a) (len + curr)%w endh tt
+              i2 pa2 tt tt curr m2 (mdomain s) tt i3 pa3 tt tt m3 S5) as (ck3 & v0 & v1 & v2 & v5 & v6 & v7 & v8 & v9 & Ev3).
   { subst S5 R5 S4 R4 ST4 S3 R3 ST3 B. unfold get_var. nf_fields. cbn [FUPDATE_LIST FOLDL].
     rewrite ?FLOOKUP_UPD, ?sx_store_upd; cbn [N.eqb Pos.eqb]. sx_dec; sx_temp.
     splits; try assumption; try reflexivity;
@@ -6968,8 +6975,8 @@ Proof.
   set (R6 := (R5 |++ [(0, v0); (1, v1); (2, v2); (3, Word pa3); (4, Word i3); (5, v5); (6, v6); (7, v7); (8, v8); (9, v9)])
                |+ (8, Word other)).
   set (S6 := set_regs R6 (set_memory m3 (set_store_fld ST4 (set_stack (init ++ [] ++ stack1) B)))).
-  destruct (word_gen_gc_partial_move_data_code_thm conf gsv (endh - curr)%w (dimword a) other i3 pa3 curr m3
-              (mdomain s) true i4 pa4 m4 S6) as (ck4 & x0 & x1 & x2 & x5 & x6 & x7 & Ev4).
+  destruct (word_gen_gc_partial_move_data_code_thm (X1 := unit) (X2 := unit) conf gsv (endh - curr)%w (dimword a) other i3 pa3 curr m3
+              (mdomain s) true i4 pa4 m4 S6) as (ck4 & x0 & x1 & x2 & x5 & x6 & x7 & _ & _ & Ev4).
   { subst S6 R6 S5 R5 S4 R4 ST4 S3 R3 ST3 B. unfold get_var. nf_fields. cbn [FUPDATE_LIST FOLDL].
     rewrite ?FLOOKUP_UPD, ?sx_store_upd; cbn [N.eqb Pos.eqb]. sx_dec; sx_temp.
     splits; try assumption; try reflexivity;

@@ -804,7 +804,7 @@ Proof.
   destruct Hhcl as (-> & Hpac4 & Hflat4 & Hmax4).
   pose proof (comp_IMP_isPREFIX _ _ _ _ _ _ _ Ec4) as Hp4. cbn [FST fst] in Hp4.
   destruct (comp_IMP_LENGTH _ _ _ _ _ _ _ (conj Ec4 HLc1)) as [HLd1 HLd2]. cbn [FST SND fst snd] in HLd1, HLd2.
-  destruct (evaluate_wLive ac k f f' lens live bs n q1 bs1 n1 s t4 envs) as (t5 & E5 & HP5 & H5 & HL5 & HS5 & HG5).
+  destruct (evaluate_wLive (X := unit) ac k f f' lens live bs n q1 bs1 n1 s t4 envs) as (t5 & _ & E5 & HP5 & H5 & HL5 & HS5 & HG5).
   { split; [exact Ewl|]. split; [intros x Hx; destruct (Hlive x (or_introl Hx)) as (? & ? & _); split; assumption|].
     split; [intros x Hx; destruct (Hlive x (or_intror Hx)) as (? & ? & _); split; assumption|].
     split; [exact H4|]. split; [lia|]. split; [exact Ecut|]. split; [exact Hbs1|]. split; [lia|].
@@ -1083,7 +1083,7 @@ Proof.
       rewrite Hh3 in HR2. exact HR2.
   }
   injection Hcomp as <- <- <-.
-  destruct (evaluate_wLive ac k f f' lens live bs n q1 bs1 n1 s t4 envs) as (t5 & E5 & HP5 & H5 & HL5 & HS5 & HG5).
+  destruct (evaluate_wLive (X := unit) ac k f f' lens live bs n q1 bs1 n1 s t4 envs) as (t5 & _ & E5 & HP5 & H5 & HL5 & HS5 & HG5).
   { split; [exact Ewl|]. split; [intros x Hx; destruct (Hlive x (or_introl Hx)) as (? & ? & _); split; assumption|].
     split; [intros x Hx; destruct (Hlive x (or_intror Hx)) as (? & ? & _); split; assumption|].
     split; [exact H4|]. split; [lia|]. split; [exact Ecut|]. split; [exact Hbs1|]. split; [lia|].

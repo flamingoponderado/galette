@@ -2048,11 +2048,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_cseProofScript.sml" "lookup_set_vars_not_in" *)
-Theorem lookup_set_vars_not_in : forall {B : Type} (moves : list (N * B)) v (data : knowledge) (c0 : word a) x s,
+Theorem lookup_set_vars_not_in : forall {B D : Type} (moves : list (N * B)) v (data : D) (c0 : word a) x s,
   ~ MEM v (MAP FST moves) -> lookup v (locals s) = Some (Word c0) ->
   lookup v (locals (set_vars (MAP FST moves) x s)) = Some (Word c0).
 Proof.
-  intros B moves v data c0 x s H1 H2. pose proof (get_set_vars_not_in (MAP FST moves) x v s H1) as T.
+  intros B D moves v data c0 x s H1 H2. pose proof (get_set_vars_not_in (MAP FST moves) x v s H1) as T.
   unfold get_var in T; rewrite T; exact H2.
 Qed.
 

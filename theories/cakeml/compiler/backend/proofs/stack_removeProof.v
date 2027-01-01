@@ -2319,7 +2319,7 @@ Lemma ev_seq_cong (p1 p2 : prog a) (X Y : state a cfg ffi_t) :
 Proof. intros H; rewrite !ev_seq, H; reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "copy_loop_thm" *)
-Theorem copy_loop_thm : forall t1 t2 rest i (ad off : word a) bs d m dm (i1 : N) a1 m1 x
+Theorem copy_loop_thm : forall {X : Type} t1 t2 rest i (ad off : word a) bs d m dm (i1 : X) a1 m1 x
     (t : state a cfg ffi_t),
   copy_words i ad off bs d m = SOME (a1, m1) /\
   ALL_DISTINCT [1; 2; 3; t1; t2] /\ dm = mdomain t /\ good_dimindex a /\
@@ -2335,7 +2335,7 @@ Theorem copy_loop_thm : forall t1 t2 rest i (ad off : word a) bs d m dm (i1 : N)
                (set_memory m2 t)) /\
     STAR (STAR (word_list x (MAP Word bs)) rest) (memory m1 d) (fun2set (m2, dm)).
 Proof.
-  intros t1 t2 rest i ad off bs. revert i ad.
+  intros X t1 t2 rest i ad off bs. revert i ad.
   refine (well_founded_induction (well_founded_ltof _ (fun i => N.to_nat (LENGTH bs - i))) _ _).
   intros i IH ad d m dm i1 a1 m1 x t (Hc & Hd & -> & Hg & Hsub & H2 & H3 & Ht2 & Hs).
   destruct (distinct5 t1 t2 Hd) as (D1 & D2 & D3 & D4 & D5 & D6 & D7).

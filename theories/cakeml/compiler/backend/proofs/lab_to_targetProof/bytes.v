@@ -100,7 +100,7 @@ Proof.
       * injection Hf as <-.
         exists [], y, (prog_to_bytes (Section_ k ys :: xs)).
         rewrite (proj2 (N.eqb_neq (0 + 1) 0)) by lia.
-        rewrite N.add_sub, (pos_val_0 (Section_ k ys :: xs) cfg labs ffi_names _ Hok).
+        rewrite N.add_sub, (pos_val_0 (Section_ k ys :: xs) cfg tt labs ffi_names _ Hok).
         rewrite <- (LENGTH_line_bytes y) by (rewrite Hl; discriminate).
         split; [reflexivity|]. split; [reflexivity|]. split; [cbn [LENGTH]; lia|].
         split; [exact Hy|exact Hy_ok].
@@ -502,7 +502,7 @@ Proof.
     rewrite (proj2 (N.eqb_neq (pc + 1) 0)) in Hp by lia.
     destruct (N.eqb_spec pc 0) as [->|Hpc].
     + injection Hf as <-. cbn [N.add] in Hp. rewrite N.sub_diag in Hp.
-      rewrite (pos_val_0 (Section_ k ys :: xs) conf labs ffi_names _ Hok) in Hp.
+      rewrite (pos_val_0 (Section_ k ys :: xs) conf tt labs ffi_names _ Hok) in Hp.
       rewrite (LENGTH_line_bytes y) by (rewrite Hl; discriminate). lia.
     + replace (pc + 1 - 1) with (pc - 1 + 1) in Hp by lia.
       exact (IH (pc - 1) _ line (conj Hf (conj Hok Hp))).

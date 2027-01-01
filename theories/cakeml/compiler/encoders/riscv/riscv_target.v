@@ -19,9 +19,8 @@
     [riscv_proj]) is at the end.  Not ported: the generated rewrites
     [riscv_config], [riscv_asm_ok] (theorems computed by [asmLib]).
 
-    HOL's [riscv_proj] returns a right-nested tuple [(a, (b, (c, ...)))];
-    the Rocq tuple [(a, b, c, ...)] of type [word5 * word2 * ...] is
-    left-nested.  The seven components are the same and in the same order. *)
+    HOL's [riscv_proj] returns a right-nested tuple, written here
+    [(a, (b, (c, ...)))]. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.n_bit Require Import words.
@@ -376,15 +375,15 @@ Definition riscv_ok (ms : riscv_state) : bool :=
 
 (*! HOL "cakeml/compiler/encoders/riscv/riscv_targetScript.sml" "riscv_proj_def" *)
 Definition riscv_proj (d : word64 -> Prop) (s : riscv_state) :
-    word5 * word2 * option TransferControl * exception * (word5 -> word64) *
-    (word64 * word8 -> Prop) * word64 :=
+    word5 * (word2 * (option TransferControl * (exception * ((word5 -> word64) *
+    ((word64 * word8 -> Prop) * word64))))) :=
   (mstatus_VM (MachineCSR_mstatus (riscv_state_c_MCSR s (riscv_state_procID s))),
-   mcpuid_ArchBase (MachineCSR_mcpuid (riscv_state_c_MCSR s (riscv_state_procID s))),
-   riscv_state_c_NextFetch s (riscv_state_procID s),
-   riscv_state_exception s,
-   riscv_state_c_gpr s (riscv_state_procID s),
-   set_sep.fun2set (riscv_state_MEM8 s, d),
-   riscv_state_c_PC s (riscv_state_procID s)).
+   (mcpuid_ArchBase (MachineCSR_mcpuid (riscv_state_c_MCSR s (riscv_state_procID s))),
+   (riscv_state_c_NextFetch s (riscv_state_procID s),
+   (riscv_state_exception s,
+   (riscv_state_c_gpr s (riscv_state_procID s),
+   (set_sep.fun2set (riscv_state_MEM8 s, d),
+   (riscv_state_c_PC s (riscv_state_procID s)))))))).
 
 (** HOL's record literal leaves the field [get_fp_reg] unset (its value is
     that of [ARB]); here it is [ARB]. *)

@@ -443,14 +443,14 @@ Proof.
 Qed.
 
 (** gc succeeds on all stacks related by stack_val and there are relations
-    in the result.  HOL's statement also quantifies a vacuous variable [x];
-    it is omitted. *)
+    in the result.  HOL's statement also quantifies an unused variable
+    [x], whose type is free. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "gc_s_val_eq" *)
-Theorem gc_s_val_eq : forall (s : state) st y,
+Theorem gc_s_val_eq : forall {X : Type} (s : state) (x : X) st y,
   s_val_eq (stack s) st /\ gc s = SOME y ->
   exists z, gc (set_stack st s) = SOME (set_stack z y) /\ s_val_eq (stack y) z /\ s_key_eq z st.
 Proof.
-  intros s st y [Hv H]; unfold gc in *; cbn [stack set_stack memory mdomain store gc_fun] in *.
+  intros X s x st y [Hv H]; unfold gc in *; cbn [stack set_stack memory mdomain store gc_fun] in *.
   rewrite <- (s_val_eq_enc_stack _ _ Hv).
   destruct (gc_fun s _) as [[wl [m st0]]|]; [|discriminate].
   destruct (dec_stack wl (stack s)) as [stk|] eqn:E; [|discriminate].
@@ -869,7 +869,7 @@ Proof.
     destruct Hk3 as [Hkr Hkf].
     assert (Hvx : s_val_eq (stack X) (StackFrame fm fl0 fl NONE :: xs))
       by (rewrite Hst; cbn [s_val_eq]; split; [exact Hx|apply s_frame_val_eq_refl]).
-    destruct (gc_s_val_eq X _ s3 (conj Hvx Eg)) as (z & Hgz & Hvz & Hkz).
+    destruct (gc_s_val_eq X tt _ s3 (conj Hvx Eg)) as (z & Hgz & Hvz & Hkz).
     rewrite E3 in Hvz.
     destruct z as [|fz zr]; cbn [s_val_eq s_key_eq] in Hvz, Hkz; [contradiction|].
     destruct Hvz as [Hvr Hvf], Hkz as [Hkzr Hkzf].

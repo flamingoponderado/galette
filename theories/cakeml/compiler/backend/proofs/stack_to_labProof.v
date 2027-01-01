@@ -1590,7 +1590,7 @@ Lemma lab_pres_aux n : forall (p : prog a) nl cs bs,
   nl <= nl'.
 Proof.
   assert (Hnl : forall (q : prog a) e, In e (extract_labels q) -> SND e < stack_alloc.next_lab q 2).
-  { intros q e He; apply stack_allocProof.extract_labels_next_lab; unfold is_true; rewrite MEM_In; exact He. }
+  { intros q e He; apply (stack_allocProof.extract_labels_next_lab _ 0%N); unfold is_true; rewrite MEM_In; exact He. }
   intros p; induction p as [ret dest h Hr Hh|p1 p2 IH1 IH2|c0 r ri p1 p2 IH1 IH2|p IH|p Hp]
     using prog_nested_ind; intros nl cs bs HF HD HN cp nr nl' Ef;
     rewrite stack_allocProof.next_lab_thm in HN; rewrite ?MAX_max in HN;
@@ -1751,7 +1751,7 @@ Lemma lab_pres_T_aux n (p : prog a) nl cs bs :
 Proof.
   intros HF HD HN cp nr nl' Ef.
   assert (Hnl : forall (q : prog a) e, In e (extract_labels q) -> SND e < stack_alloc.next_lab q 2).
-  { intros q e He; apply stack_allocProof.extract_labels_next_lab; unfold is_true; rewrite MEM_In; exact He. }
+  { intros q e He; apply (stack_allocProof.extract_labels_next_lab _ 0%N); unfold is_true; rewrite MEM_In; exact He. }
   pose proof (next_lab_non_zero p) as Hnz.
   destruct (is_Seq p) eqn:Es.
   - destruct p; try discriminate. cbn [flatten] in Ef.
@@ -1838,7 +1838,7 @@ Proof.
     as (A & B & C & D & F).
   pose proof (next_lab_non_zero p) as Hnz.
   assert (Hnl : forall e, In e (extract_labels p) -> SND e < stack_alloc.next_lab p 2).
-  { intros e He'; apply stack_allocProof.extract_labels_next_lab; unfold is_true; rewrite MEM_In; exact He'. }
+  { intros e He'; apply (stack_allocProof.extract_labels_next_lab _ 0%N); unfold is_true; rewrite MEM_In; exact He'. }
   rewrite labProps.extract_labels_append. cbn [labProps.extract_labels].
   apply Bool.andb_true_iff. split.
   - apply EVERY_ne0. apply Forall_app. split; [exact A|].
@@ -4156,7 +4156,7 @@ Local Lemma initial_prog_labels_alloc np : initial_prog_labels np -> initial_pro
 Proof.
  destruct np as [n p]. unfold initial_prog_labels, stack_alloc.prog_comp.
  intros H. apply Bool.andb_true_iff in H as [H1 H2].
- pose proof (stack_allocProof.stack_alloc_lab_pres n (stack_alloc.next_lab p 2) p (conj H1 (conj H2 (N.le_refl _)))) as H.
+ pose proof (stack_allocProof.stack_alloc_lab_pres n (stack_alloc.next_lab p 2) p tt (conj H1 (conj H2 (N.le_refl _)))) as H.
  destruct (stack_alloc.comp n (stack_alloc.next_lab p 2) p) as [cp nl]. cbn [FST] in *.
  destruct H as (H & H' & _). apply Bool.andb_true_iff; auto.
 Qed.

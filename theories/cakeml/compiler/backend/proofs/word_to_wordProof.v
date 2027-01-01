@@ -1493,24 +1493,24 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_to_wordProofScript.sml" "panLang_compile_word_to_word_thm" *)
-Theorem panLang_compile_word_to_word_thm : forall (st : state) l start,
+Theorem panLang_compile_word_to_word_thm : forall {X : Type} `{Inhabited X} (st : state) l start,
   code_rel (code st) l /\ no_install_code (code st) /\ no_alloc_code (code st) /\ no_mt_code (code st) /\
   domain (code st) = domain l /\ gc_fun_const_ok (gc_fun st) ->
-  exists perm' (clk : N),
+  exists perm' (clk : X),
     let prog := Call NONE (SOME start) [0] NONE in
     let '(res, rst) := evaluate (prog, set_permute perm' st) in
     if bool_decide (res = SOME Error) then True else
     let '(res1, rst1) := evaluate (prog, set_code l st) in
     res1 = res /\ clock rst1 = clock rst /\ ffi rst1 = ffi rst /\ stack_max rst1 = stack_max rst.
 Proof.
-  intros st l start (Hcr & Hic & Hac & _ & Hd & Hg).
+  intros X IX st l start (Hcr & Hic & Hac & _ & Hd & Hg).
   assert (Hi : no_install (@Call a NONE (SOME start) [0] NONE))
     by (unfold no_install; cbn [not_created_subprogs]; repeat split; discriminate).
   assert (Ha : no_alloc (@Call a NONE (SOME start) [0] NONE))
     by (unfold no_alloc; cbn [not_created_subprogs]; repeat split; discriminate).
   destruct (no_install_no_alloc_compile_single_correct (Call NONE (SOME start) [0] NONE) st l
               (conj Hcr (conj Hi (conj Ha (conj Hic (conj Hac (conj Hd Hg))))))) as [perm H].
-  exists perm, 0. cbv zeta.
+  exists perm, (inhabitant X). cbv zeta.
   destruct (evaluate (Call NONE (SOME start) [0] NONE, set_permute perm st)) as [res rst].
   destruct (bool_decide (res = SOME Error)); [exact Logic.I|].
   destruct (evaluate (Call NONE (SOME start) [0] NONE, set_code l st)) as [res1 rst1].
@@ -1560,7 +1560,7 @@ Proof.
             fst (evaluate (prog, set_clock k t)) = fst (evaluate (prog, set_clock k s)) /\
             ffi (snd (evaluate (prog, set_clock k t))) = ffi (snd (evaluate (prog, set_clock k s)))).
   { intros k Hne.
-    destruct (panLang_compile_word_to_word_thm (set_clock k s) (fromAList wprog) start) as (perm & _ & H).
+    destruct (panLang_compile_word_to_word_thm (X := unit) (set_clock k s) (fromAList wprog) start) as (perm & _ & H).
     { cbn [code set_clock gc_fun]. rewrite Hsc. repeat split; try assumption; rewrite <- Hsc; assumption. }
     cbv zeta in H. fold prog in H.
     pose proof (permute_swap_lemma3 prog (set_clock k s) perm) as H3.

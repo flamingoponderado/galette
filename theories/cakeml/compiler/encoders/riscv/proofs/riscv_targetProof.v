@@ -3127,7 +3127,7 @@ Qed.
 (** ** HOL's lemmas *)
 
 (*! HOL "cakeml/compiler/encoders/riscv/proofs/riscv_targetProofScript.sml" "bytes_in_memory_thm" *)
-Theorem bytes_in_memory_thm : forall (w : word64) s state a b c d,
+Theorem bytes_in_memory_thm : forall {X : Type} (w : X) s state a b c d,
   target_state_rel riscv_target s state /\
   bytes_in_memory s.(pc) [a; b; c; d] s.(mem) s.(mem_domain) ->
   riscv_state_exception state = NoException /\
@@ -3144,7 +3144,7 @@ Theorem bytes_in_memory_thm : forall (w : word64) s state a b c d,
   word_add (riscv_state_c_PC state (riscv_state_procID state)) (n2w 1) IN s.(mem_domain) /\
   riscv_state_c_PC state (riscv_state_procID state) IN s.(mem_domain).
 Proof.
-  intros w s state a b c d [(Hok & Hpc & Hm & _) Hb].
+  intros X w s state a b c d [(Hok & Hpc & Hm & _) Hb].
   unfold riscv_target in Hok, Hpc, Hm; cbn [state_ok get_pc get_byte] in Hok, Hpc, Hm.
   apply riscv_ok_iff in Hok as ((HV & HA & HN & HE) & Hal).
   cbn [bytes_in_memory] in Hb. rewrite !add_n2w_add in Hb. cbn [N.add] in Hb.

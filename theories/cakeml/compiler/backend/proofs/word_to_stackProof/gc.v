@@ -8,16 +8,15 @@
     Notes: as in [state_rel.v].  HOL's type abbreviation [result] (for
     [wordSem$result]) and the ML binding [stack_evaluate_add_clock_NONE]
     are not declarations of theorems and are not ported; wordSem's result
-    constructors are written [wordSem.X].  [evaluate_wLive] drops HOL's
-    unused existential [bs5].
+    constructors are written [wordSem.X].
     - Kept polymorphic as in HOL: [abs_frame_eq] (on [('a # 'b # 'c list)]
       and [('a # 'b # 'd list)]), [LIST_REL_abs_frame_eq_handler_val],
       the unused [bs'] of [enc_stack_lemma], [inter_eq_empty_2] (any
       [spt]), and the word states of [s_key_eq_push_env_locals_size] and
       [word_gc_empty_frame] (any compiler-configuration and ffi types).
-    - [map_bitmap_success]: HOL's existential [z] is unused and has an
-      unconstrained type; here [z : list A] (a Rocq existential over an
-      arbitrary, possibly empty, type would not be provable). *)
+    - HOL's unused existentials, [z] of [map_bitmap_success] and [bs5] of
+      [evaluate_wLive], keep their unconstrained types; as HOL types are
+      never empty, these types are [Inhabited]. *)
 
 From Galette Require Import Base Classical.
 From Stdlib Require Import Permutation Sorting.Sorted.
@@ -226,15 +225,15 @@ Section MapBitmap.
 Context {A B : Type}.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml" "map_bitmap_success" *)
-Theorem map_bitmap_success : forall (bs : list bool) (stack a0 b ls : list A),
+Theorem map_bitmap_success : forall {X : Type} `{Inhabited X} (bs : list bool) (stack a0 b ls : list A),
   filter_bitmap bs stack = SOME (a0, b) /\ LENGTH ls = LENGTH a0 ->
-  exists x (z : list A),
+  exists x (z : X),
     map_bitmap bs ls stack = SOME (x, ([], DROP (LENGTH bs) stack)) /\
     filter_bitmap bs x = SOME (ls, []).
 Proof.
-  induction bs as [|c bs IH]; intros stack a0 b ls [H Hl].
+  intros X IX; induction bs as [|c bs IH]; intros stack a0 b ls [H Hl].
   - cbn in H. injection H as <- <-. destruct ls; [|cbn in Hl; lia].
-    exists [], []. rewrite DROP_skipn. split; reflexivity.
+    exists [], (inhabitant X). rewrite DROP_skipn. split; reflexivity.
   - destruct stack as [|r stack]; [destruct c; discriminate|].
     destruct c; cbn in H.
     + destruct (filter_bitmap bs stack) as [[ts rs]|] eqn:E; [|discriminate]. injection H as <- <-.
@@ -251,11 +250,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml" "map_bitmap_more" *)
-Theorem map_bitmap_more : forall (bs : list bool) (ls stack : list A) (n : N) a0 c0 ls',
+Theorem map_bitmap_more : forall {X : Type} (bs : list bool) (ls stack : list A) (n : X) a0 c0 ls',
   map_bitmap bs ls stack = SOME (a0, ([], c0)) ->
   map_bitmap bs (ls ++ ls') stack = SOME (a0, (ls', c0)).
 Proof.
-  induction bs as [|b bs IH]; intros ls stack n a0 c0 ls' H.
+  intros X; induction bs as [|b bs IH]; intros ls stack n a0 c0 ls' H.
   - cbn in H. injection H as Ha Hl Hc. subst. reflexivity.
   - destruct b; cbn in H |- *.
     + destruct ls as [|t ls]; [discriminate|]. destruct stack as [|r stack]; [discriminate|].
@@ -271,7 +270,7 @@ Theorem map_bitmap_more_simp : forall (bs : list bool) (l : list B) (ls stack : 
   map_bitmap bs (TAKE (LENGTH l) ls) stack = SOME (a0, ([], c0)) ->
   map_bitmap bs ls stack = SOME (a0, (DROP (LENGTH l) ls, c0)).
 Proof.
-  intros bs l ls stack a0 c0 H. apply (map_bitmap_more _ _ _ 0 _ _ (DROP (LENGTH l) ls)) in H.
+  intros bs l ls stack a0 c0 H. apply (map_bitmap_more _ _ _ tt _ _ (DROP (LENGTH l) ls)) in H.
   rewrite TAKE_firstn, DROP_skipn, firstn_skipn in H. rewrite DROP_skipn. exact H.
 Qed.
 
@@ -444,7 +443,7 @@ Lemma dec_frame_step (bs : list (word a)) w bits (stack ls : list (word_loc a)) 
 Proof.
   intros Hb Hls Hf Hll Hd. assert (Hf2 := filter_bitmap_lemma _ _ _ _ Hf).
   rewrite MAP_SND_MAP_FST in Hf2.
-  destruct (map_bitmap_success bits stack (MAP SND l) (DROP (LENGTH bits) stack) (TAKE (LENGTH l) ls))
+  destruct (map_bitmap_success (X := unit) bits stack (MAP SND l) (DROP (LENGTH bits) stack) (TAKE (LENGTH l) ls))
     as (x & z & Hm & Hfx).
   { split; [exact Hf2|]. rewrite TAKE_firstn, !LENGTH_length, length_firstn, length_map.
     rewrite !LENGTH_length in Hll. lia. }
@@ -1486,7 +1485,7 @@ Context {a : N} {c ffi_t : Type}.
 (** HOL's conclusion also binds an unused [bs5] of unconstrained type; it is
     dropped here. *)
 (*! HOL "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml" "evaluate_wLive" *)
-Theorem evaluate_wLive : forall ac k f f' lens names bs n wlive_prog bs' n'
+Theorem evaluate_wLive : forall {X : Type} `{Inhabited X} ac k f f' lens names bs n wlive_prog bs' n'
     (s : wordSem.state a (N * c) ffi_t) (t : stackSem.state a c ffi_t) envs,
   wLive names (bs, n) (k, (f, f')) = (wlive_prog, (bs', n')) /\
   (forall x, x IN domain (FST names) -> EVEN x /\ k <= x DIV 2) /\
@@ -1496,7 +1495,7 @@ Theorem evaluate_wLive : forall ac k f f' lens names bs n wlive_prog bs' n'
   wordSem.cut_envs names (wordSem.locals s) = SOME envs /\
   LENGTH (append bs) <= n /\ n - LENGTH (append bs) <= LENGTH (bitmaps t) /\
   isPREFIX (append bs') (DROP (n - LENGTH (append bs)) (bitmaps t)) ->
-  exists t5 : stackSem.state a c ffi_t,
+  exists (t5 : stackSem.state a c ffi_t) (bs5 : X),
     evaluate (wlive_prog, t) = (NONE, t5) /\
     state_rel ac k 0 0 (wordSem.set_locals_size (SOME 0) (wordSem.set_locals LN (wordSem.push_env envs NONE s)))
       t5 (f' :: lens) 0 /\
@@ -1504,7 +1503,7 @@ Theorem evaluate_wLive : forall ac k f f' lens names bs n wlive_prog bs' n'
     LENGTH (stackSem.stack t5) = LENGTH (stackSem.stack t) /\ stack_space t5 = stack_space t /\
     (forall i, i <> k -> stackSem.get_var i t5 = stackSem.get_var i t).
 Proof.
-  intros ac k f f' lens names bs n wlive_prog bs' n' s t envs
+  intros X IX ac k f f' lens names bs n wlive_prog bs' n' s t envs
     (Hw & Hn1 & Hn2 & R & Hf & Hcut & Hl1 & Hl2 & Hpre).
   unfold wLive in Hw. replace (f =? 0) with false in Hw by (symmetry; apply N.eqb_neq; lia).
   cbn [insert_bitmap] in Hw. injection Hw as <- <- <-.
@@ -1525,7 +1524,7 @@ Proof.
       SOME (GENLIST (fun x => MEM x (MAP (fun '(r, y) => f' - 1 - (r DIV 2 - k)) (toAList (SND names)))) f')).
   { rewrite HDn. apply read_bitmap_append_extra. unfold wb. apply read_bitmap_write_bitmap. exact H8. }
   exists (set_stack (LUPDATE (Word (n2w (n + 1))) (stack_space t) (stackSem.stack t))
-           (stackSem.set_var k (Word (n2w (n + 1))) t)).
+           (stackSem.set_var k (Word (n2w (n + 1))) t)), (inhabitant X).
   split; [apply wlive_eval; assumption|].
   split; [apply (wlive_state_rel_new ac k f f' lens envs names s t n); assumption|].
   split; [apply wlive_state_rel_old; assumption|].

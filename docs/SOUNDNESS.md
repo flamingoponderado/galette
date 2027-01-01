@@ -55,7 +55,7 @@ describes the x86-64 port.
   that every tagged Rocq name exists in the compiled library.
 - **Review.** Every one of the 9,354 tagged declarations in
   `docs/HOL-THEOREM-MAP.json` has been compared with its HOL original:
-  9,109 are `reviewed_exact` and 245 are `documented_mismatch`. For the
+  9,159 are `reviewed_exact` and 195 are `documented_mismatch`. For the
   generated L3 x86-64 model, definitions without a case analysis were compared
   by script with the raw L3 source, and `x64_decode`, `encode` and
   `encode_sse` by evaluating about 12,000 inputs in HOL and in Rocq; the notes
@@ -92,7 +92,7 @@ HOL types are represented by fixed Rocq carriers (AGENTS.md): `num` as `N`,
 the standard reading of the HOL types, but their agreement with HOL is a
 reviewed assumption, not a theorem.
 
-The 245 `documented_mismatch` rows each carry a note in the manifest and in
+The 195 `documented_mismatch` rows each carry a note in the manifest and in
 the file header. The main groups are:
 
 - **Floating point.** HOL's `machine_ieee`/`binary_ieee` are not ported. The
@@ -112,13 +112,8 @@ the file header. The main groups are:
   only the `Word`, `Stack` and `Lab` constructors. Most `word_cseProof`
   lemmas depend on Galette's own invariant over the CSE map entries.
   Several `lab_to_targetProof` rows are case fragments of `compile_correct`
-  whose hypotheses are normalised differently. Some `stack_allocProof` and
-  `reg_allocProof` statements drop unused binders, some `wordConvs`
-  predicates are `Prop`-valued instead of `bool`-valued, and HOL's local
-  `word_cse` tests are proved at width 64 only.
-- **Tuple nesting.** `riscv_proj` returns a left-nested tuple where HOL's is
-  right-nested. (`arm8_proj`, `x64_proj` and the L3 ARMv8 and
-  x86-64 models keep HOL's right-nested tuples.)
+  whose hypotheses are normalised differently, and some `wordConvs`
+  predicates are `Prop`-valued instead of `bool`-valued.
 
 The L3 ARMv8 model (`theories/HOL/examples/l3_machine_code/arm8/model/arm8.v`,
 about 1,600 lines) is not hand-translated: `scripts/l3-to-rocq` prints it

@@ -1377,15 +1377,15 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/linear_scanProofScript.sml" "get_intervals_beg_less_live" *)
-Theorem get_intervals_beg_less_live : forall lt (live_in : num_set) n_out beg_out end_out,
+Theorem get_intervals_beg_less_live : forall {X : Type} lt (live_in : X) n_out beg_out end_out,
   (n_out, (beg_out, end_out)) = get_intervals (fix_domination lt) 0 LN LN ->
   check_number_property_strong (fun n (live : num_set) =>
     ⌜forall r, r IN domain live -> (match lookup r beg_out with None => n_out | Some x => x end <= n)%Z⌝)
     (fix_domination lt) 0 LN.
 Proof.
-  intros lt live_in n_out beg_out end_out H.
+  intros X lt live_in n_out beg_out end_out H.
   destruct (get_intervals_withlive (fix_domination lt) 0 LN LN LN) as [n' [beg' end']] eqn:E; symmetry in E.
-  assert (B0 : forall r (v : Z), lookup r (@LN Z) = Some v -> (0 <= v)%Z) by (intros ? ? X; discriminate X).
+  assert (B0 : forall r (v : Z), lookup r (@LN Z) = Some v -> (0 <= v)%Z) by (intros ? ? D; discriminate D).
   assert (L0 : forall r, r IN domain (@LN unit) -> r NOTIN domain (@LN Z)) by (intros ? []).
   pose proof (get_intervals_withlive_beg_less_live _ _ _ _ _ _ _ _ (conj E (conj B0 L0))) as C.
   pose proof (get_intervals_withlive_beg_eq_get_intervals_beg _ _ _ _ _ _ _ (conj E H)) as Eq.
@@ -1396,14 +1396,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/linear_scanProofScript.sml" "get_intervals_intbeg_reduce" *)
-Theorem get_intervals_intbeg_reduce : forall lt n_in beg_in end_in n_out beg_out end_out (live : num_set),
+Theorem get_intervals_intbeg_reduce : forall {X : Type} lt n_in beg_in end_in n_out beg_out end_out (live : X),
   (n_out, (beg_out, end_out)) = get_intervals lt n_in beg_in end_in /\
   (forall r v, lookup r beg_in = Some v -> (n_in <= v)%Z) ->
   (forall r, (match lookup r beg_out with None => n_out | Some x => x end <=
               match lookup r beg_in with None => n_in | Some x => x end)%Z) /\
   (forall r v, lookup r beg_out = Some v -> (n_out <= v)%Z).
 Proof.
-  induction lt as [l|l|lt1 IH1 lt2 IH2|lt1 IH1 lt2 IH2];
+  intros X; induction lt as [l|l|lt1 IH1 lt2 IH2|lt1 IH1 lt2 IH2];
     intros n_in beg_in end_in n_out beg_out end_out live [H Hb].
   - cbn [get_intervals] in H; inv_opt. split.
     + intros r; rewrite lookup_numset_list_add_if_lt; ddec; dlk; ddec; spec_lk; lia.
@@ -1477,18 +1477,18 @@ Proof.
   - gi_destr H as n2 b2 e2 E2.
     pose proof (get_intervals_nout _ _ _ _ _ _ _ E2) as N2.
     pose proof (IH2 _ _ _ _ _ _ (conj E2 Hb)) as C2.
-    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ LN (conj E2 Hb)) as [_ B2].
+    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ tt (conj E2 Hb)) as [_ B2].
     pose proof (IH1 _ _ _ _ _ _ (conj H B2)) as C1.
     pose proof (get_intervals_intend_augment _ _ _ _ _ _ _ H) as A1.
-    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ LN (conj H B2)) as [R1 _].
+    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ tt (conj H B2)) as [R1 _].
     subst n2. split; [exact C1|]. eapply check_startlive_prop_monotone; eauto.
   - gi_destr H as n2 b2 e2 E2.
     pose proof (get_intervals_nout _ _ _ _ _ _ _ E2) as N2.
     pose proof (IH2 _ _ _ _ _ _ (conj E2 Hb)) as C2.
-    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ LN (conj E2 Hb)) as [_ B2].
+    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ tt (conj E2 Hb)) as [_ B2].
     pose proof (IH1 _ _ _ _ _ _ (conj H B2)) as C1.
     pose proof (get_intervals_intend_augment _ _ _ _ _ _ _ H) as A1.
-    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ LN (conj H B2)) as [R1 _].
+    destruct (get_intervals_intbeg_reduce _ _ _ _ _ _ _ tt (conj H B2)) as [R1 _].
     subst n2. split; [exact C1|]. eapply check_startlive_prop_monotone; eauto.
 Qed.
 
@@ -1639,7 +1639,7 @@ Proof.
   assert (B0 : forall r (v : Z), lookup r (@LN Z) = Some v -> (0 <= v)%Z) by (intros ? ? X; discriminate X).
   pose proof (get_intervals_check_startlive_prop _ _ _ _ _ _ _ (conj H B0)) as C.
   rewrite (get_intervals_nout _ _ _ _ _ _ _ H) in C.
-  pose proof (get_intervals_beg_less_live _ LN _ _ _ H) as Pb.
+  pose proof (get_intervals_beg_less_live _ tt _ _ _ H) as Pb.
   pose proof (get_intervals_live_less_end _ _ _ _ LN _ _ _ (conj H (fun r (X : r IN domain (@LN unit)) => False_ind _ X))) as Pe.
   pose proof (check_number_property_subset_endout _ _ _ _ LN _ _ _ (conj H (fun r (X : r IN domain (@LN unit)) => False_ind _ X))) as Ps.
   destruct (get_intervals_domain_eq_live_tree_registers _ _ _ _ H) as [D1 D2].

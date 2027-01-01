@@ -279,7 +279,7 @@ Proof.
       rewrite (isr_w2n_add_ge _ _ Hb Hm1) in Hm2. lia.
   - intros Hf; discriminate Hf.
   - exact (eq_sym C2).
-  - rewrite I3, (pos_val_0 _ _ _ _ _ Hok2). symmetry. apply WORD_ADD_0.
+  - rewrite I3, (pos_val_0 _ _ tt _ _ _ Hok2). symmetry. apply WORD_ADD_0.
   - rewrite WORD_AND_COMM. exact I5.
   - rewrite Hmmio. exact Hok2.
   - exact (code_similar_sec_labels_ok _ _ (conj G2 Hsim)).

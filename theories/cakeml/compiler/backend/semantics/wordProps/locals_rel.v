@@ -116,11 +116,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordPropsScript.sml" "locals_rel_word_exp_simp" *)
-Theorem locals_rel_word_exp_simp : forall temp loc (s : state) exp,
+Theorem locals_rel_word_exp_simp : forall {X : Type} temp loc (s : state) exp (w : X),
   every_var_exp (fun x => x <? temp) exp /\ locals_rel temp (locals s) loc ->
   word_exp (set_locals loc s) exp = word_exp s exp.
 Proof.
-  intros temp loc s exp [He Hl].
+  intros X temp loc s exp w0 [He Hl].
   induction exp as [w|n|n|e IH|op es IH|sh e1 e2 IH1 IH2] using exp_nested_ind;
     cbn [word_exp every_var_exp] in He |- *; try reflexivity.
   - apply N.ltb_lt in He; apply (locals_rel_get_var_simp temp); split; assumption.
@@ -137,7 +137,7 @@ Theorem locals_rel_word_exp : forall temp loc (s : state) exp w,
   locals_rel temp (locals s) loc ->
   word_exp (set_locals loc s) exp = SOME w.
 Proof.
-  intros temp loc s exp w (He & H & Hl); rewrite (locals_rel_word_exp_simp temp) by (split; assumption).
+  intros temp loc s exp w (He & H & Hl); rewrite (locals_rel_word_exp_simp temp _ _ _ tt) by (split; assumption).
   exact H.
 Qed.
 
@@ -232,7 +232,7 @@ Local Ltac lr_side Hl :=
 
 Local Ltac lr_rw temp loc st Hl :=
   repeat first
-    [ rewrite (locals_rel_word_exp_simp temp loc st) by lr_side Hl
+    [ rewrite (locals_rel_word_exp_simp temp loc st _ tt) by lr_side Hl
     | rewrite (locals_rel_get_vars_simp temp st loc) by lr_side Hl
     | rewrite (locals_rel_get_var_simp temp st loc) by lr_side Hl
     | rewrite (locals_rel_get_var_imm_simp temp st loc) by lr_side Hl ].

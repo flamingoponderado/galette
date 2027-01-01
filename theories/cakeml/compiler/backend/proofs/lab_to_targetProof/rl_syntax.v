@@ -430,10 +430,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "line_similar_lines_upd_lab_len" *)
-Theorem line_similar_lines_upd_lab_len : forall (l aux : list (line a)) pos l1,
+Theorem line_similar_lines_upd_lab_len : forall {X : Type} (l : list (line a)) (aux : X) pos l1,
   LIST_REL line_similar (FST (lines_upd_lab_len pos l [])) l1 <-> LIST_REL line_similar l l1.
 Proof.
-  intros l aux. clear aux.
+  intros X l aux. clear aux.
   induction l as [|[k1 k2 l0|x1 x2 l0|x0 w0 b0 l0] xs IH]; intros pos l1; cbn [lines_upd_lab_len].
   - reflexivity.
   - rewrite lines_upd_lab_len_AUX. cbn [rev app].
@@ -454,7 +454,7 @@ Proof.
   induction code as [|[k lines] rest IH]; intros pos code1; cbn [upd_lab_len]; [reflexivity|].
   destruct (lines_upd_lab_len pos lines []) as [lines1 pos1] eqn:E.
   destruct code1 as [|[k2 l2] c2]; cbn; [tauto|].
-  rewrite IH. pose proof (line_similar_lines_upd_lab_len lines [] pos l2) as H.
+  rewrite IH. pose proof (line_similar_lines_upd_lab_len lines tt pos l2) as H.
   rewrite E in H. cbn [FST] in H. rewrite H. tauto.
 Qed.
 
@@ -464,7 +464,7 @@ Theorem lines_upd_lab_len_similar : forall pos (lines aux : list (line a)),
 Proof.
   intros pos lines aux. rewrite lines_upd_lab_len_AUX.
   apply LIST_REL_app; [apply LIST_REL_refl, line_similar_refl|].
-  apply (proj2 (line_similar_lines_upd_lab_len lines [] pos lines)).
+  apply (proj2 (line_similar_lines_upd_lab_len lines tt pos lines)).
   apply LIST_REL_refl, line_similar_refl.
 Qed.
 
@@ -556,17 +556,17 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "enc_secs_again_sec_labels_ok" *)
-Theorem enc_secs_again_sec_labels_ok : forall pos ffis labs enc (ls res : list (sec a)) ok,
+Theorem enc_secs_again_sec_labels_ok : forall {X : Type} pos ffis labs enc (ls res : list (sec a)) ok (k : X),
   enc_secs_again pos ffis labs enc ls = (res, ok) /\ EVERY sec_labels_ok ls ->
   EVERY sec_labels_ok res.
 Proof.
-  intros pos ffis labs enc ls; revert pos.
-  induction ls as [|[k lines] rest IH]; intros pos res ok (H & Hok); cbn [enc_secs_again] in H.
+  intros X pos ffis labs enc ls; revert pos.
+  induction ls as [|[k lines] rest IH]; intros pos res ok k0 (H & Hok); cbn [enc_secs_again] in H.
   - injection H as <- _. reflexivity.
   - destruct (enc_lines_again ffis labs pos enc lines ([], true)) as [lines1 [pos1 ok1]] eqn:E1.
     destruct (enc_secs_again pos1 ffis labs enc rest) as [rest1 ok2] eqn:E2.
     injection H as <- _. cbn in Hok |- *. apply Bool.andb_true_iff in Hok as [H1 H2].
-    apply Bool.andb_true_iff. split; [|exact (IH _ _ _ (conj E2 H2))].
+    apply Bool.andb_true_iff. split; [|exact (IH _ _ _ k0 (conj E2 H2))].
     exact (enc_lines_again_sec_labels_ok _ _ _ _ _ [] true _ _ k (conj E1 (conj eq_refl H1))).
 Qed.
 
