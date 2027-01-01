@@ -124,6 +124,8 @@ Flapjack-specific (no HOL original): `backend/riscv/proofs/riscv_pancake_config`
 `arm8BackendConfigOkL3`/`arm8InitOkL3_pancake`/`arm8PancakeHeapLimitL3_lt` and
 their x64 counterparts. `pan_to_targetProof/{riscv,arm8,x64}_instance` state
 the top-level theorem with these hypotheses discharged.
+`pan_to_targetProof/riscv_example` proves the remaining hypotheses for one
+concrete program and initial state on RISC-V.
 
 Axiom audit: the theorems checked so far depend only on the axioms declared
 in `theories/Base.v` (excluded middle, choice, functional extensionality,
