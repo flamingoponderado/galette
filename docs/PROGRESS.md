@@ -115,6 +115,12 @@ For x86-64 (see `docs/X64.md`): `backend/x64/x64_configScript`,
 | pancake/parser/panConcreteExamplesScript, static_checker/panStaticExamplesScript | done (the example programs and checks, run by `vm_compute`; the HOL scripts declare no theorems, so there are no tags) |
 | backend/proofs/data_to_word_gcProof | partial (init_store_ok, gc_fun_ok_word_gc_fun, gc_fun_const_ok_word_gc_fun: what pan_to_target needs) |
 
+Galette-specific (no HOL original in the reference checkout):
+`pan_to_target_compile_semantics_words`, the theorem for any contents of the
+first five heap words (see `docs/SOUNDNESS.md`), proved with
+`backend/proofs/stack_no_bitmapsProof`, `backend/proofs/stack_init_wordsProof`,
+`backend/proofs/word_no_bitmapsProof` and `pancake/proofs/pan_no_bitmapsProof`.
+
 Flapjack-specific (no HOL original): `backend/riscv/proofs/riscv_pancake_config`,
 `backend/arm8/proofs/arm8_pancake_config` and
 `backend/x64/proofs/x64_pancake_config` prove `backend_config_ok`,

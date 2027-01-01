@@ -11,12 +11,17 @@ trap 'rm -rf "$tmp"' EXIT
 cat > "$tmp/axioms.v" <<'V'
 From Galette.cakeml.pancake.proofs Require pan_to_targetProof.
 From Galette.cakeml.pancake.proofs.pan_to_targetProof Require riscv_example arm8_example x64_example.
+From Galette.cakeml.pancake.proofs.pan_to_targetProof Require riscv_instance arm8_instance x64_instance.
 From Galette.cakeml.pancake.proofs Require pan_itreeEquivProof.
 From Galette.cakeml.compiler.backend.semantics Require target_itreeEquiv.
 From Galette.cakeml.compiler.encoders.riscv.proofs Require riscv_targetProof.
 From Galette.cakeml.compiler.encoders.arm8.proofs Require arm8_targetProof.
 From Galette.cakeml.compiler.encoders.x64.proofs Require x64_targetProof.
 Print Assumptions pan_to_targetProof.pan_to_target_compile_semantics.
+Print Assumptions pan_to_targetProof.pan_to_target_compile_semantics_words.
+Print Assumptions riscv_instance.pan_to_target_compile_semantics_words_riscv.
+Print Assumptions arm8_instance.pan_to_target_compile_semantics_words_arm8.
+Print Assumptions x64_instance.pan_to_target_compile_semantics_words_x64.
 Print Assumptions riscv_example.riscv_example_runs.
 Print Assumptions arm8_example.arm8_example_runs.
 Print Assumptions x64_example.x64_example_runs.
@@ -35,9 +40,9 @@ propositional_extensionality
 A
 
 rocq c -R _build/default/theories Galette "$tmp/axioms.v" > "$tmp/out"
-if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 9 ]; then
+if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 13 ]; then
   cat "$tmp/out"
-  echo "error: expected the assumptions of 9 theorems"
+  echo "error: expected the assumptions of 13 theorems"
   exit 1
 fi
 # An assumption is printed at the start of a line, its type after a colon.

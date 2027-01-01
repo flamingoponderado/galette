@@ -35,6 +35,8 @@ describes the x86-64 port.
   constructive indefinite description (choice), functional and
   propositional extensionality, and proof irrelevance. These correspond to
   HOL's classical logic with choice and extensionality.
+  `pan_to_target_compile_semantics_words` is a version that assumes less
+  about the initial heap (limitation 1); it uses the same axioms.
 - **Encoders.** `riscv_encoder_correct`
   (`theories/cakeml/compiler/encoders/riscv/proofs/riscv_targetProof.v`) is
   proved against the ported L3 RISC-V model, `arm8_encoder_correct`
@@ -143,24 +145,33 @@ untagged auxiliary definitions.
    - `riscv_export`, `arm8_export` and `x64_export`, which render the bytes as assembly
      text, together with their startup code and FFI stubs;
    - the assembler and linker that turn that text into a binary, and the
-     loader that establishes the `pan_installed` premise.
+     loader that establishes the `pan_installed` (or `pan_installed_words`)
+     premise.
 
    These are trusted.
 
-   **The exported startup code does not establish `pan_installed`.** That
-   premise requires the first five words of the heap, which starts at
+   **Use the `_words` version for the exported startup code.**
+   `pan_installed` requires the first five words of the heap, which starts at
    `@base`, to hold the bitmap pointer, the start and end of the bitmap
-   buffer, and the start and end of the code buffer. For Pancake programs the
-   exporters are called with `pk = true` (`compile_pancake_64`), and then
-   their `startup` omits the code that writes to the heap, on all three
-   targets. The words keep whatever the environment put there. This is as in
-   HOL. Consequences:
-   - A run that starts with other contents in those words, for example with
-     input data placed at `@base`, is not covered by the theorem.
-   - The initialisation code still loads the five words. From reading the
-     compiler, the bitmap pointer is used only by garbage-collector code,
-     which is not generated for Pancake (`gc_kind_None`), so other contents
-     are expected to be harmless. This is not proved.
+   buffer, and the start and end of the code buffer. The exported startup
+   code does not write them: for Pancake programs the exporters are called
+   with `pk = true` (`compile_pancake_64`), and then their `startup` omits the
+   code that writes to the heap, on all three targets. The words keep
+   whatever the environment put there. This is as in HOL.
+
+   `pan_to_target_compile_semantics_words` (same file; no HOL original in the
+   reference checkout) has the same conclusion without that requirement. It
+   assumes `pan_installed_words`, which is `pan_installed` without the five
+   equations, and `gc_kind (data_conf c) = gc_kind_None`, which holds for the
+   configurations Pancake compiles with. So it also covers runs that start
+   with input data at `@base`; as for the rest of the heap, the source
+   state's memory must agree with the machine's there. Its proof shows that
+   compiled Pancake code uses neither the bitmaps nor the buffers, except in
+   one stub that is never called (`pan_no_bitmapsProof.v`,
+   `stack_no_bitmapsProof.v`), although the initialisation code still loads
+   the five words. `pan_to_target_compile_semantics_words_riscv`, `..._arm8` and
+   `..._x64` are its corollaries. The other requirements on the initial state,
+   including the bitmaps in memory, remain and are trusted.
 
 2. **The target-specific corollaries keep the other hypotheses.** HOL's
    `riscv_configProofScript.sml`, `arm8_configProofScript.sml` and
@@ -174,7 +185,9 @@ untagged auxiliary definitions.
    `riscv_example.v`, `arm8_example.v` and `x64_example.v` prove that the
    other hypotheses, such as `pan_installed` and those about memory layout and
    the initial state, can be met together (`riscv_hypotheses_satisfiable`
-   etc.), so the corollaries are not vacuous. They do so for one program (a
+   etc.), so the corollaries are not vacuous. This includes the `_words`
+   corollaries, since `pan_installed` implies `pan_installed_words`
+   (`pan_installed_imp_words`). They do so for one program (a
    byte store, one FFI call and a return), one memory layout without shared
    memory or a code buffer, and an FFI environment chosen for the example.
    They do not show that a real loader, run-time or operating system

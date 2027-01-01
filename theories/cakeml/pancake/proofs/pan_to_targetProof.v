@@ -292,6 +292,46 @@ Definition pan_installed {B C : Type} (bytes : list word8) (cbspace : N)
          (lab_to_target.reg rec, (n2w (lab_to_target.exit_pc rec) + get_pc (target mc) ms)%w)))) shmem_extra) /\
     cbspace + LENGTH bytes + lab_to_target.ffi_offset * (i + 3) < dimword a).
 
+(** Galette-only: [pan_installed] without the equations for the first five
+    words of the heap.  In HOL these words hold the addresses of the bitmaps
+    and of the code buffer; a compiled Pancake program does not read them, and
+    the startup code that Pancake exports does not write them. *)
+Definition pan_installed_words {B C : Type} (bytes : list word8) (cbspace : N)
+    (bitmaps : list (word a)) (data_sp : N) ffi_names (rs : N * N)
+    (mc : machine_config a B C) (shmem_extra : list lab_to_target.shmem_info_num)
+    (ms : B) (p_mem : word a -> wordLang.word_loc a) (p_dom sdm' : word a -> Prop) : Prop :=
+  let '(r1,r2) := rs in
+  exists (t : asm_state a) m bitmap_ptr bitmaps_dm sdm,
+  let heap_stack_dm := fun w => word_ls (regs t r1) w /\ word_lo w (regs t r2) in
+  (forall ad, ad IN p_dom -> m ad = p_mem ad) /\
+  good_init_state mc ms bytes cbspace t m (heap_stack_dm UNION bitmaps_dm) sdm /\
+  sdm' = sdm INTER (fun w => byte_aligned w) /\
+  byte_aligned (regs t r1) /\ byte_aligned (regs t r2) /\ byte_aligned bitmap_ptr /\
+  word_ls (regs t r1) (regs t r2) /\
+  word_ls (n2w 1024 * bytes_in_word)%w (regs t r2 - regs t r1)%w /\
+  DISJOINT heap_stack_dm bitmaps_dm /\
+  STAR (word_list bitmap_ptr (MAP wordLang.Word bitmaps))
+    (word_list_exists (bitmap_ptr + bytes_in_word * n2w (LENGTH bitmaps))%w data_sp)
+    (fun2set (m, (fun w => byte_aligned w) INTER bitmaps_dm)) /\
+  ffi_names = SOME (targetSem.ffi_names mc) /\
+  (forall i, mmio_pcs_min_index (targetSem.ffi_names mc) = SOME i ->
+    MAP (fun rec => w2n (get_pc (target mc) ms) + lab_to_target.entry_pc rec) shmem_extra =
+      DROP i (MAP w2n (ffi_entry_pcs mc)) /\
+    mmio_info mc = ZIP (GENLIST (fun index => index + i) (LENGTH shmem_extra),
+      MAP (fun rec => (lab_to_target.nbytes rec,
+        (Addr (lab_to_target.addr_reg rec) (n2w (lab_to_target.addr_off rec)),
+         (lab_to_target.reg rec, (n2w (lab_to_target.exit_pc rec) + get_pc (target mc) ms)%w)))) shmem_extra) /\
+    cbspace + LENGTH bytes + lab_to_target.ffi_offset * (i + 3) < dimword a).
+
+Theorem pan_installed_imp_words {B C : Type} bytes cbspace bitmaps data_sp ffi_names rs
+    (mc : machine_config a B C) shmem_extra ms p_mem p_dom sdm :
+  pan_installed bytes cbspace bitmaps data_sp ffi_names rs mc shmem_extra ms p_mem p_dom sdm ->
+  pan_installed_words bytes cbspace bitmaps data_sp ffi_names rs mc shmem_extra ms p_mem p_dom sdm.
+Proof.
+  destruct rs as [r1 r2]; unfold pan_installed, pan_installed_words; cbn beta iota zeta.
+  intros [t [m [ptr [dm [sdm0 H]]]]]; exists t, m, ptr, dm, sdm0; tauto.
+Qed.
+
 (*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "pan_installed_imp_installed" *)
 Theorem pan_installed_imp_installed {B C : Type} bytes cbspace bitmaps data_sp ffi_names r1 r2
     (mc : machine_config a B C) shmem_extra ms p_mem p_dom sdm :
@@ -1347,16 +1387,7 @@ From Galette.cakeml.compiler.backend.proofs Require data_to_word_gcProof.
 Section InitPre.
 Context {a : N} {c ffi_t : Type}.
 Local Open Scope word_scope.
-Local Lemma init_code_pre_from_initialization jump off gen mh k start co cd (s : stackSem.state a c ffi_t) bm dsp :
- stack_removeProof.discharge_these jump off gen mh k start co cd s -> stack_removeProof.propagate_these s bm dsp ->
- stack_removeProof.init_code_pre k bm dsp s.
-Proof.
- intros (Hev & Horc & Hco & Hcode & Hk8 & H1 & Hfsr & Hus & Hust & Hua & Hmh)
-   (Hg & ptr2 & ptr3 & ptr4 & bmp & R2 & R3 & R4 & M0 & M1 & M2 & M3 & M4 & Hcbb & Hle & Ha2 & Ha4 & Hab & HL & Hmem).
- exists ptr2, ptr3, ptr4, bmp.
- do 21 (split; [assumption|]).
-replace (ptr4-ptr2) with (- n2w 1 * ptr2 + ptr4) by stack_removeProof.wring; exact Hmem.
-Qed.
+
 End InitPre.
 
 Section Geo.
@@ -1482,15 +1513,17 @@ From Galette.cakeml.compiler.backend.proofs Require backendProof lab_to_targetPr
 From Galette.cakeml.pancake Require Import panLang.
 From Galette.cakeml.pancake Require pan_globals.
 From Galette.cakeml.pancake.semantics Require panSem.
-From Galette.cakeml.pancake.proofs Require pan_to_wordProof crep_to_loopProof.
+From Galette.cakeml.pancake.proofs Require pan_to_wordProof crep_to_loopProof pan_no_bitmapsProof.
+From Galette.cakeml.compiler.backend.proofs Require stack_init_wordsProof.
 Open Scope N_scope.
 #[local] Instance final_shape_eq_dec : EqDecision shape := fun x y => classical_dec (x = y).
 Section FinalComposition.
 Context {a : N} {B C ffi_t : Type}.
-(*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "pan_to_target_compile_semantics" *)
-Theorem pan_to_target_compile_semantics (c : backend.config) (mc : machine_config a B C)
+(** Galette-only: the hypotheses of [pan_to_target_compile_semantics] about the
+    program, the configuration and the memory layout. *)
+Local Definition compile_hyps (c : backend.config) (mc : machine_config a B C)
     (pan_code : list (decl a)) bytes bitmaps c' stack_max (s : panSem.state a ffi_t)
-    ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0 cbspace data_sp start :
+    ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0 : Prop :=
   compile_prog_max c mc pan_code = (SOME (bytes,(bitmaps,c')),stack_max) /\
   pancake_good_code pan_code /\
   pan_to_wordProof.distinct_params (functions pan_code) /\
@@ -1519,17 +1552,72 @@ Theorem pan_to_target_compile_semantics (c : backend.config) (mc : machine_confi
     w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) /\
   w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) < dimword a /\
   panSem.ffi s = ffi0 /\ big_endian (asmProps.config (target mc)) = panSem.be s /\
-  OPTION_ALL (fun xs => EVERY (fun x => bool_decide (exists str, x = ffi.ExtCall str)) xs) (lab_to_target.ffi_names (backend.lab_conf c)) /\
-  pan_installed bytes cbspace bitmaps data_sp (lab_to_target.ffi_names (backend.lab_conf c'))
-    (backendProof.heap_regs (stack_to_lab.reg_names (backend.stack_conf c))) mc
-    (lab_to_target.shmem_extra (backend.lab_conf c')) ms
-    (fun x => crep_to_loopProof.wlab_wloc (panSem.memory s x)) (panSem.memaddrs s) (panSem.sh_memaddrs s) /\
-  start = strlit "main" /\ panSem.semantics_decls s start pan_code <> Fail ->
+  OPTION_ALL (fun xs => EVERY (fun x => bool_decide (exists str, x = ffi.ExtCall str)) xs) (lab_to_target.ffi_names (backend.lab_conf c)).
+
+(** Galette-only: the machine state and the memory [mem0], with domain [dm],
+    from which the code starts.  The last part is what is known about the
+    first words of the heap. *)
+Local Definition loaded_at (c : backend.config) (mc : machine_config a B C) bytes (bitmaps : list (word a)) c'
+    (s : panSem.state a ffi_t) ms (ffi0 : ffi_state ffi_t) cbspace data_sp ast mem0 (dm shared_dm : word a -> Prop) : Prop :=
+  let f := stack_to_lab.reg_names (backend.stack_conf c) in
+  let w2 := asmSem.regs ast (stack_names.find_name f 2) in
+  let w4 := asmSem.regs ast (stack_names.find_name f 4) in
+  (forall ad, ad IN panSem.memaddrs s -> mem0 ad = crep_to_loopProof.wlab_wloc (panSem.memory s ad)) /\
+  good_init_state mc ms bytes cbspace ast mem0 dm shared_dm /\
+  panSem.sh_memaddrs s = shared_dm INTER (fun w => byte_aligned w) /\
+  byte_aligned w2 /\ byte_aligned w4 /\ word_ls w2 w4 /\
+  word_ls (n2w 1024 * bytes_in_word)%w (w4 - w2)%w /\
+  lab_to_target.ffi_names (backend.lab_conf c') = SOME (targetSem.ffi_names mc) /\
+  (forall i, mmio_pcs_min_index (targetSem.ffi_names mc) = SOME i ->
+    MAP (fun rec => w2n (get_pc (target mc) ms) + lab_to_target.entry_pc rec) (lab_to_target.shmem_extra (backend.lab_conf c')) =
+      DROP i (MAP w2n (ffi_entry_pcs mc)) /\
+    mmio_info mc = ZIP (GENLIST (fun index => index + i) (LENGTH (lab_to_target.shmem_extra (backend.lab_conf c'))),
+      MAP (fun rec => (lab_to_target.nbytes rec,
+        (Addr (lab_to_target.addr_reg rec) (n2w (lab_to_target.addr_off rec)),
+         (lab_to_target.reg rec, (n2w (lab_to_target.exit_pc rec) + get_pc (target mc) ms)%w))))
+        (lab_to_target.shmem_extra (backend.lab_conf c'))) /\
+    cbspace + LENGTH bytes + lab_to_target.ffi_offset * (i + 3) < dimword a) /\
+  (forall prog orac,
+    let t := init_defs.make_init mc ffi0 ast mem0 (dm INTER (fun w => byte_aligned w))
+      (shared_dm INTER (fun w => byte_aligned w)) ms prog (lab_to_target.compile (asmProps.config (target mc)))
+      (get_pc (target mc) ms + n2w (LENGTH bytes))%w cbspace orac in
+    stack_to_labProof.memory_assumption f bitmaps data_sp t \/
+    (data_to_word.gc_kind (backend.data_conf c) = data_to_word.gc_kind_None /\
+     stack_to_labProof.memory_words f t /\ LENGTH bitmaps + data_sp + 1 < dimword a)).
+
+(** Galette-only: no wordLang label has number 0. *)
+Local Lemma pan_to_word_to_word_labels (ac : asm_config a) (c : backend.config) (pan_code : list (decl a)) col wprog :
+  word_to_word.compile (backend.word_to_word_conf c) ac (pan_to_word.compile_prog (ISA ac) pan_code) = (col, wprog) ->
+  ISA ac <> Ag32 ->
+  Forall (fun '(_, (_, p)) => Forall (fun '(_, l2) => l2 <> 0) (wordConvs.extract_labels p)) wprog.
+Proof.
+  intros Hw HI.
+  assert (HS : EVERY (fun '(_, (_, prg)) => bool_decide (wordConvs.no_share_inst prg \/ ISA ac <> Ag32))
+    (pan_to_word.compile_prog (ISA ac) pan_code)).
+  { apply EVERY_Forall; apply Forall_forall; intros [n [m prg]] _; apply bool_decide_spec; auto. }
+  destruct (backendProof.compile_to_word_conventions2 _ _ _ _ _ (conj Hw HS)) as [HN [HR HC]].
+  pose proof (word_labels_preserved _ _ HN HR
+    (pan_to_wordProof.pan_to_word_compile_lab_pres _ pan_code _ eq_refl)) as HL.
+  apply EVERY_Forall in HL; eapply Forall_impl; [|exact HL]. intros [n [m p]] H.
+  cbn [word_labels] in H; apply andb_true_iff in H as [H _]; apply EVERY_Forall in H.
+  eapply Forall_impl; [|exact H]. intros [l1 l2] E.
+  apply andb_true_iff in E as [E _]; apply andb_true_iff in E as [_ E].
+  apply Bool.negb_true_iff, N.eqb_neq in E; exact E.
+Qed.
+
+Local Lemma compile_semantics_core (c : backend.config) (mc : machine_config a B C)
+    (pan_code : list (decl a)) bytes bitmaps c' stack_max (s : panSem.state a ffi_t)
+    ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0
+    cbspace data_sp start ast mem0 dm shared_dm :
+  compile_hyps c mc pan_code bytes bitmaps c' stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0 ->
+  loaded_at c mc bytes bitmaps c' s ms ffi0 cbspace data_sp ast mem0 dm shared_dm ->
+  start = strlit "main" -> panSem.semantics_decls s start pan_code <> Fail ->
   machine_sem mc ffi0 ms SUBSET semanticsProps.extend_with_resource_limit'
     (bool_decide (option_lt stack_max (SOME (FST (backendProof.read_limits (asmProps.config (target mc)) c mc ms)))))
     (fun b => b = panSem.semantics_decls s start pan_code).
 Proof.
- intros (Hcomp & Hgood & Hparams & Hdistinct & Hcode & Hlocals & Hglobals & Heids & Heshapes & Hbackend & Hmc & Hinit & Hisa & Hbasepos & Hglobals_size & Hbase_lt_ptr2 & Hbase & Halloc & Hheap_len & Htop & Hglobals_le & Hmemaddrs & Haligned & Hadj2 & Hadj4 & Hadj2_le & Hadj4_le & Hheap_bound & Hheap_lt & Hffi & Hbe & Hffis & Hinstalled & Hstart & Hsem).
+ unfold compile_hyps.
+ intros (Hcomp & Hgood & Hparams & Hdistinct & Hcode & Hlocals & Hglobals & Heids & Heshapes & Hbackend & Hmc & Hinit & Hisa & Hbasepos & Hglobals_size & Hbase_lt_ptr2 & Hbase & Halloc & Hheap_len & Htop & Hglobals_le & Hmemaddrs & Haligned & Hadj2 & Hadj4 & Hadj2_le & Hadj4_le & Hheap_bound & Hheap_lt & Hffi & Hbe & Hffis) Hloaded Hstart Hsem.
  set (ac := asmProps.config (target mc)) in *.
  set (wprog0 := pan_to_word.compile_prog (ISA ac) pan_code).
  destruct (word_to_word.compile (backend.word_to_word_conf c) ac wprog0) as [col wprog] eqn:HW.
@@ -1559,9 +1647,9 @@ Proof.
  pose proof Hbackend as HBC; unfold backendProof.backend_config_ok in HBC.
  destruct HBC as (Hsrc & Happ & Hnext & Hreg & Hpos & Hlabels & Hdc & HBC).
  pose proof (proj1 Hmc) as Hdim.
- cbn [backend.set_symbols backend.set_lab_conf backend.lab_conf] in Hinstalled.
- unfold pan_installed, backendProof.heap_regs in Hinstalled; cbn beta iota zeta in Hinstalled.
- destruct Hinstalled as (ast & mem0 & bitmap_ptr & bitmap_dm & shared_dm & Hp_mem & Hgis & Hshared & Ha2 & Ha4 & Hab & Hle24 & Hroom & Hdisjoint & Hbm0 & Hbm1 & Hbm2 & Hcb3 & Hcb4 & Hbitmap & Hffi_names & Hmeta).
+ unfold loaded_at in Hloaded; cbv zeta in Hloaded.
+ cbn [backend.set_symbols backend.set_lab_conf backend.lab_conf] in Hloaded.
+ destruct Hloaded as (Hp_mem & Hgis & Hshared & Ha2 & Ha4 & Hle24 & Hroom & Hffi_names & Hmeta & HMem).
  destruct (backendProof.compile_lab_IMP_mmio_pcs_min_index ac (backend.lab_conf c)
    (lab_filter.filter_skip lprog) bytes ltconf (conj HL Hffis)) as (ffis & Hffi_eq & i & Hindex).
  rewrite Hffi_names in Hffi_eq; injection Hffi_eq as <-.
@@ -1577,15 +1665,13 @@ Proof.
    - intros n; split; [apply lab_good_code_nil|].
      unfold labProps.no_share_mem_inst; intros; cbn [labSem.asm_fetch_aux]; discriminate.
    - repeat match goal with |- _ /\ _ => split end; assumption || reflexivity. }
- set (heap_stack_dm := fun w => word_ls (asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 2)) w /\
-   word_lo w (asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 4))) in *.
  set (labst := init_defs.make_init mc ffi0 ast mem0
-   ((heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w))
+   (dm INTER (fun w => byte_aligned w))
    (shared_dm INTER (fun w => byte_aligned w)) ms lprog (lab_to_target.compile ac)
    (get_pc (target mc) ms + n2w (LENGTH bytes))%w cbspace sorac).
  assert (HMachine : semanticsProps.implements' true (machine_sem mc ffi0 ms) (fun b => b = labSem.semantics labst)).
  { pose proof (semantics_compile.semantics_compile mc lprog sorac (backend.lab_conf c) ltconf ac bytes ms cbspace ast mem0
-     (heap_stack_dm UNION bitmap_dm) shared_dm i ffi0) as HH.
+     dm shared_dm i ffi0) as HH.
    assert (HHpre : init_defs.mc_conf_ok mc /\
      (labProps.no_share_mem_inst lprog -> init_defs.compiler_oracle_ok sorac (lab_to_target.labels ltconf) (LENGTH bytes) ac (targetSem.ffi_names mc)) /\
      basic.good_code ac (lab_to_target.labels (backend.lab_conf c)) lprog /\
@@ -1593,7 +1679,7 @@ Proof.
      lab_to_target.labels (backend.lab_conf c) = LN /\ lab_to_target.pos (backend.lab_conf c) = 0 /\
      lab_to_target.compile ac (backend.lab_conf c) lprog = SOME (bytes,ltconf) /\
      lab_to_target.ffi_names ltconf = SOME (targetSem.ffi_names mc) /\
-     good_init_state mc ms bytes cbspace ast mem0 (heap_stack_dm UNION bitmap_dm) shared_dm /\
+     good_init_state mc ms bytes cbspace ast mem0 dm shared_dm /\
      mmio_pcs_min_index (targetSem.ffi_names mc) = SOME i /\
      MAP (fun rec => w2n (get_pc (target mc) ms) + lab_to_target.entry_pc rec) (lab_to_target.shmem_extra ltconf) = DROP i (MAP w2n (ffi_entry_pcs mc)) /\
      mmio_info mc = ZIP (GENLIST (fun index => index + i) (LENGTH (lab_to_target.shmem_extra ltconf)),
@@ -1615,38 +1701,6 @@ Proof.
  set (w2 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 2)) in *.
  set (w3 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 3)) in *.
  set (w4 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 4)) in *.
- assert (HHeapDomain : heap_stack_dm INTER (fun w => byte_aligned w) =
-   stack_removeProof.addresses w2 (w2n (w4-w2)%w DIV (dimindex a DIV 8))).
- { rewrite <- (aligned_interval_addresses w2 w4 Hdim Ha2 Ha4 Hle24).
-   unfold heap_stack_dm; apply functional_extensionality; intros x; apply propositional_extensionality;
-   unfold pred_set.INTER, pred_set.IN; tauto. }
- assert (HHeapMemory : word_list_exists w2 (w2n (w4-w2)%w DIV (dimindex a DIV 8))
-   (fun2set (mem0,heap_stack_dm INTER (fun w => byte_aligned w)))).
- { rewrite HHeapDomain; apply backendProof.word_list_exists_imp; split; [reflexivity|]; split; [|exact Hdim].
-   assert (Hd : dimindex a DIV 8 <> 0) by (destruct Hdim as [E|E]; rewrite E; discriminate).
-   pose proof (N.div_mod (w2n (w4-w2)%w) (dimindex a DIV 8) Hd).
-   pose proof (w2n_lt (w4-w2)%w); nia. }
- assert (HFullMemory : STAR
-   (STAR (word_list bitmap_ptr (MAP wordLang.Word bitmaps))
-     (word_list_exists (bitmap_ptr + bytes_in_word * n2w (LENGTH bitmaps))%w data_sp))
-   (word_list_exists w2 (w2n (w4-w2)%w DIV (dimindex a DIV 8)))
-   (fun2set (mem0,(heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w)))).
- { replace ((heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w))
-     with (((fun w => byte_aligned w) INTER bitmap_dm) UNION (heap_stack_dm INTER (fun w => byte_aligned w))).
-   2: { apply functional_extensionality; intros x; apply propositional_extensionality; unfold pred_set.INTER, pred_set.UNION, pred_set.IN; tauto. }
-   apply STAR_same_memory; [exact Hbitmap|exact HHeapMemory|].
-   apply (proj2 (DISJOINT_iff _ _)); pose proof (proj1 (DISJOINT_iff heap_stack_dm bitmap_dm) Hdisjoint) as HD.
-   intros x; unfold pred_set.INTER, pred_set.IN; specialize (HD x); tauto. }
- assert (HMemory : stack_to_labProof.memory_assumption (stack_to_lab.reg_names (backend.stack_conf c)) bitmaps data_sp labst).
- { unfold stack_to_labProof.memory_assumption; exists w2,w3,w4,bitmap_ptr.
-   unfold labst, init_defs.make_init; cbn beta iota zeta.
-   cbn [labSem.read_reg labSem.mem labSem.mem_domain labSem.code_buffer wordSem.position wordSem.space_left wordSem.buffer_buffer].
-   repeat match goal with |- _ /\ _ => split end; try assumption; try reflexivity.
-- rewrite Hcb4; f_equal; stack_removeProof.wring.
-   - assert (Hbw : w2n (bytes_in_word : word a) = dimindex a DIV 8).
-     { unfold bytes_in_word; rewrite w2n_n2w; destruct Hdim as [E|E]; rewrite E, dimword_pow, E; reflexivity. }
-     assert (Hsub : (- n2w 1 * w2 + w4)%w = (w4-w2)%w) by stack_removeProof.wring.
-     rewrite Hbw,Hsub; exact HFullMemory. }
 
  pose proof Hinit as HI; unfold backendProof.mc_init_ok in HI.
  destruct HI as (Hsave & HR4 & HR3 & HR2 & HR1 & HR0 & Hdata_be & Hneq2 & Hneq1 & Hneq4 & Hneq3 & Hlinksave & Hac).
@@ -1654,15 +1708,9 @@ Proof.
  { unfold sp; eapply word_to_stack_good_code_lemma;
    repeat match goal with |- _ /\ _ => split end; eassumption. }
  destruct HBC as (Hlong & Hdiv & Htern & Hfp & Hmh & Hperf & Hoffset & Hhw & Hbyte & Himm8 & Himm4 & Himm1 & HimmSub & Hffis2 & Hbij & Hnames & Hfixed & Hrest).
- destruct (stack_to_labProof.full_make_init (backend.stack_conf c) (backend.data_conf c)
-   max_heap sp (addr_offset ac) bitmaps p labst (set (callee_saved_regs mc)) data_sp lorac)
-   as [sst opt] eqn:HFullInit.
- pose proof (stack_to_labProof.full_make_init_semantics (backend.stack_conf c) (backend.data_conf c)
-   max_heap sp (addr_offset ac) bitmaps p labst (set (callee_saved_regs mc)) data_sp lorac sst opt) as HStack.
-assert (HStackPre : opt <> NONE /\
-   (stackSem.semantics bvl_to_bvi.InitGlobals_location sst <> Fail ->
-    labSem.semantics labst = stackSem.semantics bvl_to_bvi.InitGlobals_location sst)).
- { apply HStack; repeat match goal with |- _ /\ _ => split end;
+ assert (HOk : stack_to_labProof.lab_init_ok (backend.stack_conf c) (backend.data_conf c)
+   max_heap sp (addr_offset ac) p labst (set (callee_saved_regs mc)) lorac).
+ { unfold stack_to_labProof.lab_init_ok; repeat match goal with |- _ /\ _ => split end;
    try assumption; try reflexivity.
  - unfold labst,init_defs.make_init; cbn [labSem.failed]; discriminate.
  - change (~ (match link_reg ac with NONE => 0 | SOME n => n end) IN set (callee_saved_regs mc)).
@@ -1672,7 +1720,7 @@ assert (HStackPre : opt <> NONE /\
  - intros k n HK; unfold labst,init_defs.make_init; cbn [labSem.cc_regs];
    apply targetProps.target_cc_regs_callee_saved; apply MEM_set; exact HK.
  - intros x HX; apply backendProof.byte_aligned_MOD; [exact Hdim|].
-   change (x IN ((heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w))) in HX.
+   change (x IN (dm INTER (fun w => byte_aligned w))) in HX.
    exact (proj2 HX).
  - intros x HX; apply backendProof.byte_aligned_MOD; [exact Hdim|].
    change (x IN (shared_dm INTER (fun w => byte_aligned w))) in HX; exact (proj2 HX).
@@ -1685,17 +1733,31 @@ assert (HStackPre : opt <> NONE /\
    + unfold sp; cbn in Hr; destruct Hr as [<-|[<-|[<-|H]]]; try contradiction; lia.
  }
 
- destruct HStackPre as [HOpt HStackSem].
- destruct opt as [xxx|]; [|contradiction].
+ assert (HRes : exists s1, stack_to_labProof.start_result (backend.stack_conf c) (backend.data_conf c)
+   max_heap sp (addr_offset ac) bitmaps p labst (set (callee_saved_regs mc)) data_sp lorac s1).
+ { destruct (HMem lprog sorac) as [HA|[HG [HA HB]]].
+   - destruct (stack_to_labProof.start_result_memory_assumption _ _ _ _ _ _ _ _ _ _ _ HOk HA) as (s1 & _ & HR).
+     exists s1; exact HR.
+   - eapply (stack_to_labProof.start_result_memory_words wordLang.store_consts_stub_location);
+       [exact HOk|exact HA|exact HB| |vm_compute; discriminate|vm_compute; discriminate].
+     eapply (pan_no_bitmapsProof.pan_to_stack_no_bitmaps_code (ISA ac)); [exact HW| |exact HS|exact HG].
+     exact (pan_to_word_to_word_labels ac c pan_code col wprog HW Hisa). }
+ destruct HRes as [xxx HRes].
+ pose proof (stack_to_labProof.start_result_semantics _ _ _ _ _ _ _ _ _ _ _ _ HOk HRes) as HStackSem.
+ pose proof (stack_init_wordsProof.init_result_fields _ _ _ _ _ _ _ _ _ _ _ _ HRes)
+   as (_ & _ & _ & _ & _ & HXBitmaps & _ & _ & HXFFI & HXBe & _).
+ remember (stack_allocProof.make_init (backend.data_conf c) (fromAList p) lorac xxx) as sst eqn:HSst.
  set (k := reg_count ac-(LENGTH (avoid_regs ac)+5)).
  set (worac := fun _ : N => ((LENGTH bitmaps,ltconf),([] : list (N*(N*wordLang.prog a))))).
  pose proof (compile_props.compile_word_to_stack_bitmaps ac wprog bitmaps wc (fs,p) HS) as [HBm HBmLen].
  destruct bitmaps as [|b btl]; [contradiction|]; subst b.
  assert (HInitState : comp_semantics.init_state_ok ac k sst worac).
- { eapply stack_to_labProof.IMP_init_state_ok; repeat match goal with |- _ /\ _ => split end;
-   try eassumption; try reflexivity.
+ { rewrite HSst; eapply stack_to_labProof.start_result_init_state_ok; [| | | | |exact HRes].
    - unfold k; lia.
+   - reflexivity.
+   - exact Hdim.
    - intros n; unfold worac; cbn; repeat split; reflexivity.
+   - reflexivity.
  }
  set (g := stack_to_lab.is_gen_gc (data_to_word.gc_kind (backend.data_conf c))).
  set (jp := stack_to_lab.jump (backend.stack_conf c)).
@@ -1709,18 +1771,10 @@ assert (HStackPre : opt <> NONE /\
  set (co3 := (combin.I ## (stack_names.compile f ## combin.I)) ∘ co2).
  set (s3 := stack_to_labProof.make_init cd3 co3 (MAP (stack_names.find_name f) [2;3;4]) (set (callee_saved_regs mc)) labst).
  set (s2 := stack_namesProof.make_init f (fromAList cd2) co2 s3).
- change ((stack_allocProof.make_init (backend.data_conf c) (fromAList p) lorac
-   (stack_removeProof.make_init_any g max_heap (n2w 4::btl) data_sp co1 jp off sp (fromAList cd1) s2),
-   stack_removeProof.make_init_opt g max_heap (n2w 4::btl) data_sp co1 jp off sp (fromAList cd1) s2) = (sst,SOME xxx)) in HFullInit.
- pose proof (f_equal fst HFullInit) as HInitFst; cbn [fst] in HInitFst.
- pose proof (f_equal snd HFullInit) as HInitOpt; cbn [snd] in HInitOpt.
- assert (HStackCode : stackSem.code sst = fromAList p).
- { rewrite <- HInitFst; unfold stack_allocProof.make_init.
-   cbn [stackSem.set_compile_oracle stackSem.set_compile stackSem.set_gc_fun stackSem.set_use_stack stackSem.set_use_alloc stackSem.set_code stackSem.code]; reflexivity. }
- assert (HStackBitmaps : stackSem.bitmaps sst = n2w 4 :: btl).
- { rewrite <- HInitFst.
-   change (stackSem.bitmaps (stack_removeProof.make_init_any g max_heap (n2w 4::btl) data_sp co1 jp off sp (fromAList cd1) s2) = n2w 4::btl).
-   rewrite stack_removeProof.make_init_any_bitmaps, HInitOpt; reflexivity. }
+ change (stack_init_wordsProof.init_result g max_heap (n2w 4::btl) data_sp co1 jp off sp bvl_to_bvi.InitGlobals_location
+   (fromAList cd1) s2 xxx) in HRes.
+ assert (HStackCode : stackSem.code sst = fromAList p) by (rewrite HSst; reflexivity).
+ assert (HStackBitmaps : stackSem.bitmaps sst = n2w 4 :: btl) by (rewrite HSst; exact HXBitmaps).
 
  assert (HNS : EVERY (fun '(_,(_,prg)) => bool_decide (wordConvs.no_share_inst prg \/ ISA ac <> Ag32)) wprog0).
  { apply EVERY_Forall; apply Forall_forall; intros [n [m prg]] H; apply bool_decide_spec; auto. }
@@ -1755,34 +1809,8 @@ assert (HStackPre : opt <> NONE /\
    - unfold k; f_equal; lia.
    - rewrite HS; cbn [fst FST]; rewrite HStackBitmaps; apply isPREFIX_REFL. }
 
- assert (HSaveShift : EVERY (fun r => bool_decide (stack_names.find_name f (r+sp-2) IN set (callee_saved_regs mc))) [2;3;4]).
- { apply EVERY_Forall; apply EVERY_Forall in Hsave; rewrite Forall_forall in *.
-   intros r Hr; apply bool_decide_spec; apply MEM_set.
-   replace (r+sp-2) with (r+reg_count ac-(LENGTH (avoid_regs ac)+5)).
-   - exact (Hsave r Hr).
-   - unfold sp; cbn in Hr; destruct Hr as [<-|[<-|[<-|H]]]; try contradiction; lia. }
- assert (HD : stack_removeProof.discharge_these jp off g max_heap sp bvl_to_bvi.InitGlobals_location co1 cd1 s2).
- { unfold s2,s3; eapply stack_to_labProof.initialization_discharge;
-   try eassumption; try (unfold sp; lia).
-   intros n; unfold lorac,stack_to_labProof.good_code; cbn; repeat split; reflexivity. }
- assert (HP : stack_removeProof.propagate_these s2 (n2w 4::btl) data_sp).
- { unfold s2,s3; apply stack_to_labProof.memory_assumption_propagates; assumption. }
- pose proof (init_code_pre_from_initialization jp off g max_heap sp bvl_to_bvi.InitGlobals_location co1 cd1 s2 (n2w 4::btl) data_sp HD HP) as HInitPre.
- pose proof HD as HDcopy.
- destruct HDcopy as (HEv & HOrc & HCo & HCd & Hsp8 & HOne & HSaved & HNoStack & HNoStore & HNoAlloc & HMaxHeap).
- assert (HCodeRel : stack_removeProof.code_rel jp off sp (fromAList cd1) (stackSem.code s2)).
- { eapply stack_removeProof.IMP_code_rel; split; eassumption. }
- assert (HErr : lookup stack_remove.stack_err_lab (stackSem.code s2) = SOME (stack_remove.halt_inst (n2w 2))).
- { rewrite HCd,lookup_fromAList; reflexivity. }
- pose proof (stack_removeProof.init_code_thm g max_heap sp (n2w 4::btl) data_sp s2 jp off (fromAList cd1) co1
-   (conj HInitPre (conj HCodeRel (conj HCo (conj HOrc (conj HErr HMaxHeap)))))) as HInitFacts.
- destruct (stackSem.evaluate (stack_remove.init_code g max_heap sp,s2)) as [[res|] sss] eqn:HEval; [contradiction|].
- destruct HInitFacts as (HRegs & HStateRel & HInitFFI & HInitProp & HMdConst & HShConst & HMemConst).
- assert (Hxxx : xxx = stack_removeProof.init_reduce g jp off sp (fromAList cd1) (n2w 4::btl) data_sp co1 sss).
- { unfold stack_removeProof.make_init_opt in HInitOpt; rewrite HEval in HInitOpt.
-   destruct (classical_dec _) as [HT|HT]; [injection HInitOpt; auto|discriminate]. }
- assert (HSst : sst = stack_allocProof.make_init (backend.data_conf c) (fromAList p) lorac xxx).
- { rewrite <- HInitFst; unfold stack_removeProof.make_init_any; rewrite HInitOpt; reflexivity. }
+ destruct HRes as ((sss & HEval & Hxxx & HFacts) & HInitProp & _).
+ destruct HFacts as (HRegs & HCurr0 & HInitFFI & HMdConst & HShConst & HMemConst).
 
  assert (HRead2 : FLOOKUP (stackSem.regs s2) 2 = SOME (wordLang.Word w2)).
  { change (FLOOKUP (stackSem.regs s2) 2 = SOME (labSem.read_reg (stack_names.find_name f 2) labst)).
@@ -1839,13 +1867,11 @@ assert (HStackPre : opt <> NONE /\
  { unfold stack_removeProof.read_pointers; rewrite HRead2,HRead3,HRead4; reflexivity. }
  assert (HMachineLimits : backendProof.read_limits ac c mc ms=(rest,hl)).
  { unfold backendProof.read_limits; fold max_heap; rewrite HR2,HR3,HR4,<-EW2,<-EW3,<-EW4; exact HReadLimits. }
- rewrite HReadPointers,HReadLimits,<-Hxxx in HInitProp.
+ rewrite HReadPointers,HReadLimits in HInitProp.
  pose proof HInitProp as HInitPropCopy; unfold stack_removeProof.init_prop in HInitPropCopy.
  destruct HInitPropCopy as (curr & other & bp & len & HCur & HNext & HTrigger & HEnd & HOther & HBmp & HLen & HProgStart & HAllocSize & HGlobals0 & HGlobReal & HHandler0 & HGenStart & HCB & HCBE & HDB & HDBE & HLimits & HCBNil & HDBNil & HUseStack & HUseStore & HReg0 & HBitmapLen & HStackLen & HOtherEq & HCurAlign & HLast & HStackSpace & HStackDim & HLenMax & HHeapStar).
  assert (HCurr : FLOOKUP (stackSem.store xxx) stackLang.CurrHeap = SOME (wordLang.Word w2)).
- { pose proof HStateRel as HH; rewrite <-Hxxx in HH; unfold stack_removeProof.state_rel in HH.
-   destruct HH as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HH & _).
-   rewrite <-HH; exact IO2. }
+ { rewrite <-HCurr0; exact IO2. }
  assert (HHeapLength : FLOOKUP (stackSem.store xxx) stackLang.HeapLength = SOME (wordLang.Word (n2w hl*bytes_in_word)%w)).
  { exact (proj1 HLimits). }
  assert (HStackLimit : LENGTH (stackSem.stack sst)=rest).
@@ -1853,7 +1879,10 @@ assert (HStackPre : opt <> NONE /\
    change (LENGTH (stackSem.stack xxx)=rest).
    symmetry; exact (proj2 (proj2 HLimits)). }
  assert (HHeapDomainX : stackSem.mdomain xxx=stack_removeProof.addresses w2 (2*hl)).
- { rewrite Hxxx; unfold stack_removeProof.init_reduce; cbv zeta.
+ { rewrite Hxxx.
+   change (stackSem.mdomain (stack_removeProof.init_reduce g jp off sp (fromAList cd1) (n2w 4::btl) data_sp co1 sss) =
+     stack_removeProof.addresses w2 (2*hl)).
+   unfold stack_removeProof.init_reduce; cbv zeta.
    cbn [stackSem.mdomain].
    rewrite (stack_removeProof.FAPPLY_SOME _ _ _ IO2),(stack_removeProof.FAPPLY_SOME _ _ _ IO3).
    cbn [wordSem.theWord].
@@ -1873,7 +1902,6 @@ assert (HStackPre : opt <> NONE /\
    rewrite HHeapDomainX,<-HHeapNat,Hmemaddrs,<-EW2,HTop.
    replace heap_len with ((heap_len-globals_size)+globals_size) at 1 by lia.
    apply pan_globalsProof.addresses_split. }
- rewrite <-Hxxx in HMemConst.
  assert (HMemoryConst : forall ad, ad IN stackSem.mdomain xxx -> stackSem.memory xxx ad=mem0 ad).
  { intros ad Had; pose proof (proj1 (fun2set_eq _ _ _) HMemConst) as HH.
    rewrite Hxxx; change (stackSem.memory sss ad=mem0 ad).
@@ -1889,16 +1917,12 @@ assert (HStackPre : opt <> NONE /\
    destruct (HMemWords ad) as [w [_ HWd]]; exists w.
    rewrite (proj1 (byte_align_aligned ad) (HXAligned ad Had)) in HWd; exact HWd. }
 
- assert (HFullFst : sst=FST (stack_to_labProof.full_make_init (backend.stack_conf c) (backend.data_conf c) max_heap sp off (n2w 4::btl) p labst (set (callee_saved_regs mc)) data_sp lorac)).
- { symmetry; exact HInitFst. }
  assert (HWordBe : wordSem.be wst=panSem.be s).
  { unfold wst; change (stackSem.be sst=panSem.be s).
-   rewrite HFullFst.
-   pose proof (full_make_init_be (backend.stack_conf c) (backend.data_conf c) max_heap sp off (n2w 4::btl) p labst (set (callee_saved_regs mc)) data_sp lorac) as HH.
-   apply Bool.eq_true_iff_eq; rewrite HH; change (is_true (big_endian ac) <-> is_true (panSem.be s)); rewrite Hbe; tauto.  }
+   rewrite HSst; change (stackSem.be xxx=panSem.be s); rewrite HXBe; exact Hbe. }
  assert (HWordFFI : wordSem.ffi wst=panSem.ffi s).
  { unfold wst; change (stackSem.ffi sst=panSem.ffi s).
-   rewrite HFullFst,stack_to_labProof.full_make_init_ffi; symmetry; exact Hffi. }
+   rewrite HSst; change (stackSem.ffi xxx=panSem.ffi s); rewrite HXFFI; symmetry; exact Hffi. }
  assert (HWordShared : wordSem.sh_mdomain wst=panSem.sh_memaddrs s).
  { unfold wst; change (stackSem.sh_mdomain sst=panSem.sh_memaddrs s).
    rewrite HSst; change (stackSem.sh_mdomain xxx=panSem.sh_memaddrs s).
@@ -1997,4 +2021,237 @@ assert (HStackPre : opt <> NONE /\
  intros HPrec; apply bool_decide_spec; apply HSafe.
  apply bool_decide_spec in HPrec; rewrite HMachineLimits in HPrec; exact HPrec.
 Qed.
+
+(** Galette-only: the aligned words between [lo] and [hi]. *)
+Local Lemma heap_words (lo hi : word a) (m : word a -> wordLang.word_loc a) :
+  good_dimindex a -> byte_aligned lo -> byte_aligned hi -> word_ls lo hi ->
+  word_list_exists lo (w2n (hi-lo)%w DIV (dimindex a DIV 8))
+    (fun2set (m, (fun w => word_ls lo w /\ word_lo w hi) INTER (fun w => byte_aligned w))).
+Proof.
+ intros Hdim Ha2 Ha4 Hle.
+ assert (HD : (fun w => word_ls lo w /\ word_lo w hi) INTER (fun w => byte_aligned w) =
+   stack_removeProof.addresses lo (w2n (hi-lo)%w DIV (dimindex a DIV 8))).
+ { rewrite <- (aligned_interval_addresses lo hi Hdim Ha2 Ha4 Hle).
+   apply functional_extensionality; intros x; apply propositional_extensionality;
+   unfold pred_set.INTER, pred_set.IN; tauto. }
+ rewrite HD; apply backendProof.word_list_exists_imp; split; [reflexivity|]; split; [|exact Hdim].
+ assert (Hd : dimindex a DIV 8 <> 0) by (destruct Hdim as [E|E]; rewrite E; discriminate).
+ pose proof (N.div_mod (w2n (hi-lo)%w) (dimindex a DIV 8) Hd).
+ pose proof (w2n_lt (hi-lo)%w); nia.
+Qed.
+
+Local Lemma bytes_in_word_div : good_dimindex a -> w2n (bytes_in_word : word a) = dimindex a DIV 8.
+Proof. intros [E|E]; unfold bytes_in_word; rewrite w2n_n2w, E, dimword_pow, E; reflexivity. Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "pan_to_target_compile_semantics" *)
+Theorem pan_to_target_compile_semantics (c : backend.config) (mc : machine_config a B C)
+    (pan_code : list (decl a)) bytes bitmaps c' stack_max (s : panSem.state a ffi_t)
+    ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0 cbspace data_sp start :
+  compile_prog_max c mc pan_code = (SOME (bytes,(bitmaps,c')),stack_max) /\
+  pancake_good_code pan_code /\
+  pan_to_wordProof.distinct_params (functions pan_code) /\
+  ALL_DISTINCT (MAP FST (functions pan_code)) /\
+  panSem.code s = FEMPTY /\ panSem.locals s = FEMPTY /\ panSem.globals s = FEMPTY /\
+  size_of_eids pan_code < dimword a /\ panSem.eshapes s = FEMPTY /\
+  backendProof.backend_config_ok (asmProps.config (target mc)) c /\ init_defs.mc_conf_ok mc /\
+  backendProof.mc_init_ok (asmProps.config (target mc)) c mc /\ ISA (asmProps.config (target mc)) <> Ag32 /\
+  word_lo (n2w 0) (get_reg (target mc) ms (len_reg mc)) /\
+  globals_size = (let dec_shs := pan_globals.dec_shapes pan_code in
+    let struct_ctxt := panSem.decs_stcnames [] pan_code in
+    SUM (MAP (size_of_sh_with_ctxt (THE struct_ctxt)) dec_shs)) /\
+  word_lo (get_reg (target mc) ms (len_reg mc)) (get_reg (target mc) ms (ptr2_reg mc)) /\
+  get_reg (target mc) ms (len_reg mc) = panSem.base_addr s /\
+  pan_to_wordProof.globals_allocatable s pan_code /\
+  heap_len = w2n (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * panSem.base_addr s)%w DIV (dimindex a DIV 8) /\
+  panSem.top_addr s = (panSem.base_addr s + bytes_in_word * n2w heap_len - n2w (globals_size * dimindex a DIV 8))%w /\
+  globals_size <= heap_len /\
+  panSem.memaddrs s = stack_removeProof.addresses (get_reg (target mc) ms (len_reg mc)) (heap_len - globals_size) /\
+  aligned (backend_common.word_shift a + 1) (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * get_reg (target mc) ms (len_reg mc))%w /\
+  adj_ptr2 = (get_reg (target mc) ms (len_reg mc) + bytes_in_word * n2w stack_remove.max_stack_alloc)%w /\
+  adj_ptr4 = (get_reg (target mc) ms (len2_reg mc) - bytes_in_word * n2w stack_remove.max_stack_alloc)%w /\
+  word_ls adj_ptr2 (get_reg (target mc) ms (ptr2_reg mc)) /\
+  word_ls (get_reg (target mc) ms (ptr2_reg mc)) adj_ptr4 /\
+  w2n (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * get_reg (target mc) ms (len_reg mc))%w <=
+    w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) /\
+  w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) < dimword a /\
+  panSem.ffi s = ffi0 /\ big_endian (asmProps.config (target mc)) = panSem.be s /\
+  OPTION_ALL (fun xs => EVERY (fun x => bool_decide (exists str, x = ffi.ExtCall str)) xs) (lab_to_target.ffi_names (backend.lab_conf c)) /\
+  pan_installed bytes cbspace bitmaps data_sp (lab_to_target.ffi_names (backend.lab_conf c'))
+    (backendProof.heap_regs (stack_to_lab.reg_names (backend.stack_conf c))) mc
+    (lab_to_target.shmem_extra (backend.lab_conf c')) ms
+    (fun x => crep_to_loopProof.wlab_wloc (panSem.memory s x)) (panSem.memaddrs s) (panSem.sh_memaddrs s) /\
+  start = strlit "main" /\ panSem.semantics_decls s start pan_code <> Fail ->
+  machine_sem mc ffi0 ms SUBSET semanticsProps.extend_with_resource_limit'
+    (bool_decide (option_lt stack_max (SOME (FST (backendProof.read_limits (asmProps.config (target mc)) c mc ms)))))
+    (fun b => b = panSem.semantics_decls s start pan_code).
+Proof.
+ intros H.
+ repeat match type of H with _ /\ _ => let H1 := fresh "P" in destruct H as [H1 H] end.
+ match goal with Hi : pan_installed _ _ _ _ _ _ _ _ _ _ _ _ |- _ => rename Hi into Hinstalled end.
+ match goal with Hs : start = _ |- _ => rename Hs into Hstart end.
+ assert (Hyps : compile_hyps c mc pan_code bytes bitmaps c' stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0)
+   by (unfold compile_hyps; repeat (split; [assumption|]); assumption).
+ assert (Hdim : good_dimindex a) by (match goal with Hm : init_defs.mc_conf_ok mc |- _ => exact (proj1 Hm) end).
+ clear - Hinstalled Hstart H Hyps Hdim.
+ unfold pan_installed, backendProof.heap_regs in Hinstalled; cbn beta iota zeta in Hinstalled.
+ destruct Hinstalled as (ast & mem0 & bitmap_ptr & bitmap_dm & shared_dm & Hp_mem & Hgis & Hshared & Ha2 & Ha4 & Hab & Hle24 & Hroom & Hdisjoint & Hbm0 & Hbm1 & Hbm2 & Hcb3 & Hcb4 & Hbitmap & Hffi_names & Hmeta).
+ eapply (compile_semantics_core _ _ _ _ _ _ _ _ _ _ _ _ _ _ cbspace data_sp); [exact Hyps| |exact Hstart|exact H].
+ unfold loaded_at; cbv zeta.
+ do 9 (split; [eassumption|]). intros prog orac; left.
+ set (w2 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 2)) in *.
+ set (w4 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 4)) in *.
+ set (heap_stack_dm := fun w => word_ls w2 w /\ word_lo w w4) in *.
+ assert (HFullMemory : STAR
+   (STAR (word_list bitmap_ptr (MAP wordLang.Word bitmaps))
+     (word_list_exists (bitmap_ptr + bytes_in_word * n2w (LENGTH bitmaps))%w data_sp))
+   (word_list_exists w2 (w2n (w4-w2)%w DIV (dimindex a DIV 8)))
+   (fun2set (mem0,(heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w)))).
+ { replace ((heap_stack_dm UNION bitmap_dm) INTER (fun w => byte_aligned w))
+     with (((fun w => byte_aligned w) INTER bitmap_dm) UNION (heap_stack_dm INTER (fun w => byte_aligned w))).
+   2: { apply functional_extensionality; intros x; apply propositional_extensionality; unfold pred_set.INTER, pred_set.UNION, pred_set.IN; tauto. }
+   apply STAR_same_memory; [exact Hbitmap|exact (heap_words w2 w4 mem0 Hdim Ha2 Ha4 Hle24)|].
+   apply (proj2 (DISJOINT_iff _ _)); pose proof (proj1 (DISJOINT_iff heap_stack_dm bitmap_dm) Hdisjoint) as HD.
+   intros x; unfold pred_set.INTER, pred_set.IN; specialize (HD x); tauto. }
+ unfold stack_to_labProof.memory_assumption.
+ exists w2, (asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 3)), w4, bitmap_ptr.
+ unfold init_defs.make_init; cbn beta iota zeta.
+ cbn [labSem.read_reg labSem.mem labSem.mem_domain labSem.code_buffer wordSem.position wordSem.space_left wordSem.buffer_buffer].
+ repeat match goal with |- _ /\ _ => split end; try assumption; try reflexivity.
+ - rewrite Hcb4; f_equal; stack_removeProof.wring.
+ - assert (Hsub : (- n2w 1 * w2 + w4)%w = (w4-w2)%w) by stack_removeProof.wring.
+   rewrite (bytes_in_word_div Hdim),Hsub; exact HFullMemory.
+Qed.
+
+(** *** The theorem without assumptions on the first heap words *)
+
+(** Only the heap part of the memory is needed, and all of it can be taken to
+    hold plain words. *)
+Local Lemma good_init_state_heap {B' C' : Type} (mc : machine_config a B' C') ms bytes cbspace t m dm dm1 sdm :
+  good_init_state mc ms bytes cbspace t m (dm UNION dm1) sdm ->
+  (forall ad, byte_align ad IN dm -> ad IN dm) ->
+  good_init_state mc ms bytes cbspace t
+    (fun ad => match m ad with wordLang.Word w => wordLang.Word w | _ => wordLang.Word (n2w 0) end) dm sdm.
+Proof.
+  intros (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & _ & H13 & H14 & H15 & H16 & H17 & H18) Hal.
+  repeat (split; [assumption|]). split.
+  { clear - H10. revert H10; generalize (asmSem.pc t); induction bytes as [|b bytes IH]; intros p; cbn [bytes_in_mem]; [auto|].
+    intros (A & Hn & E & R). repeat (split; [first [assumption|intros K; apply Hn; left; exact K]|]). apply IH, R. }
+  split; [intros x Hx; apply H11; left; exact Hx|].
+  repeat (split; [assumption|]). split.
+  { intros ad; destruct (H16 ad) as [w [E1 E2]]; exists w; rewrite E2; auto. }
+  split; [|exact H18].
+  intros n Hn; destruct (H17 n Hn) as [A N1]; split; [exact A|intros K; apply N1; left; exact K].
+Qed.
+
+Local Lemma byte_align_range (lo hi : word a) : good_dimindex a -> byte_aligned lo -> byte_aligned hi ->
+  forall ad, word_ls lo (byte_align ad) /\ word_lo (byte_align ad) hi -> word_ls lo ad /\ word_lo ad hi.
+Proof.
+  intros Hg H1 H2 ad [H3 H4]. unfold byte_aligned, byte_align in *.
+  apply aligned_w2n in H1; apply aligned_w2n in H2. rewrite align_w2n in H3, H4.
+  match type of H1 with _ MOD ?x = _ => set (d := x) in * end.
+  assert (Hd : 0 < d) by (apply N.neq_0_lt_0, N.pow_nonzero; discriminate).
+  pose proof (N.div_mod (w2n ad) d ltac:(lia)) as Ea. pose proof (N.mod_lt (w2n ad) d ltac:(lia)).
+  pose proof (w2n_lt ad).
+  apply WORD_LS in H3; apply WORD_LO in H4. rewrite w2n_n2w, N.mod_small in H3, H4 by nia.
+  pose proof (N.div_mod (w2n hi) d ltac:(lia)) as Eh. rewrite H2 in Eh.
+  split; [apply WORD_LS; nia|apply WORD_LO].
+  assert (w2n ad DIV d < w2n hi DIV d) by nia. nia.
+Qed.
+
+Local Lemma bitmaps_bound (bp : word a) (bm : list (wordLang.word_loc a)) n m dm : good_dimindex a ->
+  STAR (word_list bp bm) (word_list_exists (bp + bytes_in_word * n2w (LENGTH bm))%w n) (fun2set (m, dm)) ->
+  LENGTH bm + n + 1 < dimword a.
+Proof.
+  intros Hg H. rewrite STAR_COMM in H. unfold word_list_exists in H.
+  rewrite (proj1 (SEP_CLAUSES _ _ emp emp True True [])) in H. apply SEP_EXISTS_THM in H as [xs H].
+  rewrite (STAR_COMM (word_list _ xs)), <- STAR_ASSOC in H. apply cond_STAR in H as [HL H].
+  rewrite STAR_COMM, <- stack_removeProof.word_list_APPEND in H.
+  rewrite <- (stack_removeProof.STAR_emp_r' (word_list _ _)) in H.
+  apply (stack_removeProof.word_list_len_bound _ _ _ _ _ Hg) in H.
+  rewrite LENGTH_length, length_app, Nat2N.inj_add, <- !LENGTH_length, HL in H.
+  destruct Hg as [E|E]; rewrite dimword_pow, E in *; cbn in H |- *; lia.
+Qed.
+
+(** Galette-only: [pan_to_target_compile_semantics] without the assumption that
+    the first five words of the heap hold the addresses of the bitmaps and of
+    the code buffer ([pan_installed_words] instead of [pan_installed]).  A
+    compiled Pancake program does not use them, provided that the compiler is
+    configured without garbage collector; Pancake's configurations are. *)
+Theorem pan_to_target_compile_semantics_words (c : backend.config) (mc : machine_config a B C)
+    (pan_code : list (decl a)) bytes bitmaps c' stack_max (s : panSem.state a ffi_t)
+    ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0 cbspace data_sp start :
+  compile_prog_max c mc pan_code = (SOME (bytes,(bitmaps,c')),stack_max) /\
+  pancake_good_code pan_code /\
+  pan_to_wordProof.distinct_params (functions pan_code) /\
+  ALL_DISTINCT (MAP FST (functions pan_code)) /\
+  panSem.code s = FEMPTY /\ panSem.locals s = FEMPTY /\ panSem.globals s = FEMPTY /\
+  size_of_eids pan_code < dimword a /\ panSem.eshapes s = FEMPTY /\
+  backendProof.backend_config_ok (asmProps.config (target mc)) c /\ init_defs.mc_conf_ok mc /\
+  backendProof.mc_init_ok (asmProps.config (target mc)) c mc /\ ISA (asmProps.config (target mc)) <> Ag32 /\
+  word_lo (n2w 0) (get_reg (target mc) ms (len_reg mc)) /\
+  globals_size = (let dec_shs := pan_globals.dec_shapes pan_code in
+    let struct_ctxt := panSem.decs_stcnames [] pan_code in
+    SUM (MAP (size_of_sh_with_ctxt (THE struct_ctxt)) dec_shs)) /\
+  word_lo (get_reg (target mc) ms (len_reg mc)) (get_reg (target mc) ms (ptr2_reg mc)) /\
+  get_reg (target mc) ms (len_reg mc) = panSem.base_addr s /\
+  pan_to_wordProof.globals_allocatable s pan_code /\
+  heap_len = w2n (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * panSem.base_addr s)%w DIV (dimindex a DIV 8) /\
+  panSem.top_addr s = (panSem.base_addr s + bytes_in_word * n2w heap_len - n2w (globals_size * dimindex a DIV 8))%w /\
+  globals_size <= heap_len /\
+  panSem.memaddrs s = stack_removeProof.addresses (get_reg (target mc) ms (len_reg mc)) (heap_len - globals_size) /\
+  aligned (backend_common.word_shift a + 1) (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * get_reg (target mc) ms (len_reg mc))%w /\
+  adj_ptr2 = (get_reg (target mc) ms (len_reg mc) + bytes_in_word * n2w stack_remove.max_stack_alloc)%w /\
+  adj_ptr4 = (get_reg (target mc) ms (len2_reg mc) - bytes_in_word * n2w stack_remove.max_stack_alloc)%w /\
+  word_ls adj_ptr2 (get_reg (target mc) ms (ptr2_reg mc)) /\
+  word_ls (get_reg (target mc) ms (ptr2_reg mc)) adj_ptr4 /\
+  w2n (get_reg (target mc) ms (ptr2_reg mc) + word_2comp (n2w 1) * get_reg (target mc) ms (len_reg mc))%w <=
+    w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) /\
+  w2n (bytes_in_word : word a) * (2 * data_to_word.max_heap_limit a (backend.data_conf c) - 1) < dimword a /\
+  panSem.ffi s = ffi0 /\ big_endian (asmProps.config (target mc)) = panSem.be s /\
+  OPTION_ALL (fun xs => EVERY (fun x => bool_decide (exists str, x = ffi.ExtCall str)) xs) (lab_to_target.ffi_names (backend.lab_conf c)) /\
+  data_to_word.gc_kind (backend.data_conf c) = data_to_word.gc_kind_None /\
+  pan_installed_words bytes cbspace bitmaps data_sp (lab_to_target.ffi_names (backend.lab_conf c'))
+    (backendProof.heap_regs (stack_to_lab.reg_names (backend.stack_conf c))) mc
+    (lab_to_target.shmem_extra (backend.lab_conf c')) ms
+    (fun x => crep_to_loopProof.wlab_wloc (panSem.memory s x)) (panSem.memaddrs s) (panSem.sh_memaddrs s) /\
+  start = strlit "main" /\ panSem.semantics_decls s start pan_code <> Fail ->
+  machine_sem mc ffi0 ms SUBSET semanticsProps.extend_with_resource_limit'
+    (bool_decide (option_lt stack_max (SOME (FST (backendProof.read_limits (asmProps.config (target mc)) c mc ms)))))
+    (fun b => b = panSem.semantics_decls s start pan_code).
+Proof.
+ intros H.
+ repeat match type of H with _ /\ _ => let H1 := fresh "P" in destruct H as [H1 H] end.
+ match goal with Hi : pan_installed_words _ _ _ _ _ _ _ _ _ _ _ _ |- _ => rename Hi into Hinstalled end.
+ match goal with Hs : start = _ |- _ => rename Hs into Hstart end.
+ match goal with Hs : data_to_word.gc_kind _ = _ |- _ => rename Hs into Hgc end.
+ assert (Hyps : compile_hyps c mc pan_code bytes bitmaps c' stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi0)
+   by (unfold compile_hyps; repeat (split; [assumption|]); assumption).
+ assert (Hdim : good_dimindex a) by (match goal with Hm : init_defs.mc_conf_ok mc |- _ => exact (proj1 Hm) end).
+ clear - Hinstalled Hstart H Hyps Hdim Hgc.
+ unfold pan_installed_words, backendProof.heap_regs in Hinstalled; cbn beta iota zeta in Hinstalled.
+ destruct Hinstalled as (ast & mem0 & bitmap_ptr & bitmap_dm & shared_dm & Hp_mem & Hgis & Hshared & Ha2 & Ha4 & Hab & Hle24 & Hroom & Hdisjoint & Hbitmap & Hffi_names & Hmeta).
+ assert (HLen : LENGTH bitmaps + data_sp + 1 < dimword a).
+ { assert (EL : LENGTH bitmaps = LENGTH (MAP (@wordLang.Word a) bitmaps)) by (rewrite !LENGTH_length, length_map; reflexivity).
+   rewrite EL in Hbitmap |- *.
+   exact (bitmaps_bound _ _ _ _ _ Hdim Hbitmap). }
+ set (w2 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 2)) in *.
+ set (w4 := asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 4)) in *.
+ pose proof (good_init_state_heap _ _ _ _ _ _ _ _ _ Hgis) as Hgis'.
+ specialize (Hgis' (byte_align_range w2 w4 Hdim Ha2 Ha4)).
+ eapply (compile_semantics_core _ _ _ _ _ _ _ _ _ _ _ _ _ _ cbspace data_sp); [exact Hyps| |exact Hstart|exact H].
+ unfold loaded_at; cbv zeta; fold w2 w4.
+ split; [|split; [exact Hgis'|]].
+ { intros ad Had; cbv beta; rewrite (Hp_mem ad Had). destruct (panSem.memory s ad); reflexivity. }
+ do 7 (split; [assumption|]).
+ intros prog orac; right. split; [exact Hgc|]. split; [|exact HLen].
+ unfold stack_to_labProof.memory_words, init_defs.make_init; cbn beta iota zeta.
+ cbn [labSem.read_reg labSem.mem labSem.mem_domain labSem.code_buffer wordSem.position wordSem.space_left wordSem.buffer_buffer].
+ split; [intros r; eexists; reflexivity|].
+ split; [intros ad; destruct (mem0 ad); eexists; reflexivity|].
+ exists w2, (asmSem.regs ast (stack_names.find_name (stack_to_lab.reg_names (backend.stack_conf c)) 3)), w4.
+ do 8 (split; [first [reflexivity|assumption]|]).
+ assert (Hsub : (- n2w 1 * w2 + w4)%w = (w4-w2)%w) by stack_removeProof.wring.
+ rewrite (bytes_in_word_div Hdim),Hsub. apply heap_words; assumption.
+Qed.
+
 End FinalComposition.
