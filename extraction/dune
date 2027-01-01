@@ -3,10 +3,13 @@
  (extracted_modules galette_smoke galette_compiler)
  (theories Galette Stdlib))
 
-; [galette] is the compiler executable (see galette.ml); [smoke] tests
-; the word arithmetic realisations.
+; [galette] is the compiler executable (see galette.ml), which the opam package
+; installs as the command `galette`; [smoke] tests the word arithmetic
+; realisations and is not installed.
 (executables
  (names smoke galette)
+ (public_names - galette)
+ (package rocq-galette)
  (modules galette_zarith galette_parray galette_smoke smoke galette_compiler galette)
  (flags (:standard -w -a))
  (libraries zarith))

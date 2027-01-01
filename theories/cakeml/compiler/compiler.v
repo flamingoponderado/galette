@@ -185,7 +185,7 @@ Optimisations can be configured using the following advanced options.
     (date, CakeML/HOL4/PolyML versions); Galette's is its own (untagged). *)
 Definition current_build_info_str : mlstring :=
   strlit ("The CakeML compiler" ++ [NL] ++ [NL] ++ "Version details:" ++ [NL] ++
-          "Galette: the Pancake compiler extracted from Rocq (RISC-V only)" ++ [NL]).
+          "Galette: the Pancake compiler extracted from Rocq (RISC-V, ARMv8 and x86-64)" ++ [NL]).
 
 (** ** Errors *)
 

@@ -2,8 +2,8 @@
 
 Galette is a Rocq port of the formally verified
 [Pancake](https://cakeml.org) compiler (part of CakeML) and its correctness
-theorems, for the RISC-V and ARMv8 (AArch64) backends. It is derived from
-CakeML and HOL4, both under BSD-3-Clause licenses. `theories/cakeml/LICENSE`
+theorems, for the RISC-V, ARMv8 (AArch64) and x86-64 backends. It is derived
+from CakeML and HOL4, both under BSD-3-Clause licenses. `theories/cakeml/LICENSE`
 is CakeML's license and covers the ports of CakeML theories under
 `theories/cakeml`; `theories/HOL/LICENSE` is HOL4's (its `COPYRIGHT` file)
 and covers the ports of HOL4 theories under `theories/HOL`. The rest of the
@@ -34,7 +34,6 @@ Requires dune 3.24 or later and Rocq 9.3.x.
 From the repository root:
 
     opam install . --deps-only
-    opam install zarith        # for the extracted compiler
     dune build
     python3 scripts/check-hol-refs.py --kernel
 
@@ -47,8 +46,9 @@ checks, the axiom check `scripts/ci/check-axioms.sh` and the parity tests. The
 executable is not tested on macOS.
 
 Galette is a public dune/opam package named `rocq-galette`. Install it locally
-with `opam install .`; downstream dune projects can then depend on the
-`Galette` theory via `(theories Galette)` in their `rocq.theory` stanza.
+with `opam install .`. This installs the theories and the compiler, as the
+command `galette`. Downstream dune projects can then depend on the `Galette`
+theory via `(theories Galette)` in their `rocq.theory` stanza.
 
 ## Usage
 
@@ -56,7 +56,7 @@ with `opam install .`; downstream dune projects can then depend on the
 
 The compiler is extracted to OCaml and built as a standalone executable that
 takes the same arguments as CakeML's `cake` and reads the Pancake source on
-stdin:
+stdin. The opam package installs it as `galette`; in a checkout:
 
     dune build ./extraction/galette.exe
     ./_build/default/extraction/galette.exe --pancake --target=riscv < prog.pnk > prog.S
