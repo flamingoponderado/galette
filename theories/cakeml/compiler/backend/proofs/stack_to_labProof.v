@@ -70,7 +70,7 @@ From Galette.cakeml.compiler.backend Require wordLang stack_alloc stack_remove s
 From Galette.cakeml.compiler.backend.semantics Require wordSem targetSem backendProps.
 From Galette.cakeml.compiler.backend.semantics Require Import stackSem stackProps.
 From Galette.cakeml.compiler.backend.proofs Require stack_allocProof stack_removeProof
-  stack_namesProof stack_rawcallProof word_gcFunctions.
+  stack_namesProof stack_rawcallProof word_gcFunctions stack_no_bitmapsProof stack_init_wordsProof.
 From Galette.cakeml.compiler.backend.proofs Require lab_filterProof.
 Import wordLang (word_loc, Word, Loc).
 Import wordSem (buffer, buffer_flush, buffer_write, mem_load_byte_aux,
@@ -4041,6 +4041,21 @@ Definition memory_assumption (rnames : spt N) (bitmaps0 : list (word a)) (data_s
       (word_list_exists ptr2 (w2n (- n2w 1 * ptr2 + ptr4)%w DIV w2n (bytes_in_word : word a)))
       (fun2set (labSem.mem t, labSem.mem_domain t)).
 
+(** Galette-only: [memory_assumption] without the equations for the first
+    five heap words.  All registers and all memory hold plain words. *)
+Definition memory_words (rnames : spt N) (t : labSem.state a c ffi_t) : Prop :=
+  (forall r, exists w, read_reg r t = Word w) /\
+  (forall ad, exists w, labSem.mem t ad = Word w) /\
+  exists ptr2 ptr3 ptr4,
+    read_reg (stack_names.find_name rnames 2) t = Word ptr2 /\
+    read_reg (stack_names.find_name rnames 3) t = Word ptr3 /\
+    read_reg (stack_names.find_name rnames 4) t = Word ptr4 /\
+    wordSem.buffer_buffer (labSem.code_buffer t) = [] /\
+    ptr2 <=+ ptr4 /\ byte_aligned ptr2 /\ byte_aligned ptr4 /\
+    n2w 1024 * bytes_in_word <=+ ptr4 - ptr2 /\
+    word_list_exists ptr2 (w2n (- n2w 1 * ptr2 + ptr4)%w DIV w2n (bytes_in_word : word a))
+      (fun2set (labSem.mem t, labSem.mem_domain t)).
+
 Local Close Scope word_scope.
 (*! HOL "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "halt_assum_lemma" *)
 Local Theorem halt_assum_lemma : forall f jump0 off gen max_heap k l (code0 : list (N * prog a)),
@@ -4378,21 +4393,6 @@ Proof.
 Qed.
 
 
-Local Lemma initialized_alloc_bound gen mh bm dsp co jp off sp cd (s si : stackSem.state a c ffi_t) :
- stack_removeProof.make_init_opt gen mh bm dsp co jp off sp cd s = SOME si ->
- LENGTH (bitmaps si) + LENGTH (wordSem.buffer_buffer (data_buffer si)) + wordSem.space_left (data_buffer si) < dimword a - 1.
-Proof.
- unfold stack_removeProof.make_init_opt.
- destruct (evaluate _) as [[r|] st] eqn:E; [discriminate|].
- destruct (classical_dec _) as [Hprop|Hprop]; [|discriminate].
- intros Hsi. injection Hsi as <-.
- unfold stack_removeProof.init_prop in Hprop. destruct Hprop as (curr & other & bp & len & Hprop).
- cbn [stack_removeProof.init_reduce bitmaps data_buffer wordSem.buffer_buffer wordSem.space_left] in *.
- assert (Hlen : LENGTH bm + dsp + 1 < dimword a) by tauto.
- change (LENGTH bm + 0 + dsp < dimword a - 1). lia.
-Qed.
-
-
 Local Lemma good_code_entry sp (ps : list (N * prog a)) : good_code sp ps -> forall n p, In (n,p) ps ->
  n <> gc_stub_location /\ alloc_arg p.
 Proof.
@@ -4473,16 +4473,43 @@ Proof.
  - rewrite map_fst_names, map_fst_remove, map_fst_alloc. exact (proj1 Hgood).
 Qed.
 
-(** HOL rebinds this theorem after removing its proof-only [Abbrev] marker. *)
-(*! HOL "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "full_make_init_semantics" 3617 *)
-Theorem full_make_init_semantics : forall sc dc mh sp off (bm : list (word a)) cd
- (t : labSem.state a c ffi_t) save dsp co s opt,
- full_make_init sc dc mh sp off bm cd t save dsp co = (s,opt) /\
+(** Galette-only: the state from which the startup code runs, [s2] in
+    [full_make_init]. *)
+Definition start_state (stack_conf : stack_to_lab.config) (data_conf : data_to_word.config)
+    (max_heap sp : N) (offset : word a * word a) (code0 : list (N * prog a)) (s4 : labSem.state a c ffi_t)
+    (save_regs : N -> Prop) (coracle : N -> c * (list (N * prog a) * list (word a))) : stackSem.state a c ffi_t :=
+  let ggc := is_gen_gc (data_to_word.gc_kind data_conf) in
+  let jump0 := stack_to_lab.jump stack_conf in
+  let code1 : list (N * prog a) := stack_alloc.compile data_conf (stack_rawcall.compile code0) in
+  let code2 : list (N * prog a) := stack_remove.compile jump0 offset ggc max_heap sp bvl_to_bvi.InitGlobals_location code1 in
+  let code3 : spt (prog a) := fromAList (stack_names.compile (reg_names stack_conf) code2) in
+  let coracle1 : N -> c * (list (N * prog a) * list (word a)) := (I ## (MAP stack_alloc.prog_comp ## I)) ∘ coracle in
+  let coracle2 : N -> c * (list (N * prog a) * list (word a)) := (I ## (MAP (stack_remove.prog_comp jump0 offset sp) ## I)) ∘ coracle1 in
+  let coracle3 : N -> c * (list (N * prog a) * list (word a)) := (I ## (stack_names.compile (reg_names stack_conf) ## I)) ∘ coracle2 in
+  stack_namesProof.make_init (reg_names stack_conf) (fromAList code2) coracle2
+    (make_init code3 coracle3 (MAP (stack_names.find_name (reg_names stack_conf)) [2;3;4]) save_regs s4).
+
+(** Galette-only: [s1] is the state after the startup code. *)
+Definition start_result (stack_conf : stack_to_lab.config) (data_conf : data_to_word.config)
+    (max_heap sp : N) (offset : word a * word a) (bitmaps0 : list (word a)) (code0 : list (N * prog a))
+    (s4 : labSem.state a c ffi_t) (save_regs : N -> Prop) (data_sp : N)
+    (coracle : N -> c * (list (N * prog a) * list (word a))) (s1 : stackSem.state a c ffi_t) : Prop :=
+  stack_init_wordsProof.init_result (is_gen_gc (data_to_word.gc_kind data_conf)) max_heap bitmaps0 data_sp
+    ((I ## (MAP stack_alloc.prog_comp ## I)) ∘ coracle) (stack_to_lab.jump stack_conf) offset sp
+    bvl_to_bvi.InitGlobals_location
+    (fromAList (stack_alloc.compile data_conf (stack_rawcall.compile code0)))
+    (start_state stack_conf data_conf max_heap sp offset code0 s4 save_regs coracle) s1.
+
+(** Galette-only: the assumptions of [full_make_init_semantics] other than the
+    one about the memory. *)
+Definition lab_init_ok (sc : stack_to_lab.config) (dc : data_to_word.config) (mh sp : N) (off : word a * word a)
+    (cd : list (N * prog a)) (t : labSem.state a c ffi_t) (save : N -> Prop)
+    (co : N -> c * (list (N * prog a) * list (word a))) : Prop :=
  good_dimindex a /\
  labSem.code t = stack_to_lab.compile sc dc mh sp off cd /\
  labSem.compile_oracle t = (fun n => let '(cfg,(ps,_)) := co n in
    (cfg, compile_no_stubs (reg_names sc) (stack_to_lab.jump sc) off sp ps)) /\
- ~ failed t /\ memory_assumption (reg_names sc) bm dsp t /\
+ ~ failed t /\
  stack_remove.max_stack_alloc <= mh /\ ~ (link_reg t IN save) /\ pc t = 0 /\
  (forall k i n, k IN save -> io_regs t n i k = NONE) /\
  (forall k n, k IN save -> cc_regs t n k = NONE) /\
@@ -4495,12 +4522,19 @@ Theorem full_make_init_semantics : forall sc dc mh sp off (bm : list (word a)) c
  stack_names.find_name (reg_names sc) 2 = len_reg t /\
  stack_names.find_name (reg_names sc) 1 = ptr_reg t /\
  stack_names.find_name (reg_names sc) 0 = link_reg t /\
- BIJ (stack_names.find_name (reg_names sc)) UNIV UNIV ->
- opt <> NONE /\ (semantics bvl_to_bvi.InitGlobals_location s <> Fail ->
-    labSem.semantics t = semantics bvl_to_bvi.InitGlobals_location s).
+ BIJ (stack_names.find_name (reg_names sc)) UNIV UNIV.
+
+(** Galette-only: from the result of the startup code to the semantics. *)
+Theorem start_result_semantics : forall sc dc mh sp off (bm : list (word a)) cd
+ (t : labSem.state a c ffi_t) save dsp co s1,
+ lab_init_ok sc dc mh sp off cd t save co -> start_result sc dc mh sp off bm cd t save dsp co s1 ->
+ semantics bvl_to_bvi.InitGlobals_location (stack_allocProof.make_init dc (fromAList cd) co s1) <> Fail ->
+ labSem.semantics t =
+   semantics bvl_to_bvi.InitGlobals_location (stack_allocProof.make_init dc (fromAList cd) co s1).
 Proof.
- intros sc dc mh sp off bm cd t save dsp co s opt
-  (E & Hg & Hcode & Hor & Hfail & Hmem & Hmh & Hlink & Hpc & Hio & Hcc & Hmd & Hsmd & Hgood & Horgood & Hsp & Hsave & R4 & R3 & R2 & R1 & R0 & HB).
+ intros sc dc mh sp off bm cd t save dsp co si
+  (Hg & Hcode & Hor & Hfail & Hmh & Hlink & Hpc & Hio & Hcc & Hmd & Hsmd & Hgood & Horgood & Hsp & Hsave & R4 & R3 & R2 & R1 & R0 & HB)
+  HR HF.
  set (ggc := is_gen_gc (data_to_word.gc_kind dc)).
  set (jp := stack_to_lab.jump sc).
  set (f := reg_names sc).
@@ -4512,19 +4546,11 @@ Proof.
  set (co3 := (I ## (stack_names.compile f ## I)) ∘ co2).
  set (s3 := make_init cd3 co3 (MAP (stack_names.find_name f) [2;3;4]) save t).
  set (s2 := stack_namesProof.make_init f (fromAList cd2) co2 s3).
- set (s1 := stack_removeProof.make_init_any ggc mh bm dsp co1 jp off sp (fromAList cd1) s2).
- change ((stack_allocProof.make_init dc (fromAList cd) co s1,
-   stack_removeProof.make_init_opt ggc mh bm dsp co1 jp off sp (fromAList cd1) s2) = (s,opt)) in E.
- injection E as Es Eopt. subst s opt.
- assert (HD : stack_removeProof.discharge_these jp off ggc mh sp bvl_to_bvi.InitGlobals_location co1 cd1 s2).
- { apply initialization_discharge; assumption. }
- assert (HP : stack_removeProof.propagate_these s2 bm dsp).
- { apply memory_assumption_propagates; assumption. }
- destruct (stack_removeProof.make_init_semantics jp off ggc mh sp bvl_to_bvi.InitGlobals_location co1 cd1 s2 bm dsp (conj HD HP)) as (si & Hsi & Hsem).
- assert (Es1 : s1 = si).
- { unfold s1, stack_removeProof.make_init_any. rewrite Hsi. reflexivity. }
- split; [change (stack_removeProof.make_init_opt ggc mh bm dsp co1 jp off sp (fromAList cd1) s2 <> NONE); rewrite Hsi; discriminate|].
- rewrite Es1. intros HF.
+ change (stack_init_wordsProof.init_result ggc mh bm dsp co1 jp off sp bvl_to_bvi.InitGlobals_location
+   (fromAList cd1) s2 si) in HR.
+ pose proof (stack_init_wordsProof.init_result_fields _ _ _ _ _ _ _ _ _ _ _ _ HR)
+   as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & _ & _ & F11 & F12).
+ pose proof (proj2 (proj2 HR)) as Hsem.
  assert (Hraw : semantics bvl_to_bvi.InitGlobals_location
    (stack_allocProof.make_init dc (fromAList (stack_rawcall.compile cd)) co si) =
    semantics bvl_to_bvi.InitGlobals_location (stack_allocProof.make_init dc (fromAList cd) co si)).
@@ -4538,13 +4564,9 @@ Proof.
    split; [apply good_code_rawcall_entry with sp; exact Hgood|]. split.
    - intros n k p Hmp. apply (good_code_entry sp (FST (SND (co n))) (Horgood n)).
      unfold is_true in Hmp; rewrite MEM_In in Hmp; exact Hmp.
-   - split; [rewrite <- Es1; apply stack_removeProof.make_init_any_use_stack|].
-     split; [rewrite <- Es1; apply stack_removeProof.make_init_any_use_store|].
-     split; [rewrite <- Es1; apply stack_removeProof.make_init_any_use_alloc|].
-     split; [rewrite <- Es1; apply stack_removeProof.make_init_any_code|].
-     split; [rewrite <- Es1; apply stack_removeProof.make_init_any_compile_oracle|].
-     split; [eapply initialized_alloc_bound; exact Hsi|].
-     split; [rewrite <- Es1; apply stack_removeProof.make_init_any_stack_limit|].
+   - split; [exact F1|]. split; [exact F2|]. split; [exact F3|]. split; [exact F4|]. split; [exact F5|].
+     split; [rewrite F6, F7, F8; change (LENGTH (@nil (word a))) with 0; lia|].
+     split; [exact F11|].
      split; [rewrite stack_rawcallProof.MAP_FST_compile; exact (proj1 Hgood)|].
      rewrite Hraw. exact HF. }
  assert (HNF : semantics bvl_to_bvi.InitGlobals_location si <> Fail) by (rewrite HA, Hraw; exact HF).
@@ -4599,6 +4621,106 @@ Proof.
    + rewrite Hct, Hpc. unfold cd2, stack_remove.compile, stack_remove.init_stubs, stack_names.compile.
      cbn [MAP stack_names.prog_comp APPEND]. rewrite prog_to_section_eq at 1. rewrite ltp_cons. reflexivity.
    + rewrite Hnames, Hsem; exact HNF.
+Qed.
+
+Local Lemma start_discharge sc dc mh sp off cd (t : labSem.state a c ffi_t) save co :
+ lab_init_ok sc dc mh sp off cd t save co ->
+ stack_removeProof.discharge_these (stack_to_lab.jump sc) off (is_gen_gc (data_to_word.gc_kind dc)) mh sp
+   bvl_to_bvi.InitGlobals_location ((I ## (MAP stack_alloc.prog_comp ## I)) ∘ co)
+   (stack_alloc.compile dc (stack_rawcall.compile cd)) (start_state sc dc mh sp off cd t save co).
+Proof.
+ intros (_ & _ & _ & _ & Hmh & _ & _ & _ & _ & _ & _ & Hgood & Horgood & Hsp & Hsave & _ & _ & _ & _ & _ & HB).
+ apply initialization_discharge; assumption.
+Qed.
+
+(** Galette-only: the startup code when the heap starts with the right
+    addresses. *)
+Theorem start_result_memory_assumption : forall sc dc mh sp off (bm : list (word a)) cd
+ (t : labSem.state a c ffi_t) save dsp co,
+ lab_init_ok sc dc mh sp off cd t save co -> memory_assumption (reg_names sc) bm dsp t ->
+ exists s1, full_make_init sc dc mh sp off bm cd t save dsp co =
+   (stack_allocProof.make_init dc (fromAList cd) co s1, SOME s1) /\
+   start_result sc dc mh sp off bm cd t save dsp co s1.
+Proof.
+ intros sc dc mh sp off bm cd t save dsp co Hok Hmem.
+ pose proof (start_discharge _ _ _ _ _ _ _ _ _ Hok) as HD.
+ destruct Hok as (Hg & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HB).
+ destruct (stack_init_wordsProof.make_init_result _ _ _ _ _ _ _ _ _ bm dsp HD
+   (memory_assumption_propagates _ _ _ _ _ _ _ _ _ HB Hg Hmem)) as (s1 & E & HR).
+ exists s1. split; [|exact HR].
+ unfold start_state in E; cbv zeta in E.
+ unfold full_make_init, stack_removeProof.make_init_any; cbv zeta; rewrite E; reflexivity.
+Qed.
+
+Local Lemma memory_words_propagates f cd co cd3 co3 save (s : labSem.state a c ffi_t) :
+ BIJ (stack_names.find_name f) UNIV UNIV -> good_dimindex a -> memory_words f s ->
+ stack_init_wordsProof.propagate_words (stack_namesProof.make_init f cd co
+   (make_init cd3 co3 (MAP (stack_names.find_name f) [2;3;4]) save s)).
+Proof.
+ intros HB Hg (Hrw & Hmw & p2 & p3 & p4 & R2 & R3 & R4 & Hcb & Hle & Ha2 & Ha4 & Hlen & Hmem).
+ split; [exact Hg|]. split; [|split; [exact Hmw|]].
+ - intros r x H. unfold stack_namesProof.make_init in H.
+   cbn [stackSem.set_ffi_save_regs stackSem.set_compile_oracle
+     stackSem.set_compile stackSem.set_regs stackSem.set_code stackSem.regs make_init] in H.
+   rewrite <- (LINV_DEF (stack_names.find_name f) UNIV UNIV (proj1 HB) r Logic.I) in H at 1.
+   rewrite FLOOKUP_MAP_KEYS_MAPPED in H by exact (proj1 (BIJ_LINV_BIJ _ _ _ HB)).
+   rewrite <- (FLOOKUP_regs _ _ _ tt s H). apply Hrw.
+ - exists p2, p3, p4.
+   split; [rewrite initial_renamed_regs by (assumption || simpl; tauto); rewrite R2; reflexivity|].
+   split; [rewrite initial_renamed_regs by (assumption || simpl; tauto); rewrite R3; reflexivity|].
+   split; [rewrite initial_renamed_regs by (assumption || simpl; tauto); rewrite R4; reflexivity|].
+   repeat split; assumption.
+Qed.
+
+(** Galette-only: the startup code for arbitrary first heap words, for a
+    program that does not use the bitmaps and the code and data buffers. *)
+Theorem start_result_memory_words : forall stub sc dc mh sp off (bm : list (word a)) cd
+ (t : labSem.state a c ffi_t) save dsp co,
+ lab_init_ok sc dc mh sp off cd t save co -> memory_words (reg_names sc) t ->
+ LENGTH bm + dsp + 1 < dimword a ->
+ stack_no_bitmapsProof.no_bitmaps_code stub (fromAList (stack_alloc.compile dc (stack_rawcall.compile cd))) ->
+ bvl_to_bvi.InitGlobals_location <> stub -> stub <> 1 ->
+ exists s1, start_result sc dc mh sp off bm cd t save dsp co s1.
+Proof.
+ intros stub sc dc mh sp off bm cd t save dsp co Hok Hmem Hb Hnb Hst Hs1.
+ pose proof (start_discharge _ _ _ _ _ _ _ _ _ Hok) as HD.
+ destruct Hok as (Hg & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HB).
+ apply (stack_init_wordsProof.make_init_result_words stub); try assumption.
+ apply memory_words_propagates; assumption.
+Qed.
+
+(** HOL rebinds this theorem after removing its proof-only [Abbrev] marker. *)
+(*! HOL "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "full_make_init_semantics" 3617 *)
+Theorem full_make_init_semantics : forall sc dc mh sp off (bm : list (word a)) cd
+ (t : labSem.state a c ffi_t) save dsp co s opt,
+ full_make_init sc dc mh sp off bm cd t save dsp co = (s,opt) /\
+ good_dimindex a /\
+ labSem.code t = stack_to_lab.compile sc dc mh sp off cd /\
+ labSem.compile_oracle t = (fun n => let '(cfg,(ps,_)) := co n in
+   (cfg, compile_no_stubs (reg_names sc) (stack_to_lab.jump sc) off sp ps)) /\
+ ~ failed t /\ memory_assumption (reg_names sc) bm dsp t /\
+ stack_remove.max_stack_alloc <= mh /\ ~ (link_reg t IN save) /\ pc t = 0 /\
+ (forall k i n, k IN save -> io_regs t n i k = NONE) /\
+ (forall k n, k IN save -> cc_regs t n k = NONE) /\
+ (forall x, x IN mem_domain t -> w2n x MOD (dimindex a DIV 8) = 0) /\
+ (forall x, x IN shared_mem_domain t -> w2n x MOD (dimindex a DIV 8) = 0) /\
+ good_code sp cd /\ (forall n, good_code sp (FST (SND (co n)))) /\ 10 <= sp /\
+ EVERY (fun r => bool_decide (stack_names.find_name (reg_names sc) (r+sp-2) IN save)) [2;3;4] /\
+ stack_names.find_name (reg_names sc) 4 = len2_reg t /\
+ stack_names.find_name (reg_names sc) 3 = ptr2_reg t /\
+ stack_names.find_name (reg_names sc) 2 = len_reg t /\
+ stack_names.find_name (reg_names sc) 1 = ptr_reg t /\
+ stack_names.find_name (reg_names sc) 0 = link_reg t /\
+ BIJ (stack_names.find_name (reg_names sc)) UNIV UNIV ->
+ opt <> NONE /\ (semantics bvl_to_bvi.InitGlobals_location s <> Fail ->
+    labSem.semantics t = semantics bvl_to_bvi.InitGlobals_location s).
+Proof.
+ intros sc dc mh sp off bm cd t save dsp co s opt
+  (E & Hg & Hcode & Hor & Hfail & Hmem & Hrest).
+ assert (Hok : lab_init_ok sc dc mh sp off cd t save co) by (repeat (split; [assumption|]); exact Hrest).
+ destruct (start_result_memory_assumption _ _ _ _ _ bm _ _ _ dsp _ Hok Hmem) as (s1 & E1 & HR).
+ rewrite E1 in E; injection E as <- <-.
+ split; [discriminate|]. exact (start_result_semantics _ _ _ _ _ _ _ _ _ _ _ _ Hok HR).
 Qed.
 Local Lemma alloc_init_has_fp_ops : forall dc b1 b2 (cd : spt (prog a)) co (s : stackSem.state a c ffi_t),
  stack_allocProof.make_init {| data_to_word.tag_bits := data_to_word.tag_bits dc;
@@ -6619,6 +6741,29 @@ Proof.
  pose proof (f_equal fst HI) as HF; cbn [fst] in HF; rewrite <- HF.
  unfold stack_removeProof.make_init_any; rewrite ET.
  eapply init_state_opt; eassumption.
+Qed.
+
+(** Galette-only: [IMP_init_state_ok] from [start_result]. *)
+Theorem start_result_init_state_ok : forall (ac : asm_config a) kkk (bitmaps : list (word a)) t
+ word_oracle stack_oracle scc dc max_heap stk stoff p6 (lab_st : labSem.state a c ffi_t) save_regs data_sp s1,
+ 4 < kkk -> bitmaps = n2w 4 :: t -> good_dimindex a ->
+ (forall n, let '((bm0,cfg),progs) := word_oracle n in
+  EVERY (fun y => post_alloc_conventions kkk (SND (SND y))) progs /\
+  EVERY (fun y => flat_exp_conventions (SND (SND y))) progs /\
+  EVERY (fun y => negb (wordLang.raise_stub_location =? FST y)) progs /\
+  EVERY (fun y => negb (wordLang.store_consts_stub_location =? FST y)) progs /\
+  (n = 0 -> bm0 = LENGTH bitmaps)) ->
+ stack_oracle = (fun n => let '((bm0,cfg),progs) := word_oracle n in
+  let '(progs,(fs,bm)) := word_to_stack.compile_word_to_stack ac false kkk progs (Nil,bm0) in
+  (cfg,(progs,append (FST bm)))) ->
+ start_result scc dc max_heap stk stoff bitmaps p6 lab_st save_regs data_sp stack_oracle s1 ->
+ comp_semantics.init_state_ok ac kkk (stack_allocProof.make_init dc (fromAList p6) stack_oracle s1) word_oracle.
+Proof.
+ intros ac k bm tl wo so sc dc mh stk off p6 lab_st sr dsp s1 HK Hbm Hdim HO HS HR.
+ pose proof (stack_init_wordsProof.init_result_fields _ _ _ _ _ _ _ _ _ _ _ _ HR)
+   as (_ & _ & _ & _ & _ & F6 & _ & F8 & _).
+ eapply init_state_from_prop; [exact HK|exact Hdim|exact (proj1 (proj2 HR))|rewrite F6; exact Hbm|exact F8| |exact HS].
+ rewrite F6; exact HO.
 Qed.
 
 End InitDependencies.

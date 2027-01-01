@@ -4432,6 +4432,68 @@ Definition propagate_these (s : state a c ffi_t) (bitmaps0 : list (word a)) (dat
          (word_list_exists ptr2 (w2n (- n2w 1 * ptr2 + ptr4) DIV w2n (bytes_in_word : word a)))
       (fun2set (stackSem.memory s, mdomain s)).
 
+(** Galette-only: [init_prop] with the values of the store slots for the
+    bitmaps and the buffers given as parameters. *)
+Definition init_prop_words (gen_gc : bool) (max_heap data_sp : N) (stack_heap_lim : N * N)
+    (b0 b1 b2 b3 b4 : word a) (s : state a c ffi_t) : Prop :=
+  exists curr other len,
+    FLOOKUP (store s) CurrHeap = SOME (Word curr) /\
+    FLOOKUP (store s) NextFree = SOME (Word curr) /\
+    FLOOKUP (store s) TriggerGC = SOME (Word (if gen_gc then curr else other)) /\
+    FLOOKUP (store s) EndOfHeap = SOME (Word other) /\
+    FLOOKUP (store s) OtherHeap = SOME (Word other) /\
+    FLOOKUP (store s) BitmapBase = SOME (Word b0) /\
+    FLOOKUP (store s) HeapLength = SOME (Word (n2w len * bytes_in_word)) /\
+    FLOOKUP (store s) ProgStart = SOME (Word (n2w 0)) /\
+    FLOOKUP (store s) AllocSize = SOME (Word (n2w 0)) /\
+    FLOOKUP (store s) Globals = SOME (Word (n2w 0)) /\
+    FLOOKUP (store s) GlobReal = SOME (Word curr) /\
+    FLOOKUP (store s) Handler = SOME (Word (n2w 0)) /\
+    FLOOKUP (store s) GenStart = SOME (Word (n2w 0)) /\
+    FLOOKUP (store s) CodeBuffer = SOME (Word b3) /\
+    FLOOKUP (store s) CodeBufferEnd = SOME (Word b4) /\
+    FLOOKUP (store s) BitmapBuffer = SOME (Word b1) /\
+    FLOOKUP (store s) BitmapBufferEnd = SOME (Word b2) /\
+    stack_heap_limit_ok s stack_heap_lim /\
+    wordSem.buffer_buffer (code_buffer s) = [] /\ wordSem.buffer_buffer (data_buffer s) = [] /\
+    use_stack s /\ use_store s /\
+    FLOOKUP (regs s) 0 = SOME (Loc 1 0) /\
+    (LENGTH (bitmaps s) + data_sp + 1 < dimword a)%N /\
+    (LENGTH (stack s) < dimword a)%N /\
+    other = curr + bytes_in_word * n2w len /\
+    byte_aligned curr /\
+    LAST (stack s) = Word (n2w 0) /\
+    LENGTH (stack s) = SUC (stack_space s) /\
+    (LENGTH (stack s) * (dimindex a DIV 8) < dimword a)%N /\
+    (len + len <= max_heap)%N /\
+    STAR (word_list_exists curr len) (word_list_exists other len) (fun2set (stackSem.memory s, mdomain s)).
+
+(** Galette-only: [init_code_pre] for a heap that starts with the five words
+    [w0] ... [w4].  The bitmaps are at [bitmap_ptr]; the first word has to
+    agree with it only after the shift that the startup code does. *)
+Definition init_code_words_pre (k : N) (bitmaps0 : list (word a)) (data_sp : N)
+    (bitmap_ptr w0 w1 w2 w3 w4 : word a) (s : state a c ffi_t) : Prop :=
+  exists ptr2 ptr3 ptr4,
+    good_dimindex a /\ (8 <= k)%N /\ 1 IN domain (code s) /\
+    (k INSERT ((k + 1)%N INSERT ((k + 2)%N INSERT EMPTY))) SUBSET ffi_save_regs s /\
+    ~ use_stack s /\ ~ use_store s /\ ~ use_alloc s /\
+    FLOOKUP (regs s) 2 = SOME (Word ptr2) /\
+    FLOOKUP (regs s) 3 = SOME (Word ptr3) /\
+    FLOOKUP (regs s) 4 = SOME (Word ptr4) /\
+    stackSem.memory s ptr2 = Word w0 /\
+    stackSem.memory s (ptr2 + bytes_in_word) = Word w1 /\
+    stackSem.memory s (ptr2 + n2w 2 * bytes_in_word) = Word w2 /\
+    stackSem.memory s (ptr2 + n2w 3 * bytes_in_word) = Word w3 /\
+    stackSem.memory s (ptr2 + n2w 4 * bytes_in_word) = Word w4 /\
+    w0 >>> word_shift a = bitmap_ptr >>> word_shift a /\
+    ptr2 <=+ ptr4 /\ n2w 1024 * bytes_in_word <=+ ptr4 - ptr2 /\
+    byte_aligned ptr2 /\ byte_aligned ptr4 /\ byte_aligned bitmap_ptr /\
+    wordSem.buffer_buffer (code_buffer s) = [] /\
+    STAR (STAR (word_list bitmap_ptr (MAP Word bitmaps0))
+               (word_list_exists (bitmap_ptr + bytes_in_word * n2w (LENGTH bitmaps0)) data_sp))
+         (word_list_exists ptr2 (w2n (ptr4 - ptr2) DIV w2n (bytes_in_word : word a)))
+      (fun2set (stackSem.memory s, mdomain s)).
+
 End InitDefs.
 
 
@@ -5784,9 +5846,11 @@ Section InitCodeMain.
 Context {a : N} {c ffi_t : Type}.
 Local Open Scope word_scope.
 
-(*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_code_thm" *)
-Theorem init_code_thm : forall gen_gc max_heap k bitmaps0 data_sp (s : state a c ffi_t) jump off code0 coracle,
-  init_code_pre k bitmaps0 data_sp s /\ code_rel jump off k code0 (code s) /\
+(** Galette-only: [init_code_thm] for any first five heap words.  The startup
+    code copies them to the store, where only the slots for the bitmaps and
+    the buffers depend on them. *)
+Theorem init_code_words_thm : forall gen_gc max_heap k bitmaps0 data_sp bmp w0 w1 w2 w3 w4 (s : state a c ffi_t) jump off code0 coracle,
+  init_code_words_pre k bitmaps0 data_sp bmp w0 w1 w2 w3 w4 s /\ code_rel jump off k code0 (code s) /\
   compile_oracle s = (I ## (MAP (stack_remove.prog_comp jump off k) ## I)) ∘ coracle /\
   (forall n i p, MEM (i, p) (FST (SND (coracle n))) -> reg_bound p k /\ (stack_num_stubs <= i + 1)%N) /\
   lookup stack_remove.stack_err_lab (code s) = SOME (stack_remove.halt_inst (n2w 2)) /\
@@ -5809,17 +5873,20 @@ Theorem init_code_thm : forall gen_gc max_heap k bitmaps0 data_sp (s : state a c
          FLOOKUP (regs s) 3 = SOME (Word w3)) /\
       state_rel jump off k (init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t) t /\
       ffi t = ffi s /\
-      init_prop gen_gc max_heap data_sp (get_stack_heap_limit max_heap (read_pointers s))
+      init_prop_words gen_gc max_heap data_sp (get_stack_heap_limit max_heap (read_pointers s))
+        (w0 >>> word_shift a) w1 w2 w3 w4
         (init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t) /\
       mdomain s = mdomain t /\
       sh_mdomain s = sh_mdomain t /\
       (let t0 := init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t in
-       fun2set (stackSem.memory s, mdomain t0) = fun2set (stackSem.memory t, mdomain t0))
+       fun2set (stackSem.memory s, mdomain t0) = fun2set (stackSem.memory t, mdomain t0) /\
+       code_buffer t0 = code_buffer s /\
+       data_buffer t0 = wordSem.mk_buffer (bmp + bytes_in_word * n2w (LENGTH bitmaps0)) [] data_sp)
   end.
 Proof.
-  intros gen_gc max_heap k bitmaps0 data_sp s jump off code0 coracle (Hpre & Hcr & Hco & Horc & Herr & Hmh).
-  destruct Hpre as (ptr2 & ptr3 & ptr4 & bmp & Hg & Hk8 & H1c & Hfsr & Hus & Hust & Hua & R2 & R3 & R4 &
-                    M0 & M1 & M2 & M3 & M4 & Hle & HL & Ha2 & Ha4 & Hab & Hcbb & Hmem).
+  intros gen_gc max_heap k bitmaps0 data_sp bmp w0 w1 w2 w3 w4 s jump off code0 coracle (Hpre & Hcr & Hco & Horc & Herr & Hmh).
+  destruct Hpre as (ptr2 & ptr3 & ptr4 & Hg & Hk8 & H1c & Hfsr & Hus & Hust & Hua & R2 & R3 & R4 &
+                    M0 & M1 & M2 & M3 & M4 & Hw0 & Hle & HL & Ha2 & Ha4 & Hab & Hcbb & Hmem).
   pose proof (init_arith ptr2 ptr3 ptr4 max_heap Hg Ha2 Ha4 Hle HL Hmh) as Harith. cbv zeta in Harith.
   destruct Harith as (hl & rest & _ & _ & _ & Hsz & Hrest & Hhl & Hmh2 & Eg).
   destruct (good_dimindex_d Hg) as [Hbwd Hd0].
@@ -5882,9 +5949,10 @@ Proof.
   replace (ptr2 + n2w 3 * bytes_in_word) with (ptr2 + bytes_in_word + bytes_in_word + bytes_in_word) in M3 by wring.
   replace (ptr2 + n2w 4 * bytes_in_word) with (ptr2 + bytes_in_word + bytes_in_word + bytes_in_word + bytes_in_word)
     in M4 by wring.
-  destruct (init_code_prefix k s max_heap gen_gc ptr2 ptr3 ptr4 bmp _ _ _ _ Hg Hk8 R2 R3 R4 M0 D0 M1 D1 M2 D2 M3 D3 M4 D4
+  destruct (init_code_prefix k s max_heap gen_gc ptr2 ptr3 ptr4 w0 _ _ _ _ Hg Hk8 R2 R3 R4 M0 D0 M1 D1 M2 D2 M3 D3 M4 D4
               Ha2 Ha4 Hle HL Hmh)
     as (hl' & rest' & RD & Eev & F1 & F2 & F3 & F4 & F5 & F6 & F7 & Fk & Fk1 & Fk2 & _ & _ & _ & _ & Eg' & Hrange).
+  rewrite Hw0 in F3 |- *.
   rewrite Eg in Eg'. injection Eg' as E1 E2. subst rest' hl'.
   rewrite <- Ed in Fk1, Hrange, F2, F5. rewrite <- ES0 in Fk1, Hrange.
   assert (Hfd : forall i, (1 <= i <= 7)%N \/ i = (k + 2)%N -> i IN FDOM (regs (set_regs RD s))).
@@ -6010,17 +6078,17 @@ rewrite regs_set_regs, mdomain_set_regs in Hm1.
     rewrite Emem, ERM, Ewst, EWL.
     revert Hm1. match goal with |- ?A _ -> ?B _ => replace B with A by star_ac end. auto. }
   split; [reflexivity|].
-  assert (G1 : FLOOKUP RF 1 = SOME (Word (wordSem.position (code_buffer s) + n2w (wordSem.space_left (code_buffer s)))))
+  assert (G1 : FLOOKUP RF 1 = SOME (Word w4))
     by (rewrite Hne by lia; exact F1).
   assert (G2 : FLOOKUP RF 2 = SOME (Word (ptr2 + n2w (hl * d)))) by (rewrite Hne by lia; exact F2).
-  assert (G4 : FLOOKUP RF 4 = SOME (Word (bmp + bytes_in_word * n2w (LENGTH bitmaps0)))) by (rewrite Hne by lia; exact F4).
+  assert (G4 : FLOOKUP RF 4 = SOME (Word w1)) by (rewrite Hne by lia; exact F4).
   assert (G5 : FLOOKUP RF 5 = SOME (Word (n2w (hl * d)))) by (rewrite Hne by lia; exact F5).
-  assert (G6 : FLOOKUP RF 6 = SOME (Word (bmp + bytes_in_word * n2w (LENGTH bitmaps0) + bytes_in_word * n2w data_sp)))
+  assert (G6 : FLOOKUP RF 6 = SOME (Word w2))
     by (rewrite Hne by lia; exact F6).
-  assert (G7 : FLOOKUP RF 7 = SOME (Word (wordSem.position (code_buffer s)))) by (rewrite Hne by lia; exact F7).
+  assert (G7 : FLOOKUP RF 7 = SOME (Word w3)) by (rewrite Hne by lia; exact F7).
   split.
-  { unfold init_prop.
-    exists ptr2, (ptr2 + n2w (hl * d)), (bmp >>> word_shift a), hl.
+  { unfold init_prop_words.
+    exists ptr2, (ptr2 + n2w (hl * d)), hl.
     cbn [store regs stack stack_space bitmaps data_buffer code_buffer use_stack use_store stackSem.memory mdomain
          wordSem.position wordSem.space_left wordSem.buffer_buffer].
     split; [st_look HST CurrHeap (@inr (word a) N (k + 2)%N) Gk2; reflexivity|].
@@ -6072,12 +6140,64 @@ rewrite regs_set_regs, mdomain_set_regs in Hm1.
     rewrite <- word_list_exists_ADD. replace (hl + hl)%N with (2 * hl)%N by lia.
     apply word_list_exists_addresses. split; [rewrite <- Ed; lia|exact Hg]. }
   split; [reflexivity|]. split; [reflexivity|].
-  cbv zeta. cbn [mdomain stackSem.memory set_regs set_memory].
+  cbv zeta. cbn [mdomain stackSem.memory set_regs set_memory code_buffer data_buffer].
+  split; [|split; reflexivity].
   assert (Emems : memory (stackSem.memory s) (addresses ptr2 (2 * hl)) = word_list ptr2 heap).
   { rewrite <- Hlh. apply (word_list_in_memory' _ _ _ _ _ Hmhp Hg). rewrite Hlh, Hbwd. lia. }
   rewrite <- Emem in Emems. unfold memory in Emems.
   apply (f_equal (fun P => P (fun2set (stackSem.memory s, addresses ptr2 (2 * hl))))) in Emems.
   cbv beta in Emems. rewrite <- Emems. reflexivity.
+Qed.
+
+(*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_code_thm" *)
+Theorem init_code_thm : forall gen_gc max_heap k bitmaps0 data_sp (s : state a c ffi_t) jump off code0 coracle,
+  init_code_pre k bitmaps0 data_sp s /\ code_rel jump off k code0 (code s) /\
+  compile_oracle s = (I ## (MAP (stack_remove.prog_comp jump off k) ## I)) ∘ coracle /\
+  (forall n i p, MEM (i, p) (FST (SND (coracle n))) -> reg_bound p k /\ (stack_num_stubs <= i + 1)%N) /\
+  lookup stack_remove.stack_err_lab (code s) = SOME (stack_remove.halt_inst (n2w 2)) /\
+  (stack_remove.max_stack_alloc <= max_heap)%N ->
+  match evaluate (stack_remove.init_code gen_gc max_heap k, s) with
+  | (SOME res, t) => False
+  | (NONE, t) =>
+      (exists w2 w3 w4 : word a,
+         FLOOKUP (regs s) 2 = SOME (Word w2) /\ byte_aligned w2 /\
+         FLOOKUP (regs t) (k + 2)%N = SOME (Word w2) /\
+         FLOOKUP (regs s) 4 = SOME (Word w4) /\ byte_aligned w4 /\ w2 <+ w4 /\
+         FLOOKUP (regs t) k = SOME (Word (w4 - bytes_in_word)) /\
+         (w2 + n2w stack_remove.max_stack_alloc * bytes_in_word <=+ w3 /\
+          w3 <=+ w4 - n2w stack_remove.max_stack_alloc * bytes_in_word /\
+          (w2n (- n2w 1 * w2 + w3) <= max_heap * w2n (bytes_in_word : word a))%N /\
+          (w2n (bytes_in_word : word a) * max_heap < dimword a)%N ->
+          FLOOKUP (regs t) (k + 1)%N =
+            SOME (Word (((w3 + - n2w 1 * w2) >>> (word_shift a + 1) << (word_shift a + 1)) + w2 +
+                        bytes_in_word * n2w (LENGTH stack_remove.store_list)))) /\
+         FLOOKUP (regs s) 3 = SOME (Word w3)) /\
+      state_rel jump off k (init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t) t /\
+      ffi t = ffi s /\
+      init_prop gen_gc max_heap data_sp (get_stack_heap_limit max_heap (read_pointers s))
+        (init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t) /\
+      mdomain s = mdomain t /\
+      sh_mdomain s = sh_mdomain t /\
+      (let t0 := init_reduce gen_gc jump off k code0 bitmaps0 data_sp coracle t in
+       fun2set (stackSem.memory s, mdomain t0) = fun2set (stackSem.memory t, mdomain t0))
+  end.
+Proof.
+  intros gen_gc max_heap k bitmaps0 data_sp s jump off code0 coracle (Hpre & Hrest).
+  destruct Hpre as (ptr2 & ptr3 & ptr4 & bmp & Hg & Hk8 & H1c & Hfsr & Hus & Hust & Hua & R2 & R3 & R4 &
+                    M0 & M1 & M2 & M3 & M4 & Hle & HL & Ha2 & Ha4 & Hab & Hcbb & Hmem).
+  assert (Hpre : init_code_words_pre k bitmaps0 data_sp bmp bmp (bmp + bytes_in_word * n2w (LENGTH bitmaps0))
+                   (bmp + bytes_in_word * n2w (LENGTH bitmaps0) + bytes_in_word * n2w data_sp)
+                   (wordSem.position (code_buffer s))
+                   (wordSem.position (code_buffer s) + n2w (wordSem.space_left (code_buffer s))) s).
+  { exists ptr2, ptr3, ptr4. do 15 (split; [assumption|]). split; [reflexivity|].
+    do 6 (split; [assumption|]). exact Hmem. }
+  pose proof (init_code_words_thm gen_gc max_heap k bitmaps0 data_sp _ _ _ _ _ _ s jump off code0 coracle
+                (conj Hpre Hrest)) as H.
+  destruct (evaluate (stack_remove.init_code gen_gc max_heap k, s)) as [[r|] t]; [exact H|].
+  destruct H as (Hp & Hsr & Hffi & Hip & Hmd & Hsh & Hm & Hcb & Hdb).
+  do 3 (split; [assumption|]). split; [|split; [assumption|split; assumption]].
+  destruct Hip as (curr & other & len & Hip). exists curr, other, (bmp >>> word_shift a), len.
+  rewrite Hdb, Hcb in *. exact Hip.
 Qed.
 
 
@@ -6160,26 +6280,14 @@ Proof.
   destruct (evaluate _) as [res s'] eqn:E. destruct (bad_fun_return res) eqn:Eb; [reflexivity|exact Eb].
 Qed.
 
-(*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_semantics" *)
-Theorem init_semantics : forall gen_gc max_heap bitmaps0 data_sp k start (s : state a c ffi_t) jump off code0 coracle,
-  lookup stack_remove.stack_err_lab (code s) = SOME (stack_remove.halt_inst (n2w 2)) /\
-  code_rel jump off k code0 (code s) /\
-  init_pre gen_gc max_heap bitmaps0 data_sp k start s /\
-  compile_oracle s = (I ## (MAP (stack_remove.prog_comp jump off k) ## I)) ∘ coracle /\
-  (forall n i p, MEM (i, p) (FST (SND (coracle n))) -> reg_bound p k /\ (stack_num_stubs <= i + 1)%N) ->
-  match evaluate (stack_remove.init_code gen_gc max_heap k, s) with
-  | (NONE, t) => semantics 0 s = semantics start t /\
-                 exists r, make_init_opt gen_gc max_heap bitmaps0 data_sp coracle jump off k code0 s = SOME r /\
-                           state_rel jump off k r t
-  | _ => False
-  end.
+(** Galette-only: the behaviour of the startup code followed by the program,
+    shared by [init_semantics] and its version for arbitrary heap words. *)
+Lemma init_run_semantics : forall gen_gc max_heap k start (s t : state a c ffi_t),
+  lookup 0 (code s) = SOME (Seq (stack_remove.init_code gen_gc max_heap k) (Call NONE (inl start) NONE)) ->
+  evaluate (stack_remove.init_code gen_gc max_heap k, s) = (NONE, t) -> ffi t = ffi s ->
+  semantics 0 s = semantics start t.
 Proof.
-  intros gen_gc max_heap bitmaps0 data_sp k start s jump off code0 coracle (Herr & Hcr & Hip & Hco & Horc).
-  pose proof (evaluate_init_code gen_gc max_heap bitmaps0 data_sp k start s jump off coracle code0
-                (conj Hip (conj Hco (conj Horc (conj Herr Hcr))))) as H.
-  destruct (evaluate (stack_remove.init_code gen_gc max_heap k, s)) as [[r|] t] eqn:Ei; [contradiction|].
-  destruct H as (r & Hr & Hsr & Hffi). split; [|exists r; split; assumption].
-  destruct Hip as (Hl0 & _ & _).
+  intros gen_gc max_heap k start s t Hl0 Ei Hffi.
   apply semantics_shift0.
   - intros ck. rewrite ev_call_eq. cbn [find_code]. change (code (set_clock (ck + 1) s)) with (code s). rewrite Hl0.
     cbn [negb]. rewrite (proj2 (bool_decide_spec (@NONE (prog a * (N * N)) = NONE)) eq_refl). cbn [negb].
@@ -6202,6 +6310,29 @@ Proof.
     destruct (find_code _ _ (code t)); [|reflexivity].
     cbn [negb]. rewrite (proj2 (bool_decide_spec (@NONE (prog a * (N * N)) = NONE)) eq_refl). cbn [negb].
     change (clock (set_clock 0 t) =? 0)%N with true. reflexivity.
+Qed.
+
+(*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_semantics" *)
+Theorem init_semantics : forall gen_gc max_heap bitmaps0 data_sp k start (s : state a c ffi_t) jump off code0 coracle,
+  lookup stack_remove.stack_err_lab (code s) = SOME (stack_remove.halt_inst (n2w 2)) /\
+  code_rel jump off k code0 (code s) /\
+  init_pre gen_gc max_heap bitmaps0 data_sp k start s /\
+  compile_oracle s = (I ## (MAP (stack_remove.prog_comp jump off k) ## I)) ∘ coracle /\
+  (forall n i p, MEM (i, p) (FST (SND (coracle n))) -> reg_bound p k /\ (stack_num_stubs <= i + 1)%N) ->
+  match evaluate (stack_remove.init_code gen_gc max_heap k, s) with
+  | (NONE, t) => semantics 0 s = semantics start t /\
+                 exists r, make_init_opt gen_gc max_heap bitmaps0 data_sp coracle jump off k code0 s = SOME r /\
+                           state_rel jump off k r t
+  | _ => False
+  end.
+Proof.
+  intros gen_gc max_heap bitmaps0 data_sp k start s jump off code0 coracle (Herr & Hcr & Hip & Hco & Horc).
+  pose proof (evaluate_init_code gen_gc max_heap bitmaps0 data_sp k start s jump off coracle code0
+                (conj Hip (conj Hco (conj Horc (conj Herr Hcr))))) as H.
+  destruct (evaluate (stack_remove.init_code gen_gc max_heap k, s)) as [[r|] t] eqn:Ei; [contradiction|].
+  destruct H as (r & Hr & Hsr & Hffi). split; [|exists r; split; assumption].
+  destruct Hip as (Hl0 & _ & _).
+  exact (init_run_semantics gen_gc max_heap k start s t Hl0 Ei Hffi).
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "make_init_opt_SOME_semantics" *)

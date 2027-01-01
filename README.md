@@ -157,6 +157,12 @@ function names for the output), and the parser, the assembly printer and the
 command-line driver are outside it. [docs/SOUNDNESS.md](docs/SOUNDNESS.md)
 lists this and the other limitations.
 
+The theorem assumes that the first five words of the heap hold addresses that
+the exported startup code does not write.
+`pan_to_target_compile_semantics_words`, in the same file, has the same
+conclusion without this assumption, for configurations without garbage
+collector such as Pancake's.
+
 ## Dependencies
 
 Only the Rocq standard library (`rocq-stdlib`) and, for extraction, OCaml
@@ -236,7 +242,8 @@ three configurations, including the variants Pancake compiles with
 Corollaries of `pan_to_target_compile_semantics` with these hypotheses
 discharged are in
 [`pan_to_targetProof/`](theories/cakeml/pancake/proofs/pan_to_targetProof)
-(`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`).
+(`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`), also for
+`pan_to_target_compile_semantics_words`.
 
 **The theorem is not vacuous on any of the three targets.**
 [`riscv_example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/riscv_example.v),
