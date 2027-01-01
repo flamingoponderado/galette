@@ -260,13 +260,13 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "locals_rel_get_vars" *)
-Theorem locals_rel_get_vars : forall ctxt s t argvars argvals,
+Theorem locals_rel_get_vars : forall {ffi_s} ctxt (s : loopSem.state a ffi_s) t argvars argvals,
   locals_rel ctxt (loopSem.locals s) (locals t) /\
   loopSem.get_vars argvars s = SOME argvals ->
   get_vars (MAP (find_var ctxt) argvars) t = SOME argvals /\
   LENGTH argvals = LENGTH argvars.
 Proof.
-  intros ctxt s t argvars; induction argvars as [|v vs IH]; intros argvals [Hr Hg].
+  intros ffi_s ctxt s t argvars; induction argvars as [|v vs IH]; intros argvals [Hr Hg].
   - injection Hg as <-; split; reflexivity.
   - cbn [loopSem.get_vars] in Hg.
     destruct (lookup v (loopSem.locals s)) as [x|] eqn:E; [|discriminate].
@@ -287,15 +287,15 @@ End Basic.
 Section Ctxt.
 
 (*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "set_fromNumSet" *)
-Theorem set_fromNumSet : forall t, set (fromNumSet t) = domain t.
+Theorem set_fromNumSet : forall {V} (t : num_map V), set (fromNumSet t) = domain t.
 Proof.
-  intros t. apply set_ext; intros x. unfold fromNumSet. change (set (MAP FST (toAList t)) x)
+  intros V t. pose (D := (fun x y => classical_dec (x = y)) : EqDecision V). apply set_ext; intros x. unfold fromNumSet. change (set (MAP FST (toAList t)) x)
     with (x IN set (MAP FST (toAList t))).
   rewrite IN_set, domain_lookup. split.
-  - intros Hx. apply in_map_iff in Hx as ([k []] & <- & Hin). exists tt.
-    apply MEM_toAList, MEM_In, Hin.
-  - intros [[] Hv]. apply in_map_iff. exists (x, tt). split; [reflexivity|].
-    apply MEM_In, MEM_toAList, Hv.
+  - intros Hx. apply in_map_iff in Hx as ([k v] & <- & Hin). exists v.
+    apply (MEM_toAList (H := D)), MEM_In, Hin.
+  - intros [v Hv]. apply in_map_iff. exists (x, v). split; [reflexivity|].
+    apply (MEM_In (H := prod_eq_dec)), (MEM_toAList (H := D)), Hv.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "domain_toNumSet" *)
@@ -545,12 +545,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "env_to_list_IMP" *)
-Theorem env_to_list_IMP : forall (t : state a c ffi_t) (env1 : num_map (word_loc a)) l permute,
+Theorem env_to_list_IMP : forall {b : N} (t : state b c ffi_t) (env1 : num_map (word_loc a)) l permute,
   env_to_list env1 (wordSem.permute t) = (l, permute) ->
   domain (fromAList l) = domain env1 /\
   forall x, lookup x (fromAList l) = lookup x env1.
 Proof.
-  intros t env1 l permute H.
+  intros b t env1 l permute H.
   destruct (code.env_to_list_lookup_equiv _ _ _ _ H) as [H1 _].
   assert (Hl : forall x, lookup x (fromAList l) = lookup x env1)
     by (intros x; rewrite lookup_fromAList; apply H1).
@@ -1772,7 +1772,7 @@ Proof.
 Qed.
 
 (** The tail [cut_res live_out] / [Tick] of [If] and of calls with handler. *)
-Lemma cc_cut_tick (t t2 t3 : state a c ffi_t) ctxt retv lo (r0 : option (loopSem.result a)) u
+Lemma cc_cut_tick (t t2 t3 : state a c ffi_t) ctxt retv (lo : num_set) (r0 : option (loopSem.result a)) u
     (res2 : option (result a)) res s1 :
   stack t2 = stack t -> handler t2 = handler t ->
   ffi t3 = loopSem.ffi u -> cc_post r0 u t2 t3 ctxt retv res2 ->
@@ -2718,7 +2718,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/loop_to_wordProofScript.sml" "loop_inst_ok_def" *)
-Definition loop_inst_ok (c : asm_config a) (p : loopLang.prog a) : Prop :=
+Definition loop_inst_ok {b : N} (c : asm_config b) (p : loopLang.prog a) : Prop :=
   match p with
   | loopLang.Arith (loopLang.LDiv r1 r2 r3) => is_true (MEM (ISA c) [ARMv8; MIPS; RISC_V])
   | loopLang.Arith (loopLang.LLongMul r1 r2 r3 r4) =>

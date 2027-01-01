@@ -39,14 +39,14 @@ Definition pancake_good_code (pan_code : list (decl a)) : bool :=
 
 
 (*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "pan_to_lab_good_code_lemma" *)
-Theorem pan_to_lab_good_code_lemma (c : backend.config) lim1 lim2 offs stack_prog code0
+Theorem pan_to_lab_good_code_lemma {X} (c : backend.config) lim1 lim2 offs stack_prog code0
     (asm_conf3 conf : asm_config a) bm wc fs word_prog word_conf word_prog0 col pan_prog :
   stack_to_lab.compile (backend.stack_conf c) (backend.data_conf c) lim1 lim2 offs stack_prog = code0 /\
   word_to_stack.compile asm_conf3 false word_prog = (bm, (wc, (fs, stack_prog))) /\
   word_to_word.compile word_conf asm_conf3 word_prog0 = (col, word_prog) /\
   pan_to_word.compile_prog (ISA asm_conf3) pan_prog = word_prog0 /\
   stack_to_labProof.labels_ok code0 /\ labProps.all_enc_ok_pre conf code0 ->
-  basic.good_code conf (LN : spt (spt N)) code0.
+  basic.good_code conf (LN : spt (spt X)) code0.
 Proof.
   intros [Hs [Hw [Hc [Hp [Hl He]]]]].
   destruct (stack_to_labProof.labels_ok_imp code0 Hl) as [Hsl [Had Hel]].
@@ -556,13 +556,13 @@ Local Ltac share_unfold :=
     wordSem.sh_mem_store32 in *.
 
 (*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "share_inst_const_memory" *)
-Theorem share_inst_const_memory : forall (s : state) op v ad m res t,
+Theorem share_inst_const_memory : forall {rw : N} (s : state) op v ad m res t,
   fun2set (wordSem.memory s, wordSem.mdomain s) = fun2set (m, wordSem.mdomain s) /\
-  wordSem.share_inst op v ad s = (res,t) ->
+  wordSem.share_inst (r := rw) op v ad s = (res,t) ->
   wordSem.memory t = wordSem.memory s /\ wordSem.mdomain t = wordSem.mdomain s /\
-  wordSem.share_inst op v ad (wordSem.set_memory m s) = (res,wordSem.set_memory m t).
+  wordSem.share_inst (r := rw) op v ad (wordSem.set_memory m s) = (res,wordSem.set_memory m t).
 Proof.
-  intros s op v ad m res t [_ HE]; destruct op; share_unfold; unfold wordSem.get_var in *;
+  intros rw s op v ad m res t [_ HE]; destruct op; share_unfold; unfold wordSem.get_var in *;
     cbn [wordSem.get_var wordSem.locals wordSem.ffi wordSem.sh_mdomain wordSem.set_memory] in *;
     wordSem.split_H HE; consts.leaf HE;
     unfold wordSem.get_var in *; cbn [wordSem.locals] in *;
@@ -641,7 +641,7 @@ Context {a : N} {c ffi_t : Type}.
 Local Abbreviation state := (wordSem.state a c ffi_t).
 
 (*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "share_inst_modifies" *)
-Theorem share_inst_modifies op v ad (s t : state) res :
+Theorem share_inst_modifies {rw : N} op v ad (s t : state) (res : option (wordSem.result rw)) :
   wordSem.share_inst op v ad s = (res,t) ->
   exists ls ffi stk lsz st,
     t = wordSem.set_store_field st (wordSem.set_locals_size lsz (wordSem.set_stack stk
@@ -657,7 +657,7 @@ Proof.
 Qed.
 
 Local Lemma share_inst_no_space op v ad (s t : state) res :
-  wordSem.share_inst op v ad s = (res,t) -> res <> SOME wordSem.NotEnoughSpace.
+  wordSem.share_inst (r := a) op v ad s = (res,t) -> res <> SOME wordSem.NotEnoughSpace.
 Proof.
   intros HE; destruct op; unfold wordSem.share_inst, wordSem.sh_mem_set_var, wordSem.sh_mem_load,
     wordSem.sh_mem_load_byte, wordSem.sh_mem_load16, wordSem.sh_mem_load32,
@@ -938,14 +938,14 @@ Proof.
    destruct Hin as [i [Hi Hin]]; assert (i=m) by (apply Hinj; try lia; symmetry; exact Hi); lia.
 Qed.
 (*! HOL "cakeml/pancake/proofs/pan_to_targetProofScript.sml" "word_list_exists_addresses" *)
-Theorem word_list_exists_addresses (ad : word a) n (d : word a -> wordLang.word_loc a) m :
+Theorem word_list_exists_addresses {B} (ad : word a) n (d : word a -> B) m :
  word_list_exists ad n (fun2set (d, stack_removeProof.addresses ad m)) /\ good_dimindex a /\
  m < dimword a / w2n (bytes_in_word : word a) -> n = m.
 Proof.
  intros (HW & Hg & Hm); unfold word_list_exists, SEP_EXISTS in HW.
  destruct HW as [xs HW]. apply (proj2 (cond_STAR _ _ _)) in HW as [HL HW].
  pose proof (stack_removeProof.word_list_len_bound xs ad emp d (stack_removeProof.addresses ad m) Hg) as Hbound.
- rewrite stack_removeProof.STAR_emp_r' in Hbound; specialize (Hbound HW).
+ rewrite STAR_COMM, stack_removeProof.STAR_emp_l in Hbound; specialize (Hbound HW).
  pose proof (word_list_domain xs ad _ HW) as Hdom.
  assert (Hd : IMAGE FST (fun2set (d,stack_removeProof.addresses ad m)) = stack_removeProof.addresses ad m).
  { apply set_ext; intros w; cbv beta delta [pred_set.IMAGE FST fun2set pred_set.IN]. split.

@@ -208,13 +208,14 @@ Section Defs2.
 Context {a : N}.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "convert_eshapes_def" *)
-Definition convert_eshapes (str_ctxt : sctxt_ty) : fmap eid shape -> fmap eid shape :=
+Definition convert_eshapes {K F} (str_ctxt : list (stcname * list (F * shape)))
+    : fmap K shape -> fmap K shape :=
   FMAP_MAP2 (fun '(eid, sh) => compile_shape str_ctxt sh).
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "convert_code_def" *)
-Definition convert_code (ctxt : context)
-    : fmap funname (list (varname * shape) * (prog a * shape)) ->
-      fmap funname (list (varname * shape) * (prog a * shape)) :=
+Definition convert_code {K} (ctxt : context)
+    : fmap K (list (varname * shape) * (prog a * shape)) ->
+      fmap K (list (varname * shape) * (prog a * shape)) :=
   FMAP_MAP2 (fun '(nm, (params, (prog, rshape))) =>
     (MAP (I ## compile_shape (pan_structs.structs ctxt)) params,
      (compile {| pan_structs.structs := pan_structs.structs ctxt; pan_structs.locals := params;
@@ -551,7 +552,7 @@ Proof.
 Qed.
 
 (** [compile_shape_n] with a fuel bounding [LENGTH sctxt - n]. *)
-Fixpoint compile_shape_n_f (fuel : nat) (sctxt : sctxt_ty) (n : N) (sh : shape) {struct fuel} : shape :=
+Fixpoint compile_shape_n_f {F} (fuel : nat) (sctxt : list (stcname * list (F * shape))) (n : N) (sh : shape) {struct fuel} : shape :=
   match fuel with
   | O => One
   | Datatypes.S fuel' =>
@@ -571,14 +572,14 @@ Fixpoint compile_shape_n_f (fuel : nat) (sctxt : sctxt_ty) (n : N) (sh : shape) 
          end) sh
   end.
 
-Definition compile_shape_n (sctxt : sctxt_ty) (n : N) (sh : shape) : shape :=
+Definition compile_shape_n {F} (sctxt : list (stcname * list (F * shape))) (n : N) (sh : shape) : shape :=
   compile_shape_n_f (Datatypes.S (N.to_nat (LENGTH sctxt - n))) sctxt n sh.
 
-Lemma compile_shape_n_f_Comb f sctxt n shs :
+Lemma compile_shape_n_f_Comb {F} f (sctxt : list (stcname * list (F * shape))) n shs :
   compile_shape_n_f (Datatypes.S f) sctxt n (Comb shs) = Comb (MAP (compile_shape_n_f (Datatypes.S f) sctxt n) shs).
 Proof. reflexivity. Qed.
 
-Lemma compile_shape_n_f_Named f sctxt n nm :
+Lemma compile_shape_n_f_Named {F} f (sctxt : list (stcname * list (F * shape))) n nm :
   compile_shape_n_f (Datatypes.S f) sctxt n (Named nm) =
   match afindi nm (DROP n sctxt) with
   | NONE => One
@@ -587,14 +588,14 @@ Lemma compile_shape_n_f_Named f sctxt n nm :
   end.
 Proof. reflexivity. Qed.
 
-Lemma afindi_DROP_bound (sctxt : sctxt_ty) n nm j :
+Lemma afindi_DROP_bound {F} (sctxt : list (stcname * list (F * shape))) n nm j :
   afindi nm (DROP n sctxt) = SOME j -> n + j < LENGTH sctxt.
 Proof.
   intros H. apply afindi_lt in H. rewrite DROP_skipn, !LENGTH_length, length_skipn in H.
   rewrite LENGTH_length. lia.
 Qed.
 
-Lemma compile_shape_n_f_fuel : forall f1 f2 sctxt n sh,
+Lemma compile_shape_n_f_fuel {F} : forall f1 f2 (sctxt : list (stcname * list (F * shape))) n sh,
   (N.to_nat (LENGTH sctxt - n) < f1)%nat -> (N.to_nat (LENGTH sctxt - n) < f2)%nat ->
   compile_shape_n_f f1 sctxt n sh = compile_shape_n_f f2 sctxt n sh.
 Proof.
@@ -608,15 +609,15 @@ Proof.
     f_equal. apply map_ext; intros sh. apply IH; lia.
 Qed.
 
-Lemma compile_shape_n_f_eq f sctxt n sh :
+Lemma compile_shape_n_f_eq {F} f (sctxt : list (stcname * list (F * shape))) n sh :
   (N.to_nat (LENGTH sctxt - n) < f)%nat -> compile_shape_n_f f sctxt n sh = compile_shape_n sctxt n sh.
 Proof. intros H; apply compile_shape_n_f_fuel; [exact H|lia]. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shape_n_def" *)
-Theorem compile_shape_n_def :
-  (forall sctxt n, compile_shape_n sctxt n One = One) /\
-  (forall sctxt n shs, compile_shape_n sctxt n (Comb shs) = Comb (MAP (compile_shape_n sctxt n) shs)) /\
-  (forall sctxt n nm, compile_shape_n sctxt n (Named nm) =
+Theorem compile_shape_n_def : forall {F},
+  (forall (sctxt : list (stcname * list (F * shape))) n, compile_shape_n sctxt n One = One) /\
+  (forall (sctxt : list (stcname * list (F * shape))) n shs, compile_shape_n sctxt n (Comb shs) = Comb (MAP (compile_shape_n sctxt n) shs)) /\
+  (forall (sctxt : list (stcname * list (F * shape))) n nm, compile_shape_n sctxt n (Named nm) =
      match afindi nm (DROP n sctxt) with
      | NONE => One
      | SOME j =>
@@ -624,6 +625,7 @@ Theorem compile_shape_n_def :
          Comb (MAP (compile_shape_n sctxt (n + j + 1)) (MAP SND flds))
      end).
 Proof.
+  intros F.
   split; [reflexivity|split].
   - intros sctxt n shs; unfold compile_shape_n at 1; rewrite compile_shape_n_f_Comb. reflexivity.
   - intros sctxt n nm; unfold compile_shape_n at 1; rewrite compile_shape_n_f_Named.
@@ -633,7 +635,7 @@ Proof.
 Qed.
 
 (** HOL's [compile_shape_n_ind]. *)
-Lemma compile_shape_n_ind' (P : sctxt_ty -> N -> shape -> Prop) :
+Lemma compile_shape_n_ind' {F} (P : list (stcname * list (F * shape)) -> N -> shape -> Prop) :
   (forall sctxt n, P sctxt n One) ->
   (forall sctxt n shs, (forall sh, In sh shs -> P sctxt n sh) -> P sctxt n (Comb shs)) ->
   (forall sctxt n nm,
@@ -654,8 +656,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shapes_eq_map" *)
-Theorem compile_shapes_eq_map : forall sctxt shs, compile_shapes sctxt shs = MAP (compile_shape sctxt) shs.
-Proof. intros sctxt shs; induction shs as [|x xs IH]; cbn; [reflexivity|]. rewrite IH; reflexivity. Qed.
+Theorem compile_shapes_eq_map : forall {F} (sctxt : list (stcname * list (F * shape))) shs, compile_shapes sctxt shs = MAP (compile_shape sctxt) shs.
+Proof. intros F sctxt shs; induction shs as [|x xs IH]; cbn; [reflexivity|]. rewrite IH; reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "dropWhile_afindi" *)
 Theorem dropWhile_afindi : forall {K V} `{EqDecision K} (kx : K) (xs : list (K * V)),
@@ -689,8 +691,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shape_n_eq" *)
-Theorem compile_shape_n_eq : forall sctxt n sh, compile_shape_n sctxt n sh = compile_shape (DROP n sctxt) sh.
+Theorem compile_shape_n_eq : forall {F} (sctxt : list (stcname * list (F * shape))) n sh,
+  compile_shape_n sctxt n sh = compile_shape (DROP n sctxt) sh.
 Proof.
+  intros F.
   apply compile_shape_n_ind'.
   - intros; rewrite (proj1 compile_shape_n_def), (proj1 compile_shape_def); reflexivity.
   - intros sctxt n shs IH. rewrite (proj1 (proj2 compile_shape_n_def)),
@@ -707,17 +711,15 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shape_n_eq_rev" *)
-Theorem compile_shape_n_eq_rev : forall sctxt sh, compile_shape sctxt sh = compile_shape_n sctxt 0 sh.
-Proof. intros sctxt sh; rewrite compile_shape_n_eq, DROP_skipn; reflexivity. Qed.
+Theorem compile_shape_n_eq_rev : forall {F} (sctxt : list (stcname * list (F * shape))) sh,
+  compile_shape sctxt sh = compile_shape_n sctxt 0 sh.
+Proof. intros F sctxt sh; rewrite compile_shape_n_eq, DROP_skipn; reflexivity. Qed.
 
-(*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "is_wf_shape_compile_shape" *)
-Theorem is_wf_shape_compile_shape : forall {B} (str_ctxt : list (stcname * B)),
-  (forall sh_ctxt sh, is_true (is_wf_shape str_ctxt (compile_shape sh_ctxt sh))) /\
-  (forall sh_ctxt shs, is_true (EVERY (is_wf_shape str_ctxt) (compile_shapes sh_ctxt shs))).
+Lemma is_wf_shape_compile_shape_n : forall {B F} (str_ctxt : list (stcname * B))
+    (sh_ctxt : list (stcname * list (F * shape))) n sh,
+  is_true (is_wf_shape str_ctxt (compile_shape_n sh_ctxt n sh)).
 Proof.
-  intros B str_ctxt.
-  assert (G : forall sh_ctxt n sh, is_true (is_wf_shape str_ctxt (compile_shape_n sh_ctxt n sh))).
-  { apply compile_shape_n_ind'.
+  intros B F str_ctxt. apply compile_shape_n_ind'.
     - intros; rewrite (proj1 compile_shape_n_def); reflexivity.
     - intros sctxt n shs IH. rewrite (proj1 (proj2 compile_shape_n_def)). cbn [is_wf_shape].
       apply EVERY_Forall_, Forall_forall. intros x Hx. apply in_map_iff in Hx as (y & <- & Hy). apply IH, Hy.
@@ -725,11 +727,19 @@ Proof.
       destruct (afindi nm (DROP n sctxt)) as [j|] eqn:E; [|reflexivity].
       destruct (EL (n + j) sctxt) as [nm' flds] eqn:Eel. cbn [is_wf_shape].
       apply EVERY_Forall_, Forall_forall. intros x Hx. apply in_map_iff in Hx as (y & <- & Hy).
-      apply (IH j nm' flds y eq_refl Eel Hy). }
+      apply (IH j nm' flds y eq_refl Eel Hy).
+Qed.
+
+(*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "is_wf_shape_compile_shape" *)
+Theorem is_wf_shape_compile_shape : forall {B} (str_ctxt : list (stcname * B)),
+  (forall (sh_ctxt : sctxt_ty) sh, is_true (is_wf_shape str_ctxt (compile_shape sh_ctxt sh))) /\
+  (forall (sh_ctxt : sctxt_ty) shs, is_true (EVERY (is_wf_shape str_ctxt) (compile_shapes sh_ctxt shs))).
+Proof.
+  intros B str_ctxt.
   split.
-  - intros sh_ctxt sh; rewrite compile_shape_n_eq_rev; apply G.
+  - intros sh_ctxt sh; rewrite compile_shape_n_eq_rev; apply is_wf_shape_compile_shape_n.
   - intros sh_ctxt shs. rewrite compile_shapes_eq_map. apply EVERY_Forall_, Forall_forall.
-    intros x Hx. apply in_map_iff in Hx as (y & <- & Hy). rewrite compile_shape_n_eq_rev; apply G.
+    intros x Hx. apply in_map_iff in Hx as (y & <- & Hy). rewrite compile_shape_n_eq_rev; apply is_wf_shape_compile_shape_n.
 Qed.
 
 Section MemLoadHelpers.
@@ -1595,14 +1605,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "shape_of_convert_v" *)
-Theorem shape_of_convert_v : forall ctxt (x : v a) str_ctxt (n : N),
+Theorem shape_of_convert_v : forall {X} ctxt (x : v a) str_ctxt (n : X),
   is_true (v_flds_ok ctxt x) /\
   str_ctxt = MAP (fun '(nm, info) => (nm, fields info)) ctxt /\
   is_true (is_wf_shape_v ctxt x) /\
   struct_infos_ok ctxt ->
   compile_shape str_ctxt (shape_of x) = shape_of (convert_v x).
 Proof.
-  intros ctxt x str_ctxt n (H1 & H2 & H3 & H4). rewrite compile_shape_n_eq_rev.
+  intros X ctxt x str_ctxt n (H1 & H2 & H3 & H4). rewrite compile_shape_n_eq_rev.
   apply (shape_of_convert_v_ind ctxt str_ctxt 0 (shape_of x) x).
   split; [exact H4|split; [|split; [exact H1|split; [exact H2|reflexivity]]]].
   rewrite DROP_skipn. cbn [N.to_nat skipn]. apply is_wf_shape_of_v, H3.
@@ -1833,8 +1843,8 @@ Qed.
 End LookupCode.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "convert_code_locals_upd" *)
-Theorem convert_code_locals_upd : forall {a} ctxt (f : list (varname * shape) -> list (varname * shape))
-    (code0 : fmap funname (list (varname * shape) * (prog a * shape))),
+Theorem convert_code_locals_upd : forall {a K} ctxt (f : list (varname * shape) -> list (varname * shape))
+    (code0 : fmap K (list (varname * shape) * (prog a * shape))),
   convert_code {| pan_structs.structs := pan_structs.structs ctxt;
                   pan_structs.locals := f (pan_structs.locals ctxt);
                   pan_structs.globals := pan_structs.globals ctxt |} code0 = convert_code ctxt code0.
@@ -2956,10 +2966,10 @@ Lemma decs_stcnames_get_names_structs {a} acc (code : list (decl a)) res ctxt :
 Proof. intros H1 H2. rewrite (decs_stcnames_to_get_names acc code res ctxt (conj H1 H2)). reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "decs_stcnames_infos_ok" *)
-Theorem decs_stcnames_infos_ok : forall {a} acc (code : list (decl a)) res (ctxt : context),
+Theorem decs_stcnames_infos_ok : forall {a X} acc (code : list (decl a)) res (ctxt : X),
   decs_stcnames acc code = SOME res /\ struct_infos_ok acc -> struct_infos_ok res.
 Proof.
-  intros a acc code; revert acc; induction code as [|[fi|sh v0 e|eid sh|nm flds] ds IH];
+  intros a X acc code; revert acc; induction code as [|[fi|sh v0 e|eid sh|nm flds] ds IH];
     intros acc res ctxt [H1 H2]; cbn [decs_stcnames] in H1.
   - injection H1 as <-. exact H2.
   - exact (IH acc res ctxt (conj H1 H2)).
@@ -3110,12 +3120,14 @@ Theorem compile_top_no_names : forall {a} (pan_code : list (decl a)),
 Proof. intros a pan_code; unfold compile_top; apply compile_decs_no_names. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shape_n_no_name" *)
-Theorem compile_shape_n_no_name : forall ctxt n sh, is_true (is_wf_shape_nil (compile_shape_n ctxt n sh)).
-Proof. intros; rewrite compile_shape_n_eq. apply (proj1 (is_wf_shape_compile_shape [])). Qed.
+Theorem compile_shape_n_no_name : forall {F} (ctxt : list (stcname * list (F * shape))) n sh,
+  is_true (is_wf_shape_nil (compile_shape_n ctxt n sh)).
+Proof. intros; apply (is_wf_shape_compile_shape_n (@nil (stcname * struct_info))). Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "compile_shape_no_name" *)
-Theorem compile_shape_no_name : forall ctxt sh, is_true (is_wf_shape_nil (compile_shape ctxt sh)).
-Proof. intros ctxt sh; rewrite compile_shape_n_eq_rev; apply compile_shape_n_no_name. Qed.
+Theorem compile_shape_no_name : forall {F} (ctxt : list (stcname * list (F * shape))) sh,
+  is_true (is_wf_shape_nil (compile_shape ctxt sh)).
+Proof. intros F ctxt sh; rewrite compile_shape_n_eq_rev; apply compile_shape_n_no_name. Qed.
 
 (*! HOL "cakeml/pancake/proofs/pan_structsProofScript.sml" "size_of_shape_compile_pass_eq" *)
 Theorem size_of_shape_compile_pass_eq : forall {a ffi_t} (s : state a ffi_t) shape str_ctxt,

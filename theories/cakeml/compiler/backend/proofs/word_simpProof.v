@@ -1109,7 +1109,7 @@ Lemma mem_store_sf x y s t :
 Proof. intros H; pose proof (mem_store_const _ _ _ _ H); destr_conj; split; congruence. Qed.
 
 Lemma share_inst_sf op v ad s r t :
-  share_inst op v ad s = (r, t) -> r = NONE -> stack t = stack s /\ handler t = handler s.
+  share_inst (r := a) op v ad s = (r, t) -> r = NONE -> stack t = stack s /\ handler t = handler s.
 Proof.
   intros H ->; destruct op; cbn [share_inst] in H;
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

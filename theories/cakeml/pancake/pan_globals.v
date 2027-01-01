@@ -225,7 +225,7 @@ Definition resort_decls (decs : list (decl a)) : list (decl a) :=
 End Defs.
 
 (*! HOL "cakeml/pancake/pan_globalsScript.sml" "fperm_name_def" *)
-Definition fperm_name (f g h : mlstring) : mlstring :=
+Definition fperm_name {A} `{EqDecision A} (f g h : A) : A :=
   if decide (f = h) then g
   else if decide (g = h) then f
   else h.

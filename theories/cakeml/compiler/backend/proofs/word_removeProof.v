@@ -400,7 +400,7 @@ Lemma cs_compile c0 clk s : compile (compile_state clk c0 s) = c0.
 Proof. reflexivity. Qed.
 
 Lemma share_inst_compile_state op v ad clk c0 s :
-  share_inst op v ad (compile_state clk c0 s) = (I ## compile_state clk c0) (share_inst op v ad s).
+  share_inst (r := a) op v ad (compile_state clk c0 s) = (I ## compile_state clk c0) (share_inst (r := a) op v ad s).
 Proof.
   destruct op; cbn [share_inst];
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

@@ -330,14 +330,14 @@ Definition call_env (args : list (word_loc a)) (s : state a ffi_t) : state a ffi
   set_locals (sptree.fromList args) s.
 
 (*! HOL "cakeml/pancake/semantics/loopSemScript.sml" "cut_state_def" *)
-Definition cut_state (live : num_set) (s : state a ffi_t) : option (state a ffi_t) :=
+Definition cut_state {L} (live : num_map L) (s : state a ffi_t) : option (state a ffi_t) :=
   if classical_dec (domain live SUBSET domain (locals s))
   then SOME (set_locals (inter (locals s) live) s)
   else NONE.
 
 (*! HOL "cakeml/pancake/semantics/loopSemScript.sml" "cut_res_def" *)
-Definition cut_res (live : num_set) (p : option (result a) * state a ffi_t)
-    : option (result a) * state a ffi_t :=
+Definition cut_res {L} {b : N} (live : num_map L) (p : option (result b) * state a ffi_t)
+    : option (result b) * state a ffi_t :=
   let '(res, s) := p in
   if IS_SOME res then (res, s) else
     match cut_state live s with
@@ -663,13 +663,13 @@ End Evaluate.
 Section EvaluateEqns.
 Context {a : N} {ffi_t : Type}.
 
-Lemma cut_state_clock live (s s' : state a ffi_t) :
+Lemma cut_state_clock {L} (live : num_map L) (s s' : state a ffi_t) :
   cut_state live s = SOME s' -> clock s' = clock s.
 Proof.
   unfold cut_state; destruct (classical_dec _); intros H; inversion H; reflexivity.
 Qed.
 
-Lemma cut_res_clock live (r : option (result a)) (s : state a ffi_t) r' t :
+Lemma cut_res_clock {L} {b : N} (live : num_map L) (r : option (result b)) (s : state a ffi_t) r' t :
   cut_res live (r, s) = (r', t) -> (clock t <= clock s)%N.
 Proof.
   unfold cut_res; destruct (IS_SOME r).
@@ -680,8 +680,8 @@ Proof.
     + intros H; inversion H; subst; lia.
 Qed.
 
-Lemma cut_res_NONE_clock live (s : state a ffi_t) t :
-  cut_res live (NONE, s) = (NONE, t) -> (clock t < clock s)%N.
+Lemma cut_res_NONE_clock {L} {b : N} (live : num_map L) (s : state a ffi_t) t :
+  cut_res (b := b) live (NONE, s) = (NONE, t) -> (clock t < clock s)%N.
 Proof.
   cbn [cut_res IS_SOME].
   destruct (cut_state live s) as [s0|] eqn:E; [|discriminate].
@@ -1165,13 +1165,13 @@ Theorem evaluate_ind : forall P : prog a * state a ffi_t -> Prop,
   (forall k s, P (loopLang.Continue k, s)) /\
   (forall live_in body live_out s,
      (forall v4 s' v s'' v3 v12,
-        cut_res live_in (NONE, s) = (v4, s') /\ v4 = NONE /\ evaluate (body, s') = (v, s'') /\
+        cut_res (b := a) live_in (NONE, s) = (v4, s') /\ v4 = NONE /\ evaluate (body, s') = (v, s'') /\
         v = SOME v3 /\ v3 = Continue v12 /\ v12 = 0 ->
         P (Loop live_in body live_out, s'')) /\
      (forall v4 s' v s'',
-        cut_res live_in (NONE, s) = (v4, s') /\ v4 = NONE /\ evaluate (body, s') = (v, s'') /\ v = NONE ->
+        cut_res (b := a) live_in (NONE, s) = (v4, s') /\ v4 = NONE /\ evaluate (body, s') = (v, s'') /\ v = NONE ->
         P (Loop live_in body live_out, s'')) /\
-     (forall v4 s', cut_res live_in (NONE, s) = (v4, s') /\ v4 = NONE -> P (body, s')) ->
+     (forall v4 s', cut_res (b := a) live_in (NONE, s) = (v4, s') /\ v4 = NONE -> P (body, s')) ->
      P (Loop live_in body live_out, s)) /\
   (forall n s, P (Raise n, s)) /\
   (forall ns s, P (Return ns, s)) /\
@@ -1182,7 +1182,7 @@ Theorem evaluate_ind : forall P : prog a * state a ffi_t -> Prop,
      (forall argvals v7 env prog0 v6 ns live v9 s' v8 st v11 retvs v v1 v2 v3 v4 r live_out,
         get_vars argvars s = SOME argvals /\ find_code dest argvals (code s) = SOME v7 /\
         v7 = (env, prog0) /\ ret = SOME v6 /\ v6 = (ns, live) /\ ALL_DISTINCT ns /\
-        cut_res live (NONE, s) = (v9, s') /\ v9 = NONE /\
+        cut_res (b := a) live (NONE, s) = (v9, s') /\ v9 = NONE /\
         evaluate (prog0, set_locals env s') = (v8, st) /\ v8 = SOME v11 /\ v11 = Result retvs /\
         LENGTH retvs = LENGTH ns /\ handler = SOME v /\ v = (v1, v2) /\ v2 = (v3, v4) /\
         v4 = (r, live_out) ->
@@ -1190,14 +1190,14 @@ Theorem evaluate_ind : forall P : prog a * state a ffi_t -> Prop,
      (forall argvals v7 env prog0 v6 ns live v9 s' v8 st v11 exn v n v2 h v4 v5 live_out,
         get_vars argvars s = SOME argvals /\ find_code dest argvals (code s) = SOME v7 /\
         v7 = (env, prog0) /\ ret = SOME v6 /\ v6 = (ns, live) /\ ALL_DISTINCT ns /\
-        cut_res live (NONE, s) = (v9, s') /\ v9 = NONE /\
+        cut_res (b := a) live (NONE, s) = (v9, s') /\ v9 = NONE /\
         evaluate (prog0, set_locals env s') = (v8, st) /\ v8 = SOME v11 /\ v11 = Exception exn /\
         handler = SOME v /\ v = (n, v2) /\ v2 = (h, v4) /\ v4 = (v5, live_out) ->
         P (h, set_var n exn (set_locals (locals s') st))) /\
      (forall argvals v7 env prog0 v6 ns live v9 s',
         get_vars argvars s = SOME argvals /\ find_code dest argvals (code s) = SOME v7 /\
         v7 = (env, prog0) /\ ret = SOME v6 /\ v6 = (ns, live) /\ ALL_DISTINCT ns /\
-        cut_res live (NONE, s) = (v9, s') /\ v9 = NONE ->
+        cut_res (b := a) live (NONE, s) = (v9, s') /\ v9 = NONE ->
         P (prog0, set_locals env s')) /\
      (forall argvals v7 env prog0,
         get_vars argvars s = SOME argvals /\ find_code dest argvals (code s) = SOME v7 /\
@@ -1269,3 +1269,5 @@ Succeed Definition sh_mem_store_64_32 x addr nb (s : state 64 nat) : option (res
   sh_mem_store x addr nb s.
 Succeed Definition sh_mem_op_64_32 op x addr (s : state 64 nat) : option (result 32) * state 64 nat :=
   sh_mem_op op x addr s.
+Succeed Definition cut_res_64_32 (l : spt bool) (p : option (result 32) * state 64 nat)
+  : option (result 32) * state 64 nat := cut_res l p.

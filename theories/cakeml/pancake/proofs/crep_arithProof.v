@@ -47,11 +47,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_arithProofScript.sml" "dest_2exp_bound'" *)
-Theorem dest_2exp_bound' : forall (n : N) (w : word a) m,
+Theorem dest_2exp_bound' : forall {X} (n : X) (w : word a) m,
   dest_2exp 0 w = SOME m ->
   m < dimindex a.
 Proof.
-  intros _ w m H; unfold dest_2exp in H.
+  intros X _ w m H; unfold dest_2exp in H.
   destruct (w2n w) as [|p] eqn:Hw; [discriminate|].
   apply dest_2exp_pos_lemma in H as [_ H2]. rewrite N.sub_0_r in H2.
   pose proof (w2n_lt w) as Hlt. rewrite Hw, H2, dimword_pow in Hlt.

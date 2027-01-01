@@ -502,7 +502,7 @@ Proof.
   rewrite tgo_get_store. destruct (get_store _ q) as [w'|]; [|reflexivity].
   rewrite tgo_has_space. destruct (has_space w' q) as [[]|]; reflexivity.
 Qed.
-Lemma tgo_share_inst op v ad s : share_inst op v ad (tgo cc l o s) = PAIR_MAP I (tgo cc l o) (share_inst op v ad s).
+Lemma tgo_share_inst op v ad s : share_inst (r := a) op v ad (tgo cc l o s) = PAIR_MAP I (tgo cc l o) (share_inst (r := a) op v ad s).
 Proof.
   destruct op; cbn [share_inst];
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

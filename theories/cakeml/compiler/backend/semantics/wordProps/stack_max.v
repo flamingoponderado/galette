@@ -274,7 +274,7 @@ Proof.
 Qed.
 
 Local Lemma share_inst_stk_ok op v ad (s t : state) r :
-  share_inst op v ad s = (r, t) -> stk_ok s -> stk_ok t.
+  share_inst (r := a) op v ad s = (r, t) -> stk_ok s -> stk_ok t.
 Proof.
   intros H Hs; destruct op; cbn [share_inst] in H;
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

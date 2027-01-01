@@ -65,7 +65,7 @@ Abbreviation sctxt_ty := (list (stcname * list (fldname * shape))).
 
 (** [compile_shape] with a fuel bounding the length of the struct
     context. *)
-Fixpoint compile_shape_f (fuel : nat) (sctxt : sctxt_ty) (sh : shape) {struct fuel} : shape :=
+Fixpoint compile_shape_f {F} (fuel : nat) (sctxt : list (stcname * list (F * shape))) (sh : shape) {struct fuel} : shape :=
   match fuel with
   | O => One
   | S fuel' =>
@@ -83,16 +83,16 @@ Fixpoint compile_shape_f (fuel : nat) (sctxt : sctxt_ty) (sh : shape) {struct fu
          end) sh
   end.
 
-Definition compile_shape (sctxt : sctxt_ty) (sh : shape) : shape :=
+Definition compile_shape {F} (sctxt : list (stcname * list (F * shape))) (sh : shape) : shape :=
   compile_shape_f (S (length sctxt)) sctxt sh.
 
-Fixpoint compile_shapes (sctxt : sctxt_ty) (l : list shape) : list shape :=
+Fixpoint compile_shapes {F} (sctxt : list (stcname * list (F * shape))) (l : list shape) : list shape :=
   match l with
   | [] => []
   | sh :: shs => compile_shape sctxt sh :: compile_shapes sctxt shs
   end.
 
-Lemma compile_shape_f_fuel : forall f1 f2 sctxt sh,
+Lemma compile_shape_f_fuel {F} : forall f1 f2 (sctxt : list (stcname * list (F * shape))) sh,
   (length sctxt < f1)%nat -> (length sctxt < f2)%nat ->
   compile_shape_f f1 sctxt sh = compile_shape_f f2 sctxt sh.
 Proof.
@@ -105,24 +105,24 @@ Proof.
     f_equal; apply map_ext; intros sh; apply IH; lia.
 Qed.
 
-Lemma compile_shape_f_eq : forall f sctxt sh,
+Lemma compile_shape_f_eq {F} : forall f (sctxt : list (stcname * list (F * shape))) sh,
   (length sctxt < f)%nat -> compile_shape_f f sctxt sh = compile_shape sctxt sh.
 Proof. intros; apply compile_shape_f_fuel; [assumption|lia]. Qed.
 
 (*! HOL "cakeml/pancake/pan_structsScript.sml" "compile_shape_def" *)
-Theorem compile_shape_def :
-  (forall sctxt, compile_shape sctxt One = One) /\
-  (forall sctxt shapes, compile_shape sctxt (Comb shapes) = Comb (compile_shapes sctxt shapes)) /\
-  (forall sctxt nm, compile_shape sctxt (Named nm) =
+Theorem compile_shape_def : forall {F},
+  (forall (sctxt : list (stcname * list (F * shape))), compile_shape sctxt One = One) /\
+  (forall (sctxt : list (stcname * list (F * shape))) shapes, compile_shape sctxt (Comb shapes) = Comb (compile_shapes sctxt shapes)) /\
+  (forall (sctxt : list (stcname * list (F * shape))) nm, compile_shape sctxt (Named nm) =
      match dropWhile (fun '(n, fs) => negb (bool_decide (n = nm))) sctxt with
      | (nm, flds) :: sctxt' => Comb (compile_shapes sctxt' (MAP SND flds))
      | _ => One
      end) /\
-  (forall sctxt, compile_shapes sctxt [] = []) /\
-  (forall sctxt sh shs,
+  (forall (sctxt : list (stcname * list (F * shape))), compile_shapes sctxt [] = []) /\
+  (forall (sctxt : list (stcname * list (F * shape))) sh shs,
      compile_shapes sctxt (sh :: shs) = compile_shape sctxt sh :: compile_shapes sctxt shs).
 Proof.
-  repeat split; try reflexivity.
+  intros F. repeat split; try reflexivity.
   - intros sctxt shapes; unfold compile_shape at 1; cbn [compile_shape_f]; f_equal.
     induction shapes as [|sh shs IH]; [reflexivity|]; cbn; f_equal; exact IH.
   - intros sctxt nm; unfold compile_shape at 1; cbn [compile_shape_f].

@@ -160,7 +160,7 @@ Proof.
 Qed.
 
 Lemma share_inst_set_clock op v ad k s :
-  share_inst op v ad (set_clock k s) = PAIR_MAP (fun r => r) (set_clock k) (share_inst op v ad s).
+  share_inst (r := a) op v ad (set_clock k s) = PAIR_MAP (fun r => r) (set_clock k) (share_inst (r := a) op v ad s).
 Proof.
   destruct op; cbn [share_inst];
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,
@@ -392,7 +392,7 @@ Lemma mem_store_ffi x y s s1 : mem_store x y s = SOME s1 -> ffi s1 = ffi s.
 Proof. unfold mem_store; destruct (classical_dec _); intros H; inversion H; reflexivity. Qed.
 
 Lemma share_inst_io op v ad s res t :
-  share_inst op v ad s = (res, t) -> isPREFIX (io_events (ffi s)) (io_events (ffi t)).
+  share_inst (r := a) op v ad s = (res, t) -> isPREFIX (io_events (ffi s)) (io_events (ffi t)).
 Proof.
   intros H; destruct op; cbn [share_inst] in H;
     unfold sh_mem_set_var, sh_mem_load, sh_mem_load_byte, sh_mem_load16, sh_mem_load32,

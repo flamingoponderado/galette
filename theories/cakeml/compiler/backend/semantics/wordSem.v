@@ -547,7 +547,7 @@ Definition flush_state (b : bool) (s : state) : state :=
   else set_locals_size (SOME 0) (set_locals LN s).
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_store_def" *)
-Definition sh_mem_store (a0 w : word a) (s : state) : option (result a) * state :=
+Definition sh_mem_store {r : N} (a0 w : word a) (s : state) : option (result r) * state :=
   if classical_dec (a0 IN sh_mdomain s) then
     match call_FFI (ffi s) (SharedMem MappedWrite) [n2w 0 : word8]
             (word_to_bytes w false ++ word_to_bytes a0 false) with
@@ -563,7 +563,7 @@ Definition sh_mem_load (a0 : word a) (s : state) : option (ffi_result ffi_t) :=
   else NONE.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_store_byte_def" *)
-Definition sh_mem_store_byte (a0 w : word a) (s : state) : option (result a) * state :=
+Definition sh_mem_store_byte {r : N} (a0 w : word a) (s : state) : option (result r) * state :=
   if classical_dec (byte_align a0 IN sh_mdomain s) then
     match call_FFI (ffi s) (SharedMem MappedWrite) [n2w 1 : word8]
             ([get_byte (n2w 0) w false] ++ word_to_bytes a0 false) with
@@ -573,7 +573,7 @@ Definition sh_mem_store_byte (a0 w : word a) (s : state) : option (result a) * s
   else (SOME Error, s).
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_store16_def" *)
-Definition sh_mem_store16 (a0 w : word a) (s : state) : option (result a) * state :=
+Definition sh_mem_store16 {r : N} (a0 w : word a) (s : state) : option (result r) * state :=
   if classical_dec (byte_align a0 IN sh_mdomain s) then
     match call_FFI (ffi s) (SharedMem MappedWrite) [n2w 2 : word8]
             (TAKE 2 (word_to_bytes w false) ++ word_to_bytes a0 false) with
@@ -583,7 +583,7 @@ Definition sh_mem_store16 (a0 w : word a) (s : state) : option (result a) * stat
   else (SOME Error, s).
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_store32_def" *)
-Definition sh_mem_store32 (a0 w : word a) (s : state) : option (result a) * state :=
+Definition sh_mem_store32 {r : N} (a0 w : word a) (s : state) : option (result r) * state :=
   if classical_dec (byte_align a0 IN sh_mdomain s) then
     match call_FFI (ffi s) (SharedMem MappedWrite) [n2w 4 : word8]
             (TAKE 4 (word_to_bytes w false) ++ word_to_bytes a0 false) with
@@ -612,9 +612,9 @@ Definition sh_mem_load32 (a0 : word a) (s : state) : option (ffi_result ffi_t) :
 
 (** Set a variable from the output of a shared-memory load. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_set_var_def" *)
-Definition sh_mem_set_var (r : option (ffi_result ffi_t)) (v : N) (s : state)
-    : option (result a) * state :=
-  match r with
+Definition sh_mem_set_var {r : N} (res : option (ffi_result ffi_t)) (v : N) (s : state)
+    : option (result r) * state :=
+  match res with
   | SOME (FFI_final outcome) => (SOME (FinalFFI outcome), flush_state true s)
   | SOME (FFI_return new_ffi new_bytes) =>
       (NONE, set_var v (Word (word_of_bytes false (n2w 0) new_bytes)) (set_ffi new_ffi s))
@@ -622,7 +622,7 @@ Definition sh_mem_set_var (r : option (ffi_result ffi_t)) (v : N) (s : state)
   end.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "share_inst_def" *)
-Definition share_inst (op : memop) (v : N) (ad : word a) (s : state) : option (result a) * state :=
+Definition share_inst {r : N} (op : memop) (v : N) (ad : word a) (s : state) : option (result r) * state :=
   match op with
   | asm.Load => sh_mem_set_var (sh_mem_load ad s) v s
   | Load8 => sh_mem_set_var (sh_mem_load_byte ad s) v s
@@ -1728,32 +1728,32 @@ Proof.
   injection H as <-; cbn_state; split; lia.
 Qed.
 
-(** HOL's statement also quantifies a vacuous variable [xs]; it is
-    omitted. *)
+(** HOL's statement also quantifies an unused variable [xs], whose type is
+    free. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "alloc_clock" *)
-Theorem alloc_clock : forall (x : word a) names (s1 : state) vs s2,
+Theorem alloc_clock : forall {X : Type} (x : word a) names (xs : X) (s1 : state) vs s2,
   alloc x names s1 = (vs, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
 Proof.
-  intros x names s1 vs s2 H; unfold alloc in H; split_H H;
+  intros X x names xs s1 vs s2 H; unfold alloc in H; split_H H;
     repeat match goal with E : gc _ = SOME _ |- _ => apply gc_clock in E; destruct E end;
     injection H as <- <-; clock_facts; split; lia.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "sh_mem_set_var_clock" *)
-Theorem sh_mem_set_var_clock : forall v (s1 : state) v2 s2 res,
-  sh_mem_set_var res v s1 = (v2, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
+Theorem sh_mem_set_var_clock : forall {rw : N} v (s1 : state) v2 s2 res,
+  sh_mem_set_var (r := rw) res v s1 = (v2, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
 Proof.
-  intros v s1 v2 s2 res H; unfold sh_mem_set_var in H; split_H H;
+  intros rw v s1 v2 s2 res H; unfold sh_mem_set_var in H; split_H H;
     injection H as <- <-; cbn_state; split; lia.
 Qed.
 
-(** HOL's statement also quantifies a vacuous variable [v1]; it is
-    omitted. *)
+(** HOL's statement quantifies an unused variable [v1], whose type is free,
+    and has the result [v2] as a free variable. *)
 (*! HOL "cakeml/compiler/backend/semantics/wordSemScript.sml" "share_inst_clock" *)
-Theorem share_inst_clock : forall op v ad (s1 : state) v2 s2,
-  share_inst op v ad s1 = (v2, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
+Theorem share_inst_clock : forall {rw : N} {X : Type} op v ad (s1 : state) (v1 : X) v2 s2,
+  share_inst (r := rw) op v ad s1 = (v2, s2) -> (clock s2 <= clock s1)%N /\ termdep s2 = termdep s1.
 Proof.
-  intros op v ad s1 v2 s2 H; destruct op; cbn [share_inst] in H;
+  intros rw X op v ad s1 v1 v2 s2 H; destruct op; cbn [share_inst] in H;
     first
       [ apply sh_mem_set_var_clock in H; exact H
       | unfold sh_mem_store, sh_mem_store_byte, sh_mem_store16, sh_mem_store32 in H;
@@ -1786,9 +1786,9 @@ Ltac clock_step IH H :=
           clear H; destruct Hc; clock_facts; split; lia
       | (_, _) = (_, _) => injection H as <- <-; clock_facts; split; lia
       | alloc _ _ _ = (_, _) =>
-          apply alloc_clock in H; destruct H; clock_facts; split; lia
+          apply (alloc_clock _ _ tt) in H; destruct H; clock_facts; split; lia
       | share_inst _ _ _ _ = (_, _) =>
-          apply share_inst_clock in H; destruct H; clock_facts; split; lia
+          apply (share_inst_clock _ _ _ _ tt) in H; destruct H; clock_facts; split; lia
       end
     | match goal with
       | E : evaluate (?p', ?s'') = (?r', ?t) |- _ =>
@@ -2176,6 +2176,9 @@ Definition word_lang_safe_for_space (s : state) (start : N) : Prop :=
 End Semantics.
 
 (** Checks that these are as general as HOL's: the two states of
-    [fix_clock] have unrelated types. *)
+    [fix_clock], and the result and the state of [share_inst], have
+    unrelated types. *)
 Succeed Definition fix_clock_64_32 (s : state 64 nat bool) (p : bool * state 32 unit unit)
   : bool * state 32 unit unit := fix_clock s p.
+Succeed Definition share_inst_64_32 op v (ad : word 64) (s : state 64 nat bool)
+  : option (result 32) * state 64 nat bool := share_inst op v ad s.

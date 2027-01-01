@@ -93,13 +93,14 @@ Definition state_rel s t : Prop :=
   top_addr s = top_addr t.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "locals_rel_def" *)
-Definition locals_rel s t : Prop := locals s ⊑ locals t.
+Definition locals_rel {ffi_u} s (t : state a ffi_u) : Prop := locals s ⊑ locals t.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "locals_strong_rel_def" *)
-Definition locals_strong_rel s t : Prop := locals s = locals t.
+Definition locals_strong_rel {ffi_u} s (t : state a ffi_u) : Prop := locals s = locals t.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "locals_ext_rel_def" *)
-Definition locals_ext_rel (a0 b a' b' : state a ffi_t) : Prop :=
+Definition locals_ext_rel {b1 b2 : N} {ffi1 ffi2 ffi_u} (a0 : state b1 ffi1) (b : state b2 ffi2)
+    (a' : state a ffi_t) (b' : state a ffi_u) : Prop :=
   FDIFF (locals a') (FDOM (locals a0)) = FDIFF (locals b') (FDOM (locals b)).
 
 Lemma state_rel_set_locals s t l : state_rel s t -> set_locals l t = set_locals l s.
@@ -248,10 +249,10 @@ Implicit Types s t : state a ffi_t.
 Implicit Types f g : fmap varname (word_lab a).
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "res_var_submap_res_var" *)
-Theorem res_var_submap_res_var : forall f g x y,
+Theorem res_var_submap_res_var : forall {K V} `{EqDecision K} (f g : fmap K V) x y,
   f ⊑ g -> res_var f (x, y) ⊑ res_var g (x, y).
 Proof.
-  intros f g x [y|] H; cbn [res_var];
+  intros K V dK f g x [y|] H; cbn [res_var];
     [apply SUBMAP_IMP_FUPDATE_SUBMAP|apply SUBMAP_IMP_DOMSUB_SUBMAP]; exact H.
 Qed.
 
@@ -265,10 +266,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "opt_mmap_some_then_subset_fdom" *)
-Theorem opt_mmap_some_then_subset_fdom : forall vs f (vals : list (word_lab a)),
+Theorem opt_mmap_some_then_subset_fdom : forall {K V} (vs : list K) (f : fmap K V) vals,
   OPT_MMAP (FLOOKUP f) vs = SOME vals -> set vs SUBSET FDOM f.
 Proof.
-  intros vs f vals H x Hx. apply IN_set in Hx.
+  intros K V vs f vals H x Hx. apply IN_set in Hx.
   destruct (OPT_MMAP_In_SOME _ _ _ x H Hx) as [y Hy]. unfold_sets; unfold FDOM; congruence.
 Qed.
 
@@ -670,12 +671,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "opt_mmap_flookup_some_then_same_fdom" *)
-Theorem opt_mmap_flookup_some_then_same_fdom : forall vs (fm : fmap varname (word_lab a)) vals
-    (upd_vals : list (word_lab a)),
+Theorem opt_mmap_flookup_some_then_same_fdom : forall {K V} `{EqDecision K} (vs : list K) (fm : fmap K V) vals
+    (upd_vals : list V),
   OPT_MMAP (FLOOKUP fm) vs = SOME vals /\ LENGTH vs = LENGTH upd_vals ->
   FDOM (fm |++ ZIP (vs, upd_vals)) = FDOM fm.
 Proof.
-  intros vs fm vals upd [H _]. apply functional_extensionality; intros k.
+  intros K V dK vs fm vals upd [H _]. apply functional_extensionality; intros k.
   apply propositional_extensionality. rewrite FDOM_FUPDATE_LIST_iff. unfold_sets. split; [|tauto].
   intros [Hk|Hk]; [exact Hk|]. apply In_map_fst_ZIP in Hk.
   destruct (OPT_MMAP_In_SOME _ _ _ k H Hk) as [y Hy]. unfold FDOM. congruence.
@@ -752,12 +753,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "fdom_eq_flookup_thm" *)
-Theorem fdom_eq_flookup_thm : forall f1 f2 : fmap K V,
+Theorem fdom_eq_flookup_thm : forall {W} (f1 : fmap K V) (f2 : fmap K W),
   FDOM f1 = FDOM f2 <->
   (forall x, (exists v, FLOOKUP f1 x = SOME v) -> (exists v, FLOOKUP f2 x = SOME v)) /\
   (forall x, FLOOKUP f1 x = NONE -> FLOOKUP f2 x = NONE).
 Proof.
-  intros f1 f2. split.
+  intros W f1 f2. split.
   - intros E. split.
     + intros x [v Hv]. assert (Hd : FDOM f1 x) by (unfold FDOM; congruence).
       rewrite E in Hd. unfold FDOM in Hd. destruct (FLOOKUP f2 x); [eexists; reflexivity|congruence].
@@ -828,7 +829,7 @@ Proof.
       * apply map_ext_in. intros k Hk. rewrite FLOOKUP_UPDATE. destruct (decide (v = k)) as [->|]; [|reflexivity].
         exfalso. apply MEM_In in Hk. rewrite Hk in Hnv. discriminate.
     + rewrite <- Hes. apply OPT_MMAP_ext_In''. intros x Hx.
-      apply update_locals_not_vars_eval_eq'; [exact w|].
+      apply (update_locals_not_vars_eval_eq' _ _ w).
       apply (Hv v); [apply MEM_In; left; reflexivity|apply MEM_In; right; exact Hx].
     + rewrite !LENGTH_length in *. cbn [length] in Hl. lia.
     + exact Hd.
@@ -1463,10 +1464,10 @@ Definition state_rel_code s t : Prop :=
   top_addr s = top_addr t.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "fdom_subset_flookup_thm" *)
-Theorem fdom_subset_flookup_thm : forall {K V} (f g : fmap K V),
+Theorem fdom_subset_flookup_thm : forall {K V W} (f : fmap K V) (g : fmap K W),
   FDOM f SUBSET FDOM g <-> (forall x p, FLOOKUP f x = SOME p -> exists q, FLOOKUP g x = SOME q).
 Proof.
-  intros K V f g. unfold_sets; unfold FDOM. split.
+  intros K V W f g. unfold_sets; unfold FDOM. split.
   - intros H x p Hx. specialize (H x). destruct (FLOOKUP g x); [eexists; reflexivity|].
     exfalso; apply H; [congruence|reflexivity].
   - intros H x Hx. destruct (FLOOKUP f x) eqn:E; [|contradiction].
@@ -1486,7 +1487,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "code_inl_rel_def" *)
-Definition code_inl_rel (inl_fs : fmap funname (list varname * prog a)) s t : Prop :=
+Definition code_inl_rel {ffi_u} (inl_fs : fmap funname (list varname * prog a)) s (t : state a ffi_u) : Prop :=
   forall fname args prog,
     FLOOKUP (code s) fname = SOME (args, prog) ->
     exists inl_bag,
@@ -1877,11 +1878,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "fdoms_eq_opt_mmap_flookup_some" *)
-Theorem fdoms_eq_opt_mmap_flookup_some : forall (vs : list K) fm fm' (vals : list V),
+Theorem fdoms_eq_opt_mmap_flookup_some : forall {W} (vs : list K) fm (fm' : fmap K W) (vals : list V),
   FDOM fm = FDOM fm' /\ OPT_MMAP (FLOOKUP fm) vs = SOME vals ->
   exists z, OPT_MMAP (FLOOKUP fm') vs = SOME z.
 Proof.
-  intros vs fm fm' vals [Hd H]. apply OPT_MMAP_SOME_ALL. intros x Hx.
+  intros W vs fm fm' vals [Hd H]. apply OPT_MMAP_SOME_ALL. intros x Hx.
   destruct (proj1 (OPT_MMAP_SOME_ALL _ vs) (ex_intro _ _ H) x Hx) as [y Hy].
   assert (Hin : FDOM fm' x) by (rewrite <- Hd; unfold FDOM; congruence).
   unfold FDOM in Hin. destruct (FLOOKUP fm' x); [eauto|contradiction].
@@ -1899,7 +1900,7 @@ Theorem opt_mmap_update_locals_not_vars_eval_eq : forall (es : list (exp a)) n v
   OPT_MMAP (eval (set_locals (locals s |+ (n, w)) s)) es = SOME vs.
 Proof.
   intros es n vs w s [Hn H]. rewrite <- H. apply OPT_MMAP_ext_In''. intros e He.
-  apply update_locals_not_vars_eval_eq'; [exact w|]. intros Hm. apply Hn, MEM_In.
+  apply (update_locals_not_vars_eval_eq' _ _ w). intros Hm. apply Hn, MEM_In.
   eapply In_FLAT_MAP; [exact He|apply MEM_In, Hm].
 Qed.
 
@@ -2408,7 +2409,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "transform_branch_correct" *)
-Theorem transform_branch_correct : forall (p : prog a) s r s' (res : option early_exit) ld rts,
+Theorem transform_branch_correct : forall {X} (p : prog a) s r s' (res : X) ld rts,
   evaluate (p, s) = (r, s') /\
   (forall retvs, r = SOME (Return retvs) -> LENGTH rts = LENGTH retvs) /\
   (forall x, MEM x rts -> ~ MEM x (var_prog p)) /\
@@ -2427,7 +2428,7 @@ Theorem transform_branch_correct : forall (p : prog a) s r s' (res : option earl
     | res => r1 = res
     end.
 Proof.
-  intros p s r s' res ld rts (H1 & H2 & H3 & H4 & H5 & H6).
+  intros X p s r s' res ld rts (H1 & H2 & H3 & H4 & H5 & H6).
   exact (transform_branch_G (p, s) r s' ld rts H1 H2 H3 H4 H5 H6).
 Qed.
 
@@ -2701,12 +2702,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "opt_mmap_update_list_locals_not_vars_eval_eq'" *)
-Theorem opt_mmap_update_list_locals_not_vars_eval_eq' : forall (es : list (exp a)) vs (ws : list (word_lab a))
+Theorem opt_mmap_update_list_locals_not_vars_eval_eq' : forall {X} (es : list (exp a)) vs (ws : X)
     (vals : list (word_lab a)) s locs,
   (forall x, MEM x vs -> ~ MEM x (FLAT (MAP var_cexp es))) /\ LENGTH vs = LENGTH vals ->
   OPT_MMAP (eval (set_locals (locs |++ ZIP (vs, vals)) s)) es = OPT_MMAP (eval (set_locals locs s)) es.
 Proof.
-  intros es vs ws vals s locs [Hv Hl].
+  intros X es vs ws vals s locs [Hv Hl].
   pose proof (opt_mmap_update_list_locals_not_vars_eval_eq es vs vals (set_locals locs s) _
                 (conj Hv (conj eq_refl Hl))) as H.
   rewrite sl_locals, sl_sl in H. exact H.
@@ -2717,7 +2718,7 @@ End Aux.
 Section AuxFmap.
 Context {K V : Type} `{HK : EqDecision K}.
 
-Lemma FDOM_FEMPTY_ZIP (zs : list K) (vs : list V) x :
+Lemma FDOM_FEMPTY_ZIP {W} (zs : list K) (vs : list W) x :
   LENGTH zs = LENGTH vs -> (x IN FDOM (FEMPTY |++ ZIP (zs, vs)) <-> In x zs).
 Proof.
   intros Hl. unfold_sets. rewrite FDOM_FUPDATE_LIST_iff, In_ZIP_fst_iff by exact Hl. unfold_sets; unfold FDOM.
@@ -2725,13 +2726,13 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "FDIFF_fupdate_list_empty_flookup_var" *)
-Local Theorem FDIFF_fupdate_list_empty_flookup_var : forall (fm : fmap K V) zs (val val2 : V) fm' x v,
+Local Theorem FDIFF_fupdate_list_empty_flookup_var : forall {W} (fm : fmap K V) zs (val : V) (val2 : W) fm' x v,
   FDIFF (fm |++ ZIP (zs, REPLICATE (LENGTH zs) val)) (FDOM (FEMPTY |++ ZIP (zs, REPLICATE (LENGTH zs) val2))) ⊑ fm' /\
   FLOOKUP fm x = SOME v /\
   ~ MEM x zs ->
   FLOOKUP fm' x = SOME v.
 Proof.
-  intros fm zs val val2 fm' x v (Hs & Hx & Hn). apply Hs. rewrite FLOOKUP_FDIFF.
+  intros W fm zs val val2 fm' x v (Hs & Hx & Hn). apply Hs. rewrite FLOOKUP_FDIFF.
   destruct (classical_dec _) as [Hi|_].
   - apply FDOM_FEMPTY_ZIP in Hi; [|rewrite LENGTH_REPLICATE; reflexivity]. exfalso; apply Hn, MEM_In, Hi.
   - rewrite FLOOKUP_FUPDATE_LIST_notin; [exact Hx|]. rewrite In_ZIP_fst_iff by (rewrite LENGTH_REPLICATE; reflexivity).
@@ -2739,13 +2740,13 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "FDIFF_fupdate_list_empty_flookup" *)
-Local Theorem FDIFF_fupdate_list_empty_flookup : forall xs (fm : fmap K V) zs (val val2 : V) fm' vs,
+Local Theorem FDIFF_fupdate_list_empty_flookup : forall {W} xs (fm : fmap K V) zs (val : V) (val2 : W) fm' vs,
   FDIFF (fm |++ ZIP (zs, REPLICATE (LENGTH zs) val)) (FDOM (FEMPTY |++ ZIP (zs, REPLICATE (LENGTH zs) val2))) ⊑ fm' /\
   OPT_MMAP (FLOOKUP fm) xs = SOME vs /\
   (forall x, MEM x xs -> ~ MEM x zs) ->
   OPT_MMAP (FLOOKUP fm') xs = SOME vs.
 Proof.
-  intros xs fm zs val val2 fm' vs (Hs & Ho & Hn). rewrite <- Ho. apply OPT_MMAP_ext_In''. intros x Hx.
+  intros W xs fm zs val val2 fm' vs (Hs & Ho & Hn). rewrite <- Ho. apply OPT_MMAP_ext_In''. intros x Hx.
   destruct (OPT_MMAP_In_SOME _ _ _ x Ho Hx) as [y Hy]. rewrite Hy.
   apply (FDIFF_fupdate_list_empty_flookup_var fm zs val val2 fm' x y). split; [exact Hs|]. split; [exact Hy|].
   apply Hn, MEM_In, Hx.
@@ -3604,10 +3605,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "exps_of_unreach_elim" *)
-Theorem exps_of_unreach_elim : forall (p : prog a) q (r : option early_exit) e (rt : option early_exit),
+Theorem exps_of_unreach_elim : forall {X} (p : prog a) q (r : option early_exit) e (rt : X),
   unreach_elim p = (q, r) /\ MEM e (exps_of q) -> MEM e (exps_of p).
 Proof.
-  intros p; induction p using cprog_nested_ind; intros q0 r0 ex rt [Hu He]; cbn [unreach_elim] in Hu.
+  intros X p; induction p using cprog_nested_ind; intros q0 r0 ex rt [Hu He]; cbn [unreach_elim] in Hu.
   all: try (injection Hu as <- _; exact He).
   - destruct (unreach_elim p) as [p' r'] eqn:E. injection Hu as <- _. cbn [exps_of] in *.
     mem2in. cbn [In] in *. destruct He as [He|He]; [left; exact He|right].
@@ -3830,15 +3831,15 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "fst_map_3_f" *)
-Theorem fst_map_3_f : forall inl_fs (x : funname * (list varname * prog a)),
+Theorem fst_map_3_f : forall {P} inl_fs (x : funname * (P * prog a)),
   FST x = (FST ∘ (fun '(name, (params, body)) => (name, (params, inline_prog (fdomsub inl_fs name) body)))) x.
-Proof. intros inl_fs [name [params body]]. reflexivity. Qed.
+Proof. intros P inl_fs [name [params body]]. reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/proofs/crep_inlineProofScript.sml" "compile_inline_distinct" *)
-Theorem compile_inline_distinct : forall (crep_code : list (funname * (list varname * prog a))) inl_fs,
+Theorem compile_inline_distinct : forall {P} (crep_code : list (funname * (P * prog a))) inl_fs,
   ALL_DISTINCT (MAP FST crep_code) -> ALL_DISTINCT (MAP FST (compile_inl_prog inl_fs crep_code)).
 Proof.
-  intros crep_code inl_fs H. unfold compile_inl_prog. rewrite map_map.
+  intros P crep_code inl_fs H. unfold compile_inl_prog. rewrite map_map.
   erewrite map_ext; [exact H|]. intros [name [params body]]. reflexivity.
 Qed.
 

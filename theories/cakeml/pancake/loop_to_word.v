@@ -60,7 +60,7 @@ Fixpoint toNumSet (l : list N) : num_set :=
   end.
 
 (*! HOL "cakeml/pancake/loop_to_wordScript.sml" "fromNumSet_def" *)
-Definition fromNumSet (t : num_set) : list N := MAP FST (toAList t).
+Definition fromNumSet {V} (t : num_map V) : list N := MAP FST (toAList t).
 
 (*! HOL "cakeml/pancake/loop_to_wordScript.sml" "mk_new_cutset_def" *)
 Definition mk_new_cutset (ctxt : num_map N) (l : num_set) : num_set :=

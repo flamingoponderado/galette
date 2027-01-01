@@ -373,8 +373,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/pancake/crep_inlineScript.sml" "compile_inl_prog_def" *)
-Definition compile_inl_prog (inl_fs : inl_map) (prog : list (funname * (list varname * crepLang.prog a)))
-    : list (funname * (list varname * crepLang.prog a)) :=
+Definition compile_inl_prog {P} (inl_fs : inl_map) (prog : list (funname * (P * crepLang.prog a)))
+    : list (funname * (P * crepLang.prog a)) :=
   MAP (fun '(name, (params, body)) => (name, (params, inline_prog (fdomsub inl_fs name) body))) prog.
 
 (*! HOL "cakeml/pancake/crep_inlineScript.sml" "compile_inl_top_def" *)

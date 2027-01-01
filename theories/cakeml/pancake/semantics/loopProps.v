@@ -136,7 +136,7 @@ Proof. induction 1; cbn; congruence. Qed.
 
 (** [eval] reads only the locals, globals, memory, [mdomain], [base_addr]
     and [top_addr] of the state. *)
-Lemma eval_state_cong_gen s t e :
+Lemma eval_state_cong_gen {ffi_u} s (t : state a ffi_u) e :
   globals s = globals t -> memory s = memory t -> mdomain s = mdomain t ->
   base_addr s = base_addr t -> top_addr s = top_addr t ->
   (forall n, In n (locals_touched e) -> lookup n (locals s) = lookup n (locals t)) ->
@@ -386,8 +386,8 @@ Ltac prove_lt :=
 Section Props1.
 Context {a : N} {ffi_t : Type}.
 
-Lemma cut_res_NONE_SOME live (s : state a ffi_t) r t :
-  cut_res live (NONE, s) = (SOME r, t) -> r = Error \/ r = TimeOut.
+Lemma cut_res_NONE_SOME (live : num_set) (s : state a ffi_t) r t :
+  cut_res (b := a) live (NONE, s) = (SOME r, t) -> r = Error \/ r = TimeOut.
 Proof.
   cbn [cut_res IS_SOME]; destruct (cut_state live s); [|intros H; inversion H; auto].
   destruct (_ =? _)%N; intros H; inversion H; auto.
@@ -463,13 +463,13 @@ Qed.
 
 
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "locals_touched_eq_eval_eq" *)
-Theorem locals_touched_eq_eval_eq : forall (s : state a ffi_t) e (t : state a ffi_t),
+Theorem locals_touched_eq_eval_eq : forall {ffi_u} (s : state a ffi_t) e (t : state a ffi_u),
   globals s = globals t /\ memory s = memory t /\ mdomain s = mdomain t /\
   base_addr s = base_addr t /\ top_addr s = top_addr t /\
   (forall n, MEM n (locals_touched e) -> lookup n (locals s) = lookup n (locals t)) ->
   eval t e = eval s e.
 Proof.
-  intros s e t (H1 & H2 & H3 & H4 & H5 & H6). symmetry.
+  intros ffi_u s e t (H1 & H2 & H3 & H4 & H5 & H6). symmetry.
   apply eval_state_cong_gen; auto. intros n Hn; apply H6, MEM_In, Hn.
 Qed.
 
@@ -574,13 +574,13 @@ Section Props2.
 Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
-Lemma cut_state_eq live s s' :
+Lemma cut_state_eq (live : num_set) s s' :
   cut_state live s = SOME s' ->
   s' = set_locals (inter (locals s) live) s /\ domain live SUBSET domain (locals s).
 Proof. unfold cut_state; destruct (classical_dec _); intros H; inversion H; auto. Qed.
 
-Lemma cut_res_NONE_eq live s s' :
-  cut_res live (NONE, s) = (NONE, s') ->
+Lemma cut_res_NONE_eq (live : num_set) s s' :
+  cut_res (b := a) live (NONE, s) = (NONE, s') ->
   s' = dec_clock (set_locals (inter (locals s) live) s) /\ clock s <> 0 /\
   domain live SUBSET domain (locals s).
 Proof.
@@ -726,36 +726,47 @@ Section Props3.
 Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
+Lemma evaluate_nested_seq_NONE : forall (p : list (prog a)) s st q,
+  evaluate (nested_seq p, s) = (NONE, st) ->
+  evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq q, st).
+Proof.
+  induction p as [|c p IH]; intros s st q H.
+  - cbn [nested_seq app] in *. rewrite evaluate_unfold in H; cbn in H.
+    injection H as <-; reflexivity.
+  - cbn [nested_seq app] in *. unfold_eval_in H. unfold_eval.
+    destruct (evaluate (c, s)) as [[r|] s1]; [discriminate|]. cbn beta iota in *.
+    apply IH, H.
+Qed.
+
+End Props3.
+
+(** The three clauses have independent types, as in HOL. *)
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "evaluate_nested_seq_cases" *)
-Theorem evaluate_nested_seq_cases :
-  (forall (p q : list (prog a)) s st t,
+Theorem evaluate_nested_seq_cases : forall {a1 a2 a3 : N} {ffi1 ffi2 ffi3 : Type},
+  (forall (p q : list (prog a1)) (s st t : state a1 ffi1),
     evaluate (nested_seq (p ++ q), s) = (NONE, t) /\
     evaluate (nested_seq p, s) = (NONE, st) ->
     evaluate (nested_seq q, st) = (NONE, t)) /\
-  (forall (p : list (prog a)) s st q,
+  (forall (p : list (prog a2)) (s st : state a2 ffi2) q,
     evaluate (nested_seq p, s) = (NONE, st) ->
     evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq q, st)) /\
-  (forall (p : list (prog a)) s res st q,
+  (forall (p : list (prog a3)) (s : state a3 ffi3) res st q,
     evaluate (nested_seq p, s) = (res, st) /\ res <> NONE ->
     evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq p, s)).
 Proof.
-  assert (A2 : forall (p : list (prog a)) s st q,
-    evaluate (nested_seq p, s) = (NONE, st) ->
-    evaluate (nested_seq (p ++ q), s) = evaluate (nested_seq q, st)).
-  { induction p as [|c p IH]; intros s st q H.
-    - cbn [nested_seq app] in *. rewrite evaluate_unfold in H; cbn in H.
-      injection H as <-; reflexivity.
-    - cbn [nested_seq app] in *. unfold_eval_in H. unfold_eval.
-      destruct (evaluate (c, s)) as [[r|] s1]; [discriminate|]. cbn beta iota in *.
-      apply IH, H. }
-  split; [|split; [exact A2|]].
-  - intros p q s st t [H1 H2]. rewrite (A2 p s st q H2) in H1. exact H1.
+  intros a1 a2 a3 ffi1 ffi2 ffi3.
+  split; [|split; [exact evaluate_nested_seq_NONE|]].
+  - intros p q s st t [H1 H2]. rewrite (evaluate_nested_seq_NONE p s st q H2) in H1. exact H1.
   - induction p as [|c p IH]; intros s res st q [H Hr].
     + cbn [nested_seq] in H. rewrite evaluate_unfold in H; cbn in H. congruence.
     + cbn [nested_seq app] in *. rewrite H. unfold_eval. unfold_eval_in H.
       destruct (evaluate (c, s)) as [[r|] s1]; cbn beta iota in *; [exact H|].
       rewrite (IH s1 res st q (conj H Hr)). exact H.
 Qed.
+
+Section Props3b.
+Context {a : N} {ffi_t : Type}.
+Implicit Types s t : state a ffi_t.
 
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "survives_nested_seq_intro" *)
 Theorem survives_nested_seq_intro : forall (p q : list (prog a)) n,
@@ -910,7 +921,7 @@ Proof.
   - intros (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9); subst; reflexivity.
 Qed.
 
-Lemma cut_res_lc l r s r' s' : cut_res l (r, s) = (r', s') -> lc_eq s s'.
+Lemma cut_res_lc (l : num_set) r s r' s' : cut_res (b := a) l (r, s) = (r', s') -> lc_eq s s'.
 Proof.
   unfold cut_res; destruct (IS_SOME r); [intros H; inversion H; subst; repeat split|].
   destruct (cut_state l s) as [s0|] eqn:E; [|intros H; inversion H; subst; repeat split].
@@ -958,8 +969,8 @@ Proof.
   all: try solve [lc_solve].
 Qed.
 
-Lemma cut_res_lookup l r s r' s' n :
-  cut_res l (r, s) = (r', s') -> n IN domain l ->
+Lemma cut_res_lookup (l : num_set) r s r' s' n :
+  cut_res (b := a) l (r, s) = (r', s') -> n IN domain l ->
   lookup n (locals s') = lookup n (locals s) \/ r' = SOME TimeOut.
 Proof.
   intros H Hn; unfold cut_res in H; destruct (IS_SOME r); [inversion H; auto|].
@@ -1018,7 +1029,7 @@ Proof.
   all: try (lk_chain; first [reflexivity | (rewrite lookup_inter_dom by (apply FOLDL_insert_domain; assumption); lk_chain; reflexivity)]).
 Qed.
 
-End Props3.
+End Props3b.
 
 (** ** Adding clock *)
 
@@ -1068,7 +1079,7 @@ Lemma mem_store_set_clock adr w k s :
   mem_store adr w (set_clock k s) = OPTION_MAP (set_clock k) (mem_store adr w s).
 Proof. unfold mem_store; cbn [mdomain set_clock]; destruct (classical_dec _); reflexivity. Qed.
 
-Lemma cut_state_set_clock l k s :
+Lemma cut_state_set_clock {L} (l : num_map L) k s :
   cut_state l (set_clock k s) = OPTION_MAP (set_clock k) (cut_state l s).
 Proof. unfold cut_state; cbn [locals set_clock]; destruct (classical_dec _); reflexivity. Qed.
 
@@ -1096,7 +1107,7 @@ Section Clock2.
 Context {a : N} {ffi_t : Type}.
 Implicit Types s t : state a ffi_t.
 
-Lemma cut_res_add_clock' l r s q s' ck :
+Lemma cut_res_add_clock' {L} {b : N} (l : num_map L) (r : option (result b)) s q s' ck :
   cut_res l (r, s) = (q, s') -> q <> SOME TimeOut ->
   cut_res l (r, set_clock (clock s + ck) s) = (q, set_clock (clock s' + ck) s').
 Proof.
@@ -1114,8 +1125,8 @@ Ltac state_eq :=
   cbn [clock locals globals memory mdomain sh_mdomain code be ffi base_addr top_addr];
   f_equal; lia.
 
-Lemma cut_res_not_timeout l r s q s' :
-  cut_res l (r, s) = (q, s') -> q <> SOME TimeOut -> r <> SOME TimeOut.
+Lemma cut_res_not_timeout (l : num_set) r s q s' :
+  cut_res (b := a) l (r, s) = (q, s') -> q <> SOME TimeOut -> r <> SOME TimeOut.
 Proof. intros H Hq ->; cbn in H; inversion H; subst; congruence. Qed.
 
 Ltac rnt := first [discriminate | assumption | congruence
@@ -1207,11 +1218,11 @@ Theorem eval_upd_locals_clock_eq : forall t e l ck,
 Proof. intros; rewrite eval_set_clock; reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "cut_res_add_clock" *)
-Theorem cut_res_add_clock : forall l res s q r ck,
+Theorem cut_res_add_clock : forall {L} {b : N} (l : num_map L) (res : option (result b)) s q r ck,
   cut_res l (res, s) = (q, r) /\ q <> SOME TimeOut ->
   cut_res l (res, set_clock (ck + clock s) s) = (q, set_clock (ck + clock r) r).
 Proof.
-  intros l res s q r ck [H1 H2]. rewrite !(N.add_comm ck).
+  intros L b l res s q r ck [H1 H2]. rewrite !(N.add_comm ck).
   exact (cut_res_add_clock' l res s q r ck H1 H2).
 Qed.
 
@@ -1231,7 +1242,7 @@ Implicit Types s t : state a ffi_t.
 Theorem evaluate_nested_seq_comb_seq : forall (p q : list (prog a)) t,
   evaluate (Seq (nested_seq p) (nested_seq q), t) = evaluate (nested_seq (p ++ q), t).
 Proof.
-  intros p q t. destruct (@evaluate_nested_seq_cases a ffi_t) as (_ & C2 & C3).
+  intros p q t. destruct (@evaluate_nested_seq_cases a a a ffi_t ffi_t ffi_t) as (_ & C2 & C3).
   unfold_eval. destruct (evaluate (nested_seq p, t)) as [[r|] s1] eqn:E; cbn beta iota.
   - assert (Hn : SOME r <> NONE) by discriminate.
     rewrite (C3 p t (SOME r) s1 q (conj E Hn)). exact (eq_sym E).
@@ -1300,7 +1311,7 @@ Proof.
   first [apply pre_refl | eapply call_FFI_prefix; eassumption].
 Qed.
 
-Lemma cut_res_ffi l r s r' s' : cut_res l (r, s) = (r', s') -> ffi s' = ffi s.
+Lemma cut_res_ffi (l : num_set) r s r' s' : cut_res (b := a) l (r, s) = (r', s') -> ffi s' = ffi s.
 Proof.
   unfold cut_res; destruct (IS_SOME r); [intros H; inversion H; reflexivity|].
   destruct (cut_state l s) as [s0|] eqn:E; [|intros H; inversion H; reflexivity].
@@ -1373,7 +1384,7 @@ Lemma io_whole (p : prog a) s q u :
   evaluate (p, s) = (q, u) -> is_true (isPREFIX (io_events (ffi s)) (io_events (ffi u))).
 Proof. apply evaluate_io_events_mono. Qed.
 
-Lemma io_cut l r s r' s' : cut_res l (r, s) = (r', s') -> io_events (ffi s') = io_events (ffi s).
+Lemma io_cut (l : num_set) r s r' s' : cut_res (b := a) l (r, s) = (r', s') -> io_events (ffi s') = io_events (ffi s).
 Proof. intros H. rewrite (cut_res_ffi _ _ _ _ _ H). reflexivity. Qed.
 
 (*! HOL "cakeml/pancake/semantics/loopPropsScript.sml" "evaluate_add_clock_io_events_mono" *)
