@@ -339,14 +339,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_allocProofScript.sml" "fake_moves_distinct_tar_reg" *)
-Theorem fake_moves_distinct_tar_reg : forall prio ls ssal ssar na (l r : prog a) a0 b c0,
+Theorem fake_moves_distinct_tar_reg : forall {X : Type} prio ls ssal ssar na (l r : prog a) a0 b c0 (conf : X),
   fake_moves prio ls ssal ssar na = (l, (r, (a0, (b, c0)))) ->
   every_inst distinct_tar_reg l /\ every_inst distinct_tar_reg r.
 Proof.
-  intros prio; induction ls as [|h ls IH]; intros ssal ssar na l r a0 b c0 E; cbn [fake_moves] in E.
+  intros X prio; induction ls as [|h ls IH]; intros ssal ssar na l r a0 b c0 conf E; cbn [fake_moves] in E.
   - injection E as <- <- _ _ _. split; reflexivity.
   - destruct (fake_moves prio ls ssal ssar na) as [mL [mR [n' [sL sR]]]] eqn:E1.
-    destruct (IH _ _ _ _ _ _ _ _ E1) as [H1 H2].
+    destruct (IH _ _ _ _ _ _ _ _ conf E1) as [H1 H2].
     destruct (lookup h sL), (lookup h sR); injection E as <- <- _ _ _;
       cbn [every_inst fake_move distinct_tar_reg]; unfold is_true in *; rewrite ?H1, ?H2; split; reflexivity.
 Qed.
@@ -386,7 +386,7 @@ Lemma fix_inconsistencies_dtr prio ssaL ssaR na (cL cR : prog a) n s :
 Proof.
   unfold fix_inconsistencies. destruct (merge_moves _ ssaL ssaR na) as [mL [mR [n' [sL sR]]]].
   destruct (fake_moves prio _ sL sR n') as [fL [fR [n'' [sL' sR']]]] eqn:Ef.
-  intros E; injection E as <- <- _ _. destruct (fake_moves_distinct_tar_reg _ _ _ _ _ _ _ _ _ _ Ef) as [H1 H2].
+  intros E; injection E as <- <- _ _. destruct (fake_moves_distinct_tar_reg _ _ _ _ _ _ _ _ _ _ tt Ef) as [H1 H2].
   cbn [every_inst]. split; assumption.
 Qed.
 

@@ -42,8 +42,8 @@ Open Scope N_scope.
 (** The projection carrier of [riscv_target].  HOL leaves this type to
     inference; naming it keeps the statements below readable. *)
 Definition riscv_proj_type : Type :=
-  word5 * word2 * option TransferControl * exception * (word5 -> word64) *
-  (word64 * word8 -> Prop) * word64.
+  word5 * (word2 * (option TransferControl * (exception * ((word5 -> word64) *
+    ((word64 * word8 -> Prop) * word64))))).
 
 (*! HOL "cakeml/compiler/backend/riscv/proofs/riscv_configProofScript.sml" "is_riscv_machine_config_def" *)
 Definition is_riscv_machine_config

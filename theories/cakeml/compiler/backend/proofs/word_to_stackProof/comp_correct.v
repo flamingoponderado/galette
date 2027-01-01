@@ -337,7 +337,7 @@ Proof.
   destruct (wordSem.cut_envs names (wordSem.locals s)) as [envs|] eqn:Ecut.
   2:{ unfold wordSem.alloc in Hev. rewrite Ecut in Hev. injection Hev as <- _. congruence. }
   destruct (N.le_gt_cases 1 f) as [Hf|Hf].
-  - destruct (evaluate_wLive ac k f f' lens names bs n q1 bs1 n1 s t envs) as (t5 & E5 & HR0 & HR & HL5 & HS5 & HG5).
+  - destruct (evaluate_wLive (X := unit) ac k f f' lens names bs n q1 bs1 n1 s t envs) as (t5 & _ & E5 & HR0 & HR & HL5 & HS5 & HG5).
     { split; [exact Ew|]. split; [intros x Hx; apply Hdom; left; exact Hx|].
       split; [intros x Hx; apply Hdom; right; exact Hx|]. split; [exact H|]. split; [exact Hf|]. split; [exact Ecut|].
       split; [exact Hbs1|]. split; [exact Hbs2|]. exact Hpre. }

@@ -134,18 +134,21 @@ Proof.
       apply (cc_Halt p s1 w bytes len Hc Hf res mc_conf s2 code2 labs t1 ms1 Ho Hev Hres Henc R).
 Qed.
 
+(** HOL's existential [t2] is unused, so its type is free (and [Inhabited],
+    as HOL types are never empty). *)
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "compile_correct" *)
-Theorem compile_correct : forall (s1 : labSem.state a config Ffi) res (mc_conf : machine_config a B C)
+Theorem compile_correct : forall {X : Type} `{Inhabited X} (s1 : labSem.state a config Ffi) res (mc_conf : machine_config a B C)
     s2 code2 labs (t1 : asm_state a) ms1 p,
   oracle_tie mc_conf ms1 s1 /\
   labSem.evaluate s1 = (res, s2) /\ res <> Error /\
   encoder_correct mc_conf.(target) /\
   state_rel (mc_conf, (code2, (labs, p))) s1 t1 ms1 ->
-  exists k (t2 : asm_state a) ms2,
+  exists k (t2 : X) ms2,
     targetSem.evaluate mc_conf s1.(ffi) (s1.(clock) + k) ms1 = (res, (ms2, s2.(ffi))).
 Proof.
-  intros s1 res mc_conf s2 code2 labs t1 ms1 p H.
-  exact (cc_goal_all p (clock s1) s1 eq_refl res mc_conf s2 code2 labs t1 ms1 H).
+  intros X IX s1 res mc_conf s2 code2 labs t1 ms1 p H.
+  destruct (cc_goal_all p (clock s1) s1 eq_refl res mc_conf s2 code2 labs t1 ms1 H) as (k & _ & ms2 & E).
+  exists k, (inhabitant X), ms2. exact E.
 Qed.
 
 End CompileCorrect.

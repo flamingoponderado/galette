@@ -240,38 +240,38 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "enc_lines_again_line_labs_exist" *)
-Theorem enc_lines_again_line_labs_exist : forall labs' labs ffis pos enc (lines : list (line a))
-    acc ok res ok',
+Theorem enc_lines_again_line_labs_exist : forall {X : Type} labs' labs ffis pos enc (lines : list (line a))
+    acc ok res ok' (k : X),
   enc_lines_again labs ffis pos enc lines (acc, ok) = (res, ok') /\
   EVERY (line_labs_exist labs') acc /\
   EVERY (line_labs_exist labs') lines ->
   EVERY (line_labs_exist labs') res.
 Proof.
-  intros labs' labs ffis pos enc lines. revert pos.
-  induction lines as [|[k1 k2 l|x1 x2 l|x w bytes l] xs IH]; intros pos acc ok res ok' (H & Ha & Hl);
+  intros X labs' labs ffis pos enc lines. revert pos.
+  induction lines as [|[k1 k2 l|x1 x2 l|x w bytes l] xs IH]; intros pos acc ok res ok' k (H & Ha & Hl);
     cbn [enc_lines_again] in H; cbn [EVERY] in Hl.
   - injection H as <- _. rewrite EVERY_rev. exact Ha.
-  - eapply IH; split; [exact H|split; [|exact Hl]]. cbn [EVERY]. rewrite Ha. reflexivity.
-  - eapply IH; split; [exact H|split; [|exact Hl]]. cbn [EVERY]. rewrite Ha. reflexivity.
+  - eapply (IH _ _ _ _ _ k); split; [exact H|split; [|exact Hl]]. cbn [EVERY]. rewrite Ha. reflexivity.
+  - eapply (IH _ _ _ _ _ k); split; [exact H|split; [|exact Hl]]. cbn [EVERY]. rewrite Ha. reflexivity.
   - apply Bool.andb_true_iff in Hl as [Hx Hl].
     cbv zeta in H. destruct (decide _);
-      (eapply IH; split; [exact H|split; [|exact Hl]]; cbn [EVERY]; rewrite Ha, Bool.andb_true_r;
+      (eapply (IH _ _ _ _ _ k); split; [exact H|split; [|exact Hl]]; cbn [EVERY]; rewrite Ha, Bool.andb_true_r;
        exact Hx).
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "enc_secs_again_all_labs_exist" *)
-Theorem enc_secs_again_all_labs_exist : forall labs' pos ffis labs enc (ls res : list (sec a)) ok,
+Theorem enc_secs_again_all_labs_exist : forall {X : Type} labs' pos ffis labs enc (ls res : list (sec a)) ok (k : X),
   enc_secs_again pos ffis labs enc ls = (res, ok) /\ all_labs_exist labs' ls ->
   all_labs_exist labs' res.
 Proof.
-  intros labs' pos ffis labs enc ls; revert pos.
-  induction ls as [|[k lines] rest IH]; intros pos res ok (H & Hok); cbn [enc_secs_again] in H.
+  intros X labs' pos ffis labs enc ls; revert pos.
+  induction ls as [|[k lines] rest IH]; intros pos res ok k0 (H & Hok); cbn [enc_secs_again] in H.
   - injection H as <- _. reflexivity.
   - destruct (enc_lines_again ffis labs pos enc lines ([], true)) as [lines1 [pos1 ok1]] eqn:E1.
     destruct (enc_secs_again pos1 ffis labs enc rest) as [rest1 ok2] eqn:E2.
     injection H as <- _. cbn in Hok |- *. apply Bool.andb_true_iff in Hok as [H1 H2].
-    apply Bool.andb_true_iff. split; [|exact (IH _ _ _ (conj E2 H2))].
-    exact (enc_lines_again_line_labs_exist labs' _ _ _ _ _ [] true _ _ (conj E1 (conj eq_refl H1))).
+    apply Bool.andb_true_iff. split; [|exact (IH _ _ _ k0 (conj E2 H2))].
+    exact (enc_lines_again_line_labs_exist labs' _ _ _ _ _ [] true _ _ k0 (conj E1 (conj eq_refl H1))).
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "upd_lab_len_all_labs_exist" *)

@@ -522,24 +522,24 @@ Section ShareHelpers.
 Context {a : N} {B C Ffi : Type}.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "Inst_share_mem_pc_update_helper" *)
-Theorem Inst_share_mem_pc_update_helper : forall (mc_conf : machine_config a B C)
-    (s1 : labSem.state a config Ffi) (t1 : asm_state a) (ms1 ms2 : B) pc',
+Theorem Inst_share_mem_pc_update_helper : forall {X : Type} (mc_conf : machine_config a B C)
+    (s1 : labSem.state a config Ffi) (t1 : asm_state a) (ms1 : X) (ms2 : B) pc',
   share_mem_state_rel mc_conf s1 t1 ms1 /\
   target_state_rel mc_conf.(target) (asmSem.set_pc pc' t1) ms2 ->
   share_mem_state_rel mc_conf (set_clock (clock s1 - 1) (set_pc (pc s1 + 1) s1))
     (asmSem.set_pc pc' t1) ms2.
-Proof. intros mc_conf s1 t1 ms1 ms2 pc' [H _]. exact H. Qed.
+Proof. intros X mc_conf s1 t1 ms1 ms2 pc' [H _]. exact H. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "Inst_share_mem_reg_update_helper" *)
-Theorem Inst_share_mem_reg_update_helper : forall (mc_conf : machine_config a B C)
-    (s1 : labSem.state a config Ffi) (t1 : asm_state a) (ms1 ms2 : B) pc' n c,
+Theorem Inst_share_mem_reg_update_helper : forall {X : Type} (mc_conf : machine_config a B C)
+    (s1 : labSem.state a config Ffi) (t1 : asm_state a) (ms1 : X) (ms2 : B) pc' n c,
   share_mem_state_rel mc_conf s1 t1 ms1 /\
   target_state_rel mc_conf.(target)
     (asmSem.set_pc pc' (asmSem.set_regs ((n =+ c) (asmSem.regs t1)) t1)) ms2 ->
   share_mem_state_rel mc_conf
     (set_clock (clock s1 - 1) (set_pc (pc s1 + 1) (set_regs ((n =+ Word c) (regs s1)) s1)))
     (asmSem.set_pc pc' (asmSem.set_regs ((n =+ c) (asmSem.regs t1)) t1)) ms2.
-Proof. intros mc_conf s1 t1 ms1 ms2 pc' n c [H _]. exact H. Qed.
+Proof. intros X mc_conf s1 t1 ms1 ms2 pc' n c [H _]. exact H. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "arith_upd_share_mem_domain_unchange" *)
 Theorem arith_upd_share_mem_domain_unchange : forall {cc} (a0 : arith a) (s1 : labSem.state a cc Ffi),

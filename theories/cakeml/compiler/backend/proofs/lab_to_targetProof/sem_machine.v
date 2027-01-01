@@ -88,7 +88,7 @@ Proof.
   assert (CC : forall k r s', labSem.evaluate (set_clock k s1) = (r, s') -> r <> Error ->
                  exists k' ms2, targetSem.evaluate mc_conf (ffi s1) (k + k') ms = (r, (ms2, ffi s'))).
   { intros k r s' Ev Hr.
-    destruct (compile_correct (set_clock k s1) r mc_conf s' code2 labs t1 ms p) as (k' & _ & ms2 & E).
+    destruct (compile_correct (X := unit) (set_clock k s1) r mc_conf s' code2 labs t1 ms p) as (k' & _ & ms2 & E).
     { split; [exact (oracle_tie_clock _ _ _ k Ho)|]. split; [exact Ev|]. split; [exact Hr|].
       split; [exact Henc|exact (state_rel_clock _ _ _ _ k R)]. }
     exists k', ms2. exact E. }

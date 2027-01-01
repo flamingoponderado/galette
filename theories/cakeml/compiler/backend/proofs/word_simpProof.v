@@ -13,9 +13,9 @@
       [if decide (x = y)].
     - Renamed bound variables: [a], [b], [c] of [sf_gc_consts_trans] are
       [x], [y], [z]; [handler] of [LIST_REL_call_Result] and
-      [push_env_pop_env_locals_thm] is [h].  The unconstrained free
-      variable [R] of [EVERY2_trans_LASTN_sf_gc_consts] (unused in HOL's
-      statement) is a [Prop].
+      [push_env_pop_env_locals_thm] is [h].  The variable [R] of
+      [EVERY2_trans_LASTN_sf_gc_consts] is unused, and its type is free as
+      in HOL.
     - [get_above_handler_def]: HOL's [EL] beyond the end of a list and the
       missing [NONE] case of its [case] are unspecified ([ARB]); Galette's
       [EL] needs an [Inhabited] instance for stack frames (a local
@@ -931,11 +931,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_simpProofScript.sml" "EVERY2_trans_LASTN_sf_gc_consts" *)
-Theorem EVERY2_trans_LASTN_sf_gc_consts : forall (l l' l'' : list (stack_frame a)) n (R : Prop),
+Theorem EVERY2_trans_LASTN_sf_gc_consts : forall {X : Type} (l l' l'' : list (stack_frame a)) n (R : X),
   n <= LENGTH l /\ LIST_REL sf_gc_consts l l' /\ LIST_REL sf_gc_consts (LASTN n l') l'' ->
   LIST_REL sf_gc_consts (LASTN n l) l''.
 Proof.
-  intros l l' l'' n R [_ [H1 H2]]. eapply LIST_REL_trans; [|apply LIST_REL_LASTN, H1|exact H2].
+  intros X l l' l'' n R [_ [H1 H2]]. eapply LIST_REL_trans; [|apply LIST_REL_LASTN, H1|exact H2].
   intros x y z Hxy Hyz; apply (sf_gc_consts_trans x y z); split; assumption.
 Qed.
 
@@ -1075,7 +1075,7 @@ Proof.
   intros Hlt. pose proof (LIST_REL_length _ _ _ HL) as Hlen.
   rewrite !LENGTH_length in *. rewrite Hh in H.
   destruct H as [H1 H2]; [rewrite <- Hlen; exact Hlt|]. split.
-  - apply (EVERY2_trans_LASTN_sf_gc_consts _ (stack s1) _ _ True).
+  - apply (EVERY2_trans_LASTN_sf_gc_consts _ (stack s1) _ _ tt).
     split; [rewrite LENGTH_length; lia|split; assumption].
   - rewrite H2. apply sf_gc_consts_get_above_handler. split; [exact HL|split; [exact Hh|]].
     rewrite LENGTH_length; exact Hlt.

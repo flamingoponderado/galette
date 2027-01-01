@@ -192,7 +192,7 @@ Proof.
   - (* interference *)
     intros i ms. apply Sint.
   - (* loc_to_pc *)
-    intros q1 q2 x2 H. rewrite loc_to_pc_append in H by exact HokAll.
+    intros q1 q2 x2 H. rewrite (loc_to_pc_append _ _ _ _ tt tt tt tt) in H by exact HokAll.
     rewrite pos_val_append by exact Hz2.
     destruct (loc_to_pc q1 q2 (code s1)) as [x|] eqn:Ex.
     + injection H as <-. pose proof (Hbound1 _ _ _ Ex) as Hb.
@@ -202,7 +202,7 @@ Proof.
       set (S := SUM (MAP (fun s => len_no_lab (Section_lines s)) code2)).
       destruct (N.leb_spec (y + S) S) as [Hle|Hgt].
       * assert (y = 0) as -> by lia. rewrite N.add_0_l.
-        rewrite (pos_val_0 sec_list _ _ _ _ Hok2). unfold S. rewrite pos_val_acc, HLp. reflexivity.
+        rewrite (pos_val_0 sec_list _ tt _ _ _ Hok2). unfold S. rewrite pos_val_acc, HLp. reflexivity.
       * replace (y + S - S) with y by lia. rewrite N.add_0_l, HLp. reflexivity.
   - (* fp regs *)
     intros r. reflexivity.
@@ -212,7 +212,7 @@ Proof.
       assert (Hl0 : loc_to_pc k 0 prog0 = SOME 0).
       { rewrite loc_to_pc_thm by exact G2. rewrite Hprog, N.eqb_refl.
         destruct lines; reflexivity. }
-      rewrite (Hloc2 _ _ _ Hl0), (pos_val_0 sec_list _ _ _ _ Hok2), Hptrv, Hw1. reflexivity.
+      rewrite (Hloc2 _ _ _ Hl0), (pos_val_0 sec_list _ tt _ _ _ Hok2), Hptrv, Hw1. reflexivity.
     + destruct (cc_regs s1 0 r) as [v|]; cbn [get_reg_value]; [reflexivity|].
       exact (word_loc_val_mono p labs l1 _ _ Hmono (Sregs r)).
   - (* mem *)

@@ -243,10 +243,10 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/word_allocProofScript.sml" "wf_numset_list_delete_eq" *)
-Theorem wf_numset_list_delete_eq : forall {A} ls (t : num_map A),
+Theorem wf_numset_list_delete_eq : forall {A} {X : Type} ls (t : num_map A) (live : X),
   wf t -> FOLDR delete t ls = numset_list_delete ls t.
 Proof.
-  intros A ls t W. apply spt_eq_thm.
+  intros A X ls t live W. apply spt_eq_thm.
   { split; [|apply wf_numset_list_delete, W]. induction ls as [|x ls IH]; [exact W|apply wf_delete, IH]. }
   intros n. rewrite lookup_numset_list_delete. induction ls as [|x ls IH]; [reflexivity|].
   cbn [FOLDR MEM]. rewrite lookup_delete, IH. unfold bool_decide. destruct (decide (n = x)); reflexivity.
@@ -317,7 +317,7 @@ Lemma wf_list_insert' ls (t : num_set) : wf t -> wf (list_insert ls t).
 Proof. revert t; induction ls as [|x ls IH]; intros t W; cbn [list_insert]; [exact W|apply IH, wf_insert, W]. Qed.
 
 Lemma wf_FOLDR_delete {A} ls (t : num_map A) : wf t -> wf (FOLDR delete t ls).
-Proof. intros W; rewrite wf_numset_list_delete_eq by exact W; apply wf_numset_list_delete, W. Qed.
+Proof. intros W; rewrite (wf_numset_list_delete_eq _ _ tt) by exact W; apply wf_numset_list_delete, W. Qed.
 
 Ltac wf_solve :=
   repeat first [ assumption | reflexivity

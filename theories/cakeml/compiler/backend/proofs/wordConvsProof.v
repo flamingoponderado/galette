@@ -8,13 +8,12 @@
       [word_good_code_labels] are wordConvs' [get_code_labels],
       [good_handlers] and [good_code_labels]; code-label sets are
       [N -> Prop] and HOL set equalities are proved with [set_ext].
-    - HOL's unused, unconstrained binders are dropped: [s] of
+    - HOL's unused binders keep their unconstrained types: [s] of
       [labels_rel_hoist2], [try_if_hoist2_no_inst],
       [word_get_code_labels_try_if_hoist2] and
-      [word_good_handlers_try_if_hoist2], and [conf] of
-      [flat_exp_conventions_fake_moves].  The unused [k] of
-      [remove_dead_conventions] and [remove_dead_prog_conventions] keeps
-      HOL's unconstrained type.
+      [word_good_handlers_try_if_hoist2], [conf] of
+      [flat_exp_conventions_fake_moves], and [k] of
+      [remove_dead_conventions] and [remove_dead_prog_conventions].
     - [remove_dead_prog_conventions] (HOL: [remove_dead_conventions]
       specialised to [LN], [[]], [[]] and folded with [remove_dead_prog_def])
       keeps the [let comp := ...] of [remove_dead_conventions], which HOL's
@@ -400,15 +399,16 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "labels_rel_hoist2" *)
-Theorem labels_rel_hoist2 : forall N0 (p1 interm dummy p2 p3 : prog a) cmp lhs rhs br1 br2,
+Theorem labels_rel_hoist2 : forall {X : Type} N0 (p1 interm dummy p2 : prog a) (s : X)
+    (p3 : prog a) cmp lhs rhs br1 br2,
   try_if_hoist2 N0 p1 interm dummy p2 = Some p3 ->
   dest_If p2 = Some (cmp, (lhs, (rhs, (br1, br2)))) ->
   dummy = If cmp lhs rhs (Raise 1) (Raise 2) ->
   extract_labels interm = [] ->
   labels_rel (extract_labels p1 ++ extract_labels p2) (extract_labels p3).
 Proof.
-  intros N0 p1; revert N0; induction p1 using prog_nested_ind;
-    intros N0 interm dummy p2 p3 cmp lhs rhs br1 br2 Hh Hp2 Hd Hi;
+  intros X N0 p1; revert N0; induction p1 using prog_nested_ind;
+    intros N0 interm dummy p2 sx p3 cmp lhs rhs br1 br2 Hh Hp2 Hd Hi;
     apply dest_If_thm in Hp2; subst p2 dummy; cbn [try_if_hoist2] in Hh;
     destruct (N0 =? 0); try discriminate Hh.
   - (* Seq *)
@@ -423,7 +423,7 @@ Proof.
     + destruct (is_simple p1_2) eqn:S; [|discriminate Hh].
       assert (L4 : extract_labels p1_2 = []) by (destruct p1_2; try discriminate S; reflexivity).
       cbn [extract_labels]; rewrite L4, app_nil_r.
-      specialize (IHp1_1 _ _ _ _ _ cmp lhs rhs br1 br2 Hh eq_refl eq_refl).
+      specialize (IHp1_1 _ _ _ _ sx _ cmp lhs rhs br1 br2 Hh eq_refl eq_refl).
       apply IHp1_1. cbn [extract_labels]; rewrite L4, Hi; reflexivity.
   - (* If *)
     destruct (_ =? 0) eqn:Z1 in Hh; [discriminate Hh|].
@@ -446,7 +446,7 @@ Proof.
       unfold try_if_hoist1 in T.
       destruct (dest_If (simp_duplicate_if p2)) as [[c [l [r [b1 b2]]]]|] eqn:D; [|discriminate T].
       eapply labels_rel_TRANS; split; [apply labels_rel_APPEND; split; [exact IHp1|exact IHp2]|].
-      eapply labels_rel_hoist2; eauto.
+      eapply (labels_rel_hoist2 _ _ _ _ _ tt); eauto.
     + cbn [extract_labels]; lr.
   - lr.
   - exact IHp.
@@ -546,12 +546,13 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "try_if_hoist2_no_inst" *)
-Theorem try_if_hoist2_no_inst : forall P N0 (p1 interm dummy p2 p3 : prog a),
+Theorem try_if_hoist2_no_inst : forall {X : Type} P N0 (p1 interm dummy p2 : prog a) (s : X)
+    (p3 : prog a),
   try_if_hoist2 N0 p1 interm dummy p2 = Some p3 ->
   every_inst P p1 -> every_inst P interm -> every_inst P p2 -> every_inst P p3.
 Proof.
-  intros P N0 p1; revert N0; induction p1 using prog_nested_ind;
-    intros N0 interm dummy p2 p3 Hh H1 Hi H2; cbn [try_if_hoist2] in Hh;
+  intros X P N0 p1; revert N0; induction p1 using prog_nested_ind;
+    intros N0 interm dummy p2 sx p3 Hh H1 Hi H2; cbn [try_if_hoist2] in Hh;
     destruct (N0 =? 0); try discriminate Hh.
   - destruct (dest_If p1_2) as [[c' [l' [r' [b1 b2]]]]|] eqn:E.
     + apply dest_If_thm in E; subst p1_2.
@@ -561,7 +562,7 @@ Proof.
       apply every_inst_const_fp; cbn [every_inst]; bsplit; auto.
     + destruct (is_simple p1_2) eqn:S; [|discriminate Hh].
       cbn [every_inst] in H1; bsplit.
-      eapply IHp1_1; eauto. cbn [every_inst]; bsplit; auto.
+      eapply (IHp1_1 _ _ _ _ sx); eauto. cbn [every_inst]; bsplit; auto.
   - destruct (_ =? 0) in Hh; [discriminate Hh|].
     destruct (negb _) in Hh; [discriminate Hh|]. inv_eqs.
     cbn [every_inst] in *; bsplit.
@@ -580,7 +581,7 @@ Proof.
   - apply Seq_assoc_no_inst; split; [reflexivity|].
     unfold try_if_hoist1 in T.
     destruct (dest_If (simp_duplicate_if p2)) as [[c [l [r [b1 b2]]]]|] eqn:D; [|discriminate T].
-    eapply try_if_hoist2_no_inst; unfold is_true in *; eauto.
+    eapply (try_if_hoist2_no_inst _ _ _ _ _ _ tt); unfold is_true in *; eauto.
   - cbn [every_inst]; bsplit; auto.
 Qed.
 
@@ -814,13 +815,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "word_good_handlers_try_if_hoist2" *)
-Theorem word_good_handlers_try_if_hoist2 : forall n N0 (p1 interm dummy p2 p3 : prog a),
+Theorem word_good_handlers_try_if_hoist2 : forall {X : Type} n N0 (p1 interm dummy p2 : prog a) (s : X)
+    (p3 : prog a),
   try_if_hoist2 N0 p1 interm dummy p2 = Some p3 ->
   good_handlers n p1 /\ good_handlers n p2 /\ good_handlers n interm ->
   good_handlers n p3.
 Proof.
-  intros n N0 p1; revert N0; induction p1 using prog_nested_ind;
-    intros N0 interm dummy p2 p3 Hh [H1 [H2 Hi]]; cbn [try_if_hoist2] in Hh;
+  intros X n N0 p1; revert N0; induction p1 using prog_nested_ind;
+    intros N0 interm dummy p2 sx p3 Hh [H1 [H2 Hi]]; cbn [try_if_hoist2] in Hh;
     destruct (N0 =? 0); try discriminate Hh.
   - destruct (dest_If p1_2) as [[c' [l' [r' [b1 b2]]]]|] eqn:E.
     + apply dest_If_thm in E; subst p1_2.
@@ -830,7 +832,7 @@ Proof.
       apply word_good_handlers_const_fp_loop; cbn [good_handlers]; bsplit; auto.
     + destruct (is_simple p1_2) eqn:S; [|discriminate Hh].
       cbn [good_handlers] in H1; bsplit.
-      eapply IHp1_1; [exact Hh|]. cbn [good_handlers]; bsplit; auto.
+      eapply (IHp1_1 _ _ _ _ sx); [exact Hh|]. cbn [good_handlers]; bsplit; auto.
   - destruct (_ =? 0) in Hh; [discriminate Hh|].
     destruct (negb _) in Hh; [discriminate Hh|]. inv_eqs.
     cbn [good_handlers] in *; bsplit.
@@ -849,7 +851,7 @@ Proof.
   - rewrite word_good_handlers_Seq_assoc; cbn [good_handlers andb].
     unfold try_if_hoist1 in T.
     destruct (dest_If (simp_duplicate_if p2)) as [[c [l [r [b1 b2]]]]|] eqn:D; [|discriminate T].
-    eapply word_good_handlers_try_if_hoist2; [exact T|]; bsplit; auto.
+    eapply (word_good_handlers_try_if_hoist2 _ _ _ _ _ _ tt); [exact T|]; bsplit; auto.
   - cbn [good_handlers]; bsplit; auto.
 Qed.
 
@@ -878,13 +880,14 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "word_get_code_labels_try_if_hoist2" *)
-Theorem word_get_code_labels_try_if_hoist2 : forall N0 (p1 interm dummy p2 p3 : prog a),
+Theorem word_get_code_labels_try_if_hoist2 : forall {X : Type} N0 (p1 interm dummy p2 : prog a) (s : X)
+    (p3 : prog a),
   try_if_hoist2 N0 p1 interm dummy p2 = Some p3 ->
   get_code_labels p3 SUBSET
   (get_code_labels p1 UNION get_code_labels interm UNION get_code_labels p2).
 Proof.
-  intros N0 p1; revert N0; induction p1 using prog_nested_ind;
-    intros N0 interm dummy p2 p3 Hh; cbn [try_if_hoist2] in Hh;
+  intros X N0 p1; revert N0; induction p1 using prog_nested_ind;
+    intros N0 interm dummy p2 sx p3 Hh; cbn [try_if_hoist2] in Hh;
     destruct (N0 =? 0); try discriminate Hh.
   - destruct (dest_If p1_2) as [[c' [l' [r' [b1 b2]]]]|] eqn:E.
     + apply dest_If_thm in E; subst p1_2.
@@ -894,7 +897,7 @@ Proof.
         (If c' l' r' (Seq (Seq b1 interm) p2) (Seq (Seq b2 interm) p2)) LN) as T.
       unfold const_fp; cbn [get_code_labels] in *; sets.
     + destruct (is_simple p1_2) eqn:S; [|discriminate Hh].
-      specialize (IHp1_1 _ _ _ _ _ Hh). cbn [get_code_labels] in *; sets.
+      specialize (IHp1_1 _ _ _ _ sx _ Hh). cbn [get_code_labels] in *; sets.
   - destruct (_ =? 0) in Hh; [discriminate Hh|].
     destruct (negb _) in Hh; [discriminate Hh|]. inv_eqs.
     pose proof (word_get_code_labels_const_fp_loop
@@ -914,7 +917,7 @@ Proof.
   - rewrite word_get_code_labels_Seq_assoc; cbn [get_code_labels].
     unfold try_if_hoist1 in T.
     destruct (dest_If (simp_duplicate_if p2)) as [[c [l [r [b1 b2]]]]|] eqn:D; [|discriminate T].
-    apply word_get_code_labels_try_if_hoist2 in T; cbn [get_code_labels] in T; sets.
+    apply (word_get_code_labels_try_if_hoist2 _ _ _ _ _ tt) in T; cbn [get_code_labels] in T; sets.
   - cbn [get_code_labels]; sets.
 Qed.
 
@@ -1452,7 +1455,7 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "flat_exp_conventions_fake_moves" *)
-Theorem flat_exp_conventions_fake_moves : forall prio ls ssal ssar na (l r : prog a) a0 b c,
+Theorem flat_exp_conventions_fake_moves : forall {X : Type} prio ls ssal ssar na (l r : prog a) a0 b c (conf : X),
   fake_moves prio ls ssal ssar na = (l, (r, (a0, (b, c)))) ->
   flat_exp_conventions l /\ flat_exp_conventions r.
 Proof. intros; edestruct fake_moves_simple; eauto; split; apply simple_flat; auto. Qed.

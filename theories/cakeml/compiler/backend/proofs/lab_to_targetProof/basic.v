@@ -819,12 +819,12 @@ Theorem pos_val_def : forall i pos k xs y ys,
 Proof. intros; repeat split. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "pos_val_0" *)
-Theorem pos_val_0 : forall xs c labs ffis pos,
+Theorem pos_val_0 : forall {X : Type} xs c (enc : X) labs ffis pos,
   all_enc_ok c labs ffis pos xs -> pos_val 0 pos xs = pos.
 Proof.
-  induction xs as [|[k ys] xs IH]; intros c labs ffis pos H; [reflexivity|].
+  intros X; induction xs as [|[k ys] xs IH]; intros c enc labs ffis pos H; [reflexivity|].
   revert pos H. induction ys as [|y ys IHy]; intros pos H.
-  - destruct H as [_ H]. exact (IH _ _ _ _ H).
+  - destruct H as [_ H]. exact (IH _ enc _ _ _ H).
   - destruct H as [Hy H]. change (pos_val 0 pos (Section_ k (y :: ys) :: xs)) with
       (if is_Label y then pos_val 0 (pos + line_length y) (Section_ k ys :: xs)
        else if 0 =? 0 then pos else pos_val (0 - 1) (pos + line_length y) (Section_ k ys :: xs)).
@@ -967,9 +967,11 @@ Definition share_mem_domain_code_rel mc_conf (p : word a) (code2 : list (sec a))
   (forall a0, byte_align a0 IN s1_shared_mem_domain -> a0 IN s1_shared_mem_domain) /\
   mc_conf.(shared_addresses) = s1_shared_mem_domain.
 
+(** HOL's arguments [t1] and [ms1] are unused ([t1] is bound again inside),
+    so their types are free. *)
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "share_mem_state_rel_def" *)
-Definition share_mem_state_rel mc_conf (s1 : labSem.state a config Ffi) (t1 : asm_state a)
-    (ms1 : B) : Prop :=
+Definition share_mem_state_rel {X1 X2 : Type} (mc_conf : machine_config a B C)
+    (s1 : labSem.state a config Ffi) (t1 : X1) (ms1 : X2) : Prop :=
   (forall ms2 k index new_bytes (t1 : asm_state a) nb ad offs re pc' ad' st new_st i,
      mmio_pcs_min_index mc_conf.(ffi_names) = SOME i /\
      i <= index /\ index < LENGTH mc_conf.(ffi_names) /\
@@ -1508,12 +1510,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "share_mem_state_rel_shift_interfer" *)
-Theorem share_mem_state_rel_shift_interfer : forall (mc_conf : machine_config a B C)
-    (s1 : labSem.state a config Ffi) (t1 : asm_state a) (x : B) l,
+Theorem share_mem_state_rel_shift_interfer : forall {X1 X2 : Type} (mc_conf : machine_config a B C)
+    (s1 : labSem.state a config Ffi) (t1 : X1) (x : X2) l,
   share_mem_state_rel mc_conf s1 t1 x ->
   share_mem_state_rel
     (set_next_interfer (fun i => mc_conf.(next_interfer) (i + l)) mc_conf) s1 t1 x.
-Proof. intros mc_conf s1 t1 x l H. exact H. Qed.
+Proof. intros X1 X2 mc_conf s1 t1 x l H. exact H. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "share_mem_domain_code_rel_shift_interfer" *)
 Theorem share_mem_domain_code_rel_shift_interfer : forall {SourceC SourceFfi : Type}

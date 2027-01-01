@@ -9,7 +9,8 @@
     on a proposition [P] is [if decide P then A else B].
 
     HOL's [remove_colours_succeeds] binds [s] twice ([∀adj ks s s.]), so the
-    outer [s] is vacuous; the Rocq statement binds it once. *)
+    outer [s] is unused and its type is free; the Rocq statement does the
+    same. *)
 
 From Galette Require Import Base.
 From Galette.HOL.src.num.theories Require Import arithmetic.
@@ -157,17 +158,17 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "remove_colours_succeeds" *)
-Theorem remove_colours_succeeds : forall adj ks s,
+Theorem remove_colours_succeeds : forall {X : Type} adj ks (s : X) s,
   EVERY (fun v => v <? LENGTH s.(node_tag)) adj ->
   exists ls, remove_colours adj ks s = (M_success ls, s).
 Proof.
-  induction adj as [|x xs IH]; intros ks s H; destruct ks as [|k ks]; cbn [remove_colours];
+  intros X; induction adj as [|x xs IH]; intros ks s0 s H; destruct ks as [|k ks]; cbn [remove_colours];
     try (eexists; reflexivity).
   cbn [EVERY] in H; apply andb_iff in H as [Hx H]; apply ltb_iff in Hx.
   mstep' (node_tag_sub_ok _ _ Hx).
   destruct (EL x s.(node_tag));
     match goal with |- context [remove_colours xs ?k'] =>
-      destruct (IH k' s H) as [r Hr]; mstep' Hr; eexists; reflexivity end.
+      destruct (IH k' s0 s H) as [r Hr]; mstep' Hr; eexists; reflexivity end.
 Qed.
 
 (** ** [assign_Atemps] *)
@@ -195,7 +196,7 @@ Proof.
   mstep' (adj_ls_sub_ok n s ltac:(lia)).
   assert (Hev : EVERY (fun v => v <? LENGTH s.(node_tag)) (EL n s.(adj_ls))).
   { apply EVERY_iff; intros y Hy; apply ltb_iff; rewrite L2; eapply good_bound_adj; eauto. }
-  destruct (remove_colours_succeeds _ ks _ Hev) as [ls Hls]. mstep' Hls.
+  destruct (remove_colours_succeeds _ ks tt _ Hev) as [ls Hls]. mstep' Hls.
   destruct (remove_colours_success _ _ _ _ _ Hls) as [Hsub Hcol].
   assert (Hfix : forall c, (forall c', MEM c' ls -> c' = c -> False) -> False -> True) by auto.
   destruct ls as [|h t].
@@ -317,11 +318,11 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "unbound_colour_correct" *)
-Theorem unbound_colour_correct : forall ls k (k' : N),
+Theorem unbound_colour_correct : forall {X : Type} ls k (k' : X),
   SORTED (fun x y => x <=? y) ls ->
   k <= unbound_colour k ls /\ ~ MEM (unbound_colour k ls) ls.
 Proof.
-  induction ls as [|h ls IH]; intros k k' Hs; cbn [unbound_colour]; [split; [lia|discriminate]|].
+  intros X; induction ls as [|h ls IH]; intros k k' Hs; cbn [unbound_colour]; [split; [lia|discriminate]|].
   assert (Hs' : is_true (SORTED (fun x y => x <=? y) ls)) by (destruct ls; cbn [SORTED] in *;
     [reflexivity|apply andb_iff in Hs; tauto]).
   destruct (N.ltb_spec k h) as [Hkh|Hkh].
@@ -374,7 +375,7 @@ Proof.
   destruct (Hp n bads s Hg) as [res [Hres Hr]]. mstep' Hres.
   set (c := match res with None => unbound_colour k bads | Some y => y end).
   assert (Hc : ~ MEM c bads /\ k <= c).
-  { subst c; destruct res as [y|]; [exact Hr|]. pose proof (unbound_colour_correct bads k 0 Hsorted); tauto. }
+  { subst c; destruct res as [y|]; [exact Hr|]. pose proof (unbound_colour_correct bads k tt Hsorted); tauto. }
   assert (Hupd : (match res with None => update_node_tag n (Fixed (unbound_colour k bads))
                   | Some y => update_node_tag n (Fixed y) end) s
                  = update_node_tag n (Fixed c) s) by (subst c; destruct res; reflexivity).

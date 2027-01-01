@@ -10,7 +10,7 @@
     Notes:
     - Naming conventions as in [lab_to_targetProof/basic.v].
     - [loc_to_pc_append]: HOL quantifies the unused variables [conf],
-      [labs], [ffis] and [pos]; they are left out.
+      [labs], [ffis] and [pos], whose types are free.
     - HOL's [len_no_lab o Section_lines] is written as a [fun] ([len_no_lab]
       is an abbreviation); [SUM o MAP line_length o Section_lines] is
       written with [∘].
@@ -92,12 +92,12 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "LENGTH_prog_to_bytes2" *)
-Theorem LENGTH_prog_to_bytes2 : forall (code : list (sec a)) (n : N) c labs ffi pos,
+Theorem LENGTH_prog_to_bytes2 : forall {X : Type} (code : list (sec a)) (n : X) c labs ffi pos,
   all_enc_ok c labs ffi pos code ->
   SUM (MAP (SUM ∘ MAP line_length ∘ Section_lines) code) =
   LENGTH (prog_to_bytes code).
 Proof.
-  induction code as [|[k lines] rest IH]; intros n c labs ffi pos H; [reflexivity|].
+  intros X; induction code as [|[k lines] rest IH]; intros n c labs ffi pos H; [reflexivity|].
   apply all_enc_ok_cons in H as (H1 & _ & H3).
   cbn [MAP map SUM Section_lines]. rewrite (IH n _ _ _ _ H1), prog_to_bytes_cons, LENGTH_app.
   rewrite (lines_ok_LENGTH_FLAT _ _ _ _ _ H3). reflexivity.
@@ -109,12 +109,12 @@ Theorem prog_to_bytes_APPEND : forall (c1 c2 : list (sec a)),
 Proof. intros c1 c2. rewrite !prog_to_bytes_MAP, map_app, concat_app. reflexivity. Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "all_enc_ok_prog_to_bytes_EVEN" *)
-Theorem all_enc_ok_prog_to_bytes_EVEN : forall (code : list (sec a)) (n : N) c labs ffi pos,
+Theorem all_enc_ok_prog_to_bytes_EVEN : forall {X : Type} (code : list (sec a)) (n : X) c labs ffi pos,
   EVEN pos /\
   all_enc_ok c labs ffi pos code ->
   EVEN (LENGTH (prog_to_bytes code)).
 Proof.
-  induction code as [|[k lines] rest IH]; intros n c labs ffi pos (He & H); [reflexivity|].
+  intros X; induction code as [|[k lines] rest IH]; intros n c labs ffi pos (He & H); [reflexivity|].
   apply all_enc_ok_cons in H as (H1 & H2 & H3).
   rewrite prog_to_bytes_cons, LENGTH_app, (lines_ok_LENGTH_FLAT _ _ _ _ _ H3).
   specialize (IH n _ _ _ _ (conj H2 H1)). rewrite N.even_add, IH.
@@ -122,7 +122,8 @@ Proof.
 Qed.
 
 (*! HOL "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "loc_to_pc_append" *)
-Theorem loc_to_pc_append : forall l1 l2 (c1 c2 : list (sec a)),
+Theorem loc_to_pc_append : forall {X1 X2 X3 X4 : Type} l1 l2 (c1 c2 : list (sec a))
+    (conf : X1) (labs : X2) (ffis : X3) (pos : X4),
   EVERY sec_labels_ok (c1 ++ c2) ->
   loc_to_pc l1 l2 (c1 ++ c2) =
   match loc_to_pc l1 l2 c1 with
@@ -134,7 +135,7 @@ Theorem loc_to_pc_append : forall l1 l2 (c1 c2 : list (sec a)),
       end
   end.
 Proof.
-  intros l1 l2 c1; induction c1 as [|[k lines] c1 IH]; intros c2 H.
+  intros X1 X2 X3 X4 l1 l2 c1; induction c1 as [|[k lines] c1 IH]; intros c2 conf labs ffis pos H.
   - cbn [app]. rewrite (proj1 loc_to_pc_def). cbn [MAP map SUM].
     destruct (loc_to_pc l1 l2 c2); [rewrite N.add_0_r|]; reflexivity.
   - rewrite <- app_comm_cons. rewrite (loc_to_pc_thm l1 l2 (Section_ k lines :: c1 ++ c2)) by exact H.
@@ -142,7 +143,7 @@ Proof.
     2:{ cbn [app EVERY] in H |- *. apply Bool.andb_true_iff in H as [H1 H2].
         rewrite EVERY_app in H2. apply Bool.andb_true_iff in H2 as [H2 _]. rewrite H1, H2. reflexivity. }
     cbn [app EVERY] in H. apply Bool.andb_true_iff in H as [_ H].
-    rewrite (IH _ H). cbn [MAP map SUM Section_lines].
+    rewrite (IH _ conf labs ffis pos H). cbn [MAP map SUM Section_lines].
     destruct (l1 =? k); [destruct (sec_loc_to_pc l2 lines); [reflexivity|]|];
       (destruct (loc_to_pc l1 l2 c1); [reflexivity|]);
       (destruct (loc_to_pc l1 l2 c2); [cbn; f_equal; lia|reflexivity]).

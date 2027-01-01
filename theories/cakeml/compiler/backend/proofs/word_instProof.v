@@ -1021,7 +1021,7 @@ Proof.
       { apply (every_var_exp_mono (fun x => x <? temp)); split; [|exact Hv2].
         intros x Hx; unfold is_true in *; apply N.ltb_lt in Hx; apply N.ltb_lt; lia. }
       assert (E2' : word_exp (set_locals l1 s) e2 = SOME (Word v2))
-        by (rewrite (locals_rel_word_exp_simp temp l1 s e2 (conj Hv2 Hl1)); exact E2).
+        by (rewrite (locals_rel_word_exp_simp temp l1 s e2 tt (conj Hv2 Hl1)); exact E2).
       destruct (IH _ Hlt2 e2 eq_refl (temp + 1) (temp + 1) (set_locals l1 s) (Word v2) l1
                   (conj Hb2 (conj Hv2' (conj (fun x _ => eq_refl) E2')))) as [l2 [Ev Hp]].
       exists l2. split; [exact Ev|]. split.
@@ -1088,7 +1088,7 @@ Proof.
       { apply (every_var_exp_mono (fun x => x <? temp)); split; [|exact Hv2].
         intros x Hx; unfold is_true in *; apply N.ltb_lt in Hx; apply N.ltb_lt; lia. }
       assert (E2' : word_exp (set_locals l1 s) e0 = SOME (Word v2))
-        by (rewrite (locals_rel_word_exp_simp temp l1 s e0 (conj Hv2 Hl1)); exact E2).
+        by (rewrite (locals_rel_word_exp_simp temp l1 s e0 tt (conj Hv2 Hl1)); exact E2).
       destruct (IH _ Hlt2 e0 eq_refl (temp + 1) (temp + 1) (set_locals l1 s) (Word v2) l1
                   (conj Hb2 (conj Hv2' (conj (fun x _ => eq_refl) E2')))) as [l2 [Ev' Hp]].
       exists l2. split; [exact Ev'|]. split.
