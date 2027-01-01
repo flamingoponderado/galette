@@ -11,7 +11,10 @@ compiled programs behave as their source on HOL's L3 models of RISC-V, ARMv8
 (AArch64) and x86-64. docs/SOUNDNESS.md in the repository lists the
 assumptions.
 
-It installs the Rocq theories only, not the extracted compiler executable."""
+The package installs the Rocq theories and the command `galette`, the compiler
+extracted to OCaml. It takes the arguments of CakeML's `cake --pancake`, reads
+Pancake source on stdin and writes assembly. The theorems are about the Rocq
+function; extraction, Zarith and the OCaml compiler are trusted."""
 maintainer: "Flamingo Ponderado - Unipessoal LDA <hello@flamingoponderado.com>"
 authors: ["CakeML contributors" "HOL4 contributors" "Galette contributors"]
 license: "BSD-3-Clause"
@@ -20,9 +23,11 @@ bug-reports: "https://github.com/flamingoponderado/galette/issues"
 doc: "https://github.com/flamingoponderado/galette#readme"
 dev-repo: "git+https://github.com/flamingoponderado/galette.git"
 depends: [
+  "ocaml" {>= "4.14"}
   "dune" {>= "3.24"}
   "rocq-core" {>= "9.3.0" & < "9.4~"}
   "rocq-stdlib"
+  "zarith"
 ]
 build: [
   ["dune" "build" "-p" name "-j" jobs]

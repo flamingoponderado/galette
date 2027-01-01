@@ -34,7 +34,6 @@ Requires dune 3.24 or later and Rocq 9.3.x.
 From the repository root:
 
     opam install . --deps-only
-    opam install zarith        # for the extracted compiler
     dune build
     python3 scripts/check-hol-refs.py --kernel
 
@@ -47,8 +46,9 @@ checks, the axiom check `scripts/ci/check-axioms.sh` and the parity tests. The
 executable is not tested on macOS.
 
 Galette is a public dune/opam package named `rocq-galette`. Install it locally
-with `opam install .`; downstream dune projects can then depend on the
-`Galette` theory via `(theories Galette)` in their `rocq.theory` stanza.
+with `opam install .`. This installs the theories and the compiler, as the
+command `galette`. Downstream dune projects can then depend on the `Galette`
+theory via `(theories Galette)` in their `rocq.theory` stanza.
 
 ## Usage
 
@@ -56,7 +56,7 @@ with `opam install .`; downstream dune projects can then depend on the
 
 The compiler is extracted to OCaml and built as a standalone executable that
 takes the same arguments as CakeML's `cake` and reads the Pancake source on
-stdin:
+stdin. The opam package installs it as `galette`; in a checkout:
 
     dune build ./extraction/galette.exe
     ./_build/default/extraction/galette.exe --pancake --target=riscv < prog.pnk > prog.S
