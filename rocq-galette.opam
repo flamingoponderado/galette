@@ -1,8 +1,17 @@
 opam-version: "2.0"
 name: "rocq-galette"
 version: "0.1.0"
-synopsis: "Rocq port of the CakeML Pancake compiler and its correctness theorems (RISC-V and ARMv8 backends)"
-description: "Rocq port of the Pancake compiler and its correctness theorems from HOL4, for the RISC-V and ARMv8 (AArch64) backends."
+synopsis: "Rocq port of the CakeML Pancake compiler and its correctness theorems (RISC-V, ARMv8 and x86-64)"
+description: """
+Galette is a Rocq port of the Pancake compiler and its correctness theorems
+from CakeML and HOL4. Pancake is a low-level systems language that shares
+CakeML's verified backend. The package contains the compiler as a Rocq
+function, its semantics, and the proof that, under stated assumptions,
+compiled programs behave as their source on HOL's L3 models of RISC-V, ARMv8
+(AArch64) and x86-64. docs/SOUNDNESS.md in the repository lists the
+assumptions.
+
+It installs the Rocq theories only, not the extracted compiler executable."""
 maintainer: "Flamingo Ponderado - Unipessoal LDA <hello@flamingoponderado.com>"
 authors: ["CakeML contributors" "HOL4 contributors" "Galette contributors"]
 license: "BSD-3-Clause"
@@ -24,4 +33,7 @@ tags: [
   "keyword:Pancake"
   "keyword:RISC-V"
   "keyword:ARMv8"
+  "keyword:x86-64"
+  "keyword:compiler verification"
+  "date:2027-01-01"
 ]
