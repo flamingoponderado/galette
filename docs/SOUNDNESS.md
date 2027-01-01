@@ -156,16 +156,15 @@ untagged auxiliary definitions.
    `x64_pancake_config.v`). The corollaries in `pan_to_targetProof/`
    (`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`; no HOL original)
    restate the theorem with these hypotheses discharged.
-   For RISC-V, `riscv_example.v` proves that the other hypotheses, such as
-   `pan_installed` and those about memory layout and the initial state, can be
-   met together (`riscv_hypotheses_satisfiable`), so the corollary is not
-   vacuous. It does so for one program (a byte store, one FFI call and a
-   return), one memory layout without shared memory or a code buffer, and an
-   FFI environment chosen for the example. It does not show that a real
-   loader, run-time or operating system establishes the hypotheses, and it
-   says nothing about other programs, in particular those using globals,
-   shared memory or several functions. There is no such proof for ARMv8 and
-   x86-64.
+   `riscv_example.v`, `arm8_example.v` and `x64_example.v` prove that the
+   other hypotheses, such as `pan_installed` and those about memory layout and
+   the initial state, can be met together (`riscv_hypotheses_satisfiable`
+   etc.), so the corollaries are not vacuous. They do so for one program (a
+   byte store, one FFI call and a return), one memory layout without shared
+   memory or a code buffer, and an FFI environment chosen for the example.
+   They do not show that a real loader, run-time or operating system
+   establishes the hypotheses, and they say nothing about other programs, in
+   particular those using globals, shared memory or several functions.
 
 3. **Premises are not checked by the compiler.** The theorem requires,
    among others, `pancake_good_code`, distinct parameters and function
@@ -287,9 +286,8 @@ it with `Print Assumptions`, and follow the definitions it uses.
 
 - an independent review of the HOL-to-Rocq correspondence of the theorem
   statements and of the definitions they depend on;
-- a proof that the remaining hypotheses of the ARMv8 and x86-64 corollaries
-  are satisfiable for some program and machine state (done for RISC-V), and
-  examples that use globals, shared memory and several functions;
+- proofs that the hypotheses are satisfiable for programs that use globals,
+  shared memory and several functions (done for one small program per target);
 - a port of the floating-point theories in place of the `ARB` stand-ins;
 - transfer of the correctness theorem from L3 to the Sail RISC-V model, and
   a port of HOL's L3-to-ASL ARMv8 agreement (`asl-equiv`, `arm8_asl`);

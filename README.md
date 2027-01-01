@@ -238,14 +238,16 @@ discharged are in
 [`pan_to_targetProof/`](theories/cakeml/pancake/proofs/pan_to_targetProof)
 (`riscv_instance.v`, `arm8_instance.v`, `x64_instance.v`).
 
-**The RISC-V theorem is not vacuous.**
-[`riscv_example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/riscv_example.v)
-proves all hypotheses of the RISC-V corollary for one small program, which
+**The theorem is not vacuous on any of the three targets.**
+[`riscv_example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/riscv_example.v),
+[`arm8_example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/arm8_example.v) and
+[`x64_example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/x64_example.v)
+prove all hypotheses of the target's corollary for one small program, which
 stores a byte and passes it to an FFI call, with an explicit machine
-configuration and initial state. The theorem then gives
-`riscv_example_runs`: the compiled code, run on the L3 RISC-V model, halts
-successfully after that one call. There is no such example for ARMv8 and
-x86-64 yet.
+configuration and initial state. The theorem then gives `riscv_example_runs`,
+`arm8_example_runs` and `x64_example_runs`: the compiled code, run on the L3
+model, halts successfully after that one call. The shared part is in
+[`example.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/example.v).
 
 Every compiler definition on the `compile_pancake_64` path is ported from
 HOL (parser, static checker, Pancake passes, word/stack/lab backend,
