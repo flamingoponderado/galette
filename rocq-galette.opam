@@ -1,6 +1,6 @@
 opam-version: "2.0"
 name: "rocq-galette"
-version: "0.1.1"
+version: "0.1.2"
 synopsis: "Rocq port of the CakeML Pancake compiler and its correctness theorems (RISC-V, ARMv8 and x86-64)"
 description: """
 Galette is a Rocq port of the Pancake compiler and its correctness theorems
@@ -40,5 +40,5 @@ tags: [
   "keyword:ARMv8"
   "keyword:x86-64"
   "keyword:compiler verification"
-  "date:2027-01-01"
+  "date:2027-01-02"
 ]
