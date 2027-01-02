@@ -162,10 +162,11 @@ function names for the output).
 `riscv_command_output_correct`, `arm8_command_output_correct` and
 `x64_command_output_correct`
 ([`command_output.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/command_output.v))
-are about the command. If it succeeds with the target's default configuration
-and does not warn that the theorem does not cover the program, then the
-assembly file it prints is the rendering of bytes for which the correctness
-theorem holds, for the program that the parser returns. The parser and the
+are about the command. They apply to a run with the target's default
+configuration and with warnings enabled (no `--no_warn`) that succeeds, prints
+something, and gives no warning that the theorem does not cover the program.
+The assembly file it prints is then the rendering of bytes for which the
+correctness theorem holds, for the program that the parser returns. The parser and the
 rendering itself are not verified. [docs/SOUNDNESS.md](docs/SOUNDNESS.md)
 lists this and the other limitations.
 

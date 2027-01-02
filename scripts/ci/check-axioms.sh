@@ -54,7 +54,7 @@ if [ "$(grep -c '^Axioms:\|^Closed under' "$tmp/out")" -ne 1 ]; then
 fi
 # An assumption is printed at the start of a line, its type after a colon.
 { grep -oE '^[A-Za-z_][A-Za-z0-9_.'"'"']*' "$tmp/out" || true; } |
-  grep -vxE 'Axioms|Closed' | sed 's/.*\.//' | sort -u > "$tmp/used"
+  sed -E '/^(Axioms|Closed)$/d; s/.*\.//' | sort -u > "$tmp/used"
 echo "Axioms used:"; sed 's/^/  /' "$tmp/used"
 extra=$(comm -23 "$tmp/used" "$tmp/allowed")
 if [ -n "$extra" ]; then
