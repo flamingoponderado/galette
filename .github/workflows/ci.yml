@@ -72,6 +72,7 @@ jobs:
         env:
           FLAPJACK: ${{ github.workspace }}/_flapjack
         run: |
+          python3 scripts/parity.py --self-test
           python3 scripts/parity.py --kernel
           python3 scripts/parity.py --kernel --target=arm8
           python3 scripts/parity.py --kernel --target=x64
