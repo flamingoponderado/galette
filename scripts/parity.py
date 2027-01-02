@@ -10,10 +10,11 @@ CakeML executable (`cake`, sha256 recorded in
 
 With `--target=arm8` or `--target=x64` there are no recorded corpus digests:
 every corpus fixture is compiled by both Galette and a live run of the oracle
-(`--cake`) and stdout, stderr and the exit code are compared; in addition,
-Flapjack's goldens for the target (`../flapjack/scripts/<target>/parity/*.pnk`,
-the recorded output of `cake --pancake --target=<target>` in `*.cake.S`) are
-compared with Galette's stdout.
+(`--cake`) and stdout, stderr (without the warnings that only galette prints)
+and the exit code are compared; in addition, Flapjack's goldens for the target
+(`../flapjack/scripts/<target>/parity/*.pnk`, the recorded output of
+`cake --pancake --target=<target>` in `*.cake.S`) are compared with Galette's
+stdout.
 
   scripts/parity.py                      # all fixtures
   scripts/parity.py -k ffi               # fixtures whose path contains "ffi"
@@ -47,6 +48,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -72,13 +74,22 @@ def compile_with(compiler: Path, source: Path, timeout: int) -> subprocess.Compl
                               capture_output=True, timeout=timeout)
 
 
+# The warnings that only galette prints (checked_main.v).
+OWN_WARNING = re.compile(
+    rb"# WARNING:\nthe compiler correctness theorem does not cover this program: [^\n]*\n\n")
+
+
+def without_own_warnings(stderr: bytes) -> bytes:
+    return OWN_WARNING.sub(b"", stderr)
+
+
 def same_as_cake(compiler: Path, cake: Path, src: Path, timeout: int) -> str:
     try:
         ours = compile_with(compiler, src, timeout)
         theirs = compile_with(cake, src, timeout)
     except subprocess.TimeoutExpired:
         return "TIMEOUT"
-    if (ours.stdout, ours.stderr, ours.returncode) == (theirs.stdout, theirs.stderr, theirs.returncode):
+    if (ours.stdout, without_own_warnings(ours.stderr), ours.returncode) == (theirs.stdout, theirs.stderr, theirs.returncode):
         return "ok"
     return f"MISMATCH (exit {ours.returncode} vs {theirs.returncode})"
 
@@ -155,7 +166,8 @@ def main() -> int:
         for src in args.vs_cake:
             ours = compile_with(args.compiler, src, args.timeout)
             theirs = compile_with(args.cake, src, args.timeout)
-            same = ours.stdout == theirs.stdout and ours.stderr == theirs.stderr
+            same = (ours.stdout == theirs.stdout and
+                    without_own_warnings(ours.stderr) == theirs.stderr)
             bad += not same
             print(f"{'ok' if same else 'MISMATCH':10} {hashlib.sha256(ours.stdout).hexdigest()[:16]} "
                   f"{len(ours.stdout)} bytes  {src}")
