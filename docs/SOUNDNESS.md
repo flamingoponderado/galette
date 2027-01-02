@@ -194,11 +194,25 @@ untagged auxiliary definitions.
    establishes the hypotheses, and they say nothing about other programs, in
    particular those using globals, shared memory or several functions.
 
-3. **Premises are not checked by the compiler.** The theorem requires,
-   among others, `pancake_good_code`, distinct parameters and function
-   names, a `main` function, and a source program that does not `Fail`.
-   The compiler does not check all of these; for a program that violates
-   them, the theorem says nothing.
+3. **The compiler checks only some of the premises.** About the source
+   program, the theorem requires `pancake_good_code` (every multiplication has
+   two operands), distinct parameters and function names, fewer than
+   `dimword a` exceptions, and that the program does not `Fail`. A program
+   without `main` does `Fail`, but it compiles, with a `main` that returns 0.
+   For a program that violates a premise, the theorem says nothing.
+
+   `failed_source_premises` (`pan_to_target/source_premises.v`; no HOL
+   original) checks all of these, including that there is a `main`, except
+   that the program does not `Fail`. The executable prints a warning for each
+   fact that does not hold, unless `--no_warn` is given; it still compiles the
+   program. `pan_to_target_compile_semantics_checked`
+   (`pan_to_targetProof/source_premises.v`) is the `_words` theorem for a
+   program that passes the check, without these premises. It relates the
+   machine code to the program as written, although the compiler first moves
+   `main` to the front (`main_first`). That the program does not `Fail` is
+   assumed and not checked, and so are the premises about the initial state.
+   That the executable runs this check on the program it compiles is clear
+   from `checked_main.v`, but not proved.
 
 4. **Machine semantics are L3 models, not the vendors' specifications.**
    The theorems are stated against Galette's ports of HOL4's L3 models

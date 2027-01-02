@@ -71,7 +71,10 @@ For example:
 `--target=riscv` (RV64), `--target=arm8` (AArch64) or `--target=x64`
 (x86-64) is required; mips is rejected. Other `cake` options (`--help`, `--version`,
 `--explore`, `--main_return=`, `--no_warn`, ...) behave as in `cake`.
-Warnings go to stderr. On an error, the message (starting `###`) goes to
+Warnings go to stderr. Besides `cake`'s own, `galette` warns about a program
+that the correctness theorem does not cover, for example one without a `main`
+function; the output is the same as `cake`'s, and `--no_warn` turns the
+warnings off. On an error, the message (starting `###`) goes to
 stderr and the exit code is 1.
 
 The output is the same GNU assembler file `cake` writes (run through the C
@@ -84,8 +87,9 @@ interface.
 ### Running the compiler in the Rocq kernel
 
 The compiler is a Rocq function, so it also runs inside Rocq itself, with
-no extracted code involved. `compiler.compiler_main` is the definition that
-the executable runs: it takes the command-line arguments and the source text
+no extracted code involved. `compiler.compiler_main` is the compiler that the
+executable runs (through `checked_main.checked_main`, which adds the warnings
+mentioned above): it takes the command-line arguments and the source text
 and returns the stdout chunks and the stderr text.
 
     From Galette Require Import Base.

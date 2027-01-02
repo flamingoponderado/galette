@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the Pancake compiler inside the Rocq kernel.
 
-Writes a Rocq file that applies `compiler.compiler_main` (the definition the
+Writes a Rocq file that applies `checked_main.checked_main` (the definition the
 extracted executable runs) to the given command-line arguments and Pancake
 source, evaluates it with `vm_compute`, and prints the stdout and stderr
 texts that the kernel computed. No extracted code is involved.
@@ -32,7 +32,7 @@ From Galette Require Import Base.
 From Galette.HOL.src.string Require Import string.
 From Galette.cakeml.misc Require Import misc.
 From Galette.cakeml.basis.pure Require Import mlstring.
-From Galette.cakeml.compiler Require compiler.
+From Galette.cakeml.compiler.compiler Require checked_main.
 
 Definition args : list mlstring := [{args}].
 
@@ -43,7 +43,7 @@ Definition src : string := {src}.
     quote one byte of a multi-byte character, which Rocq cannot print as a
     string. *)
 Definition result : mlstring * list N :=
-  let '(out, err) := compiler.compiler_main args src in
+  let '(out, err) := checked_main.checked_main args src in
   (concat (append out), List.map Ascii.N_of_ascii (explode err)).
 
 Set Printing Depth 1000000.

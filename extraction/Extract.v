@@ -183,8 +183,9 @@ Extract Constant ml_monadBase.Marray_length =>
 (** ** The compiler executable
 
     [galette_main args stdin] runs the compiler's top level
-    ([compiler.compiler_main], the Pancake path of CakeML's
-    [full_compile_64]) on the command-line arguments and the contents of
+    ([checked_main.checked_main]: [compiler.compiler_main], the Pancake path
+    of CakeML's [full_compile_64], with warnings for programs that the
+    correctness theorem does not cover) on the command-line arguments and the contents of
     stdin, and returns the stdout text (the flattened [app_list] of
     chunks), the stderr text and whether the latter is an error message
     ([compiler.is_error_msg]); see [galette.ml]. *)
@@ -192,10 +193,11 @@ Extract Constant ml_monadBase.Marray_length =>
 From Galette.cakeml.misc Require Import misc.
 From Galette.cakeml.basis.pure Require Import mlstring.
 From Galette.cakeml.compiler Require compiler.
+From Galette.cakeml.compiler.compiler Require checked_main.
 
 Definition galette_main (args : list (list ascii)) (inp : list ascii)
     : (list (list ascii) * list ascii) * bool :=
-  let '(out, err) := compiler.compiler_main (List.map implode args) inp in
+  let '(out, err) := checked_main.checked_main (List.map implode args) inp in
   ((List.map explode (append out), explode err), compiler.is_error_msg err).
 
 Extraction "galette_compiler.ml" galette_main.

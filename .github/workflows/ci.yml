@@ -72,6 +72,7 @@ jobs:
         env:
           FLAPJACK: ${{ github.workspace }}/_flapjack
         run: |
+          python3 scripts/parity.py --self-test
           python3 scripts/parity.py --kernel
           python3 scripts/parity.py --kernel --target=arm8
           python3 scripts/parity.py --kernel --target=x64
@@ -130,6 +131,20 @@ jobs:
           if printf 'fun 1 main() {' | "$galette" --pancake --target=riscv > /dev/null; then
             echo "error: an invalid program was accepted"; exit 1
           fi
+
+      - name: Check the warning for a program without main
+        run: |
+          galette="$RUNNER_TEMP/galette/galette.exe"
+          printf 'fun 1 f() { return 7; }' > "$RUNNER_TEMP/nomain.pnk"
+          for target in riscv arm8 x64; do
+            "$galette" --pancake --target=$target < "$RUNNER_TEMP/nomain.pnk" \
+              > "$RUNNER_TEMP/nomain.S" 2> "$RUNNER_TEMP/nomain.err"
+            grep -q 'it has no main function' "$RUNNER_TEMP/nomain.err"
+            "$galette" --pancake --target=$target --no_warn < "$RUNNER_TEMP/nomain.pnk" \
+              > "$RUNNER_TEMP/nomain-quiet.S" 2> "$RUNNER_TEMP/nomain.err"
+            [ ! -s "$RUNNER_TEMP/nomain.err" ]
+            cmp "$RUNNER_TEMP/nomain.S" "$RUNNER_TEMP/nomain-quiet.S"
+          done
 
       - name: Compare the RISC-V output with the recorded output of cake
         run: python3 scripts/parity.py --compiler "$RUNNER_TEMP/galette/galette.exe"

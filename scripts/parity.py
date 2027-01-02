@@ -10,10 +10,12 @@ CakeML executable (`cake`, sha256 recorded in
 
 With `--target=arm8` or `--target=x64` there are no recorded corpus digests:
 every corpus fixture is compiled by both Galette and a live run of the oracle
-(`--cake`) and stdout, stderr and the exit code are compared; in addition,
-Flapjack's goldens for the target (`../flapjack/scripts/<target>/parity/*.pnk`,
-the recorded output of `cake --pancake --target=<target>` in `*.cake.S`) are
-compared with Galette's stdout.
+(`--cake`) and stdout, stderr and the exit code are compared (galette's warning
+about a program without `main`, which cake does not print, is allowed once at
+the end of stderr); in addition, Flapjack's goldens for the target
+(`../flapjack/scripts/<target>/parity/*.pnk`, the recorded output of
+`cake --pancake --target=<target>` in `*.cake.S`) are compared with Galette's
+stdout.
 
   scripts/parity.py                      # all fixtures
   scripts/parity.py -k ffi               # fixtures whose path contains "ffi"
@@ -22,13 +24,14 @@ compared with Galette's stdout.
   scripts/parity.py --diff FIXTURE --cake PATH
                                          # show a diff against the oracle
   scripts/parity.py --vs-cake prog.pnk ...
-                                         # compare stdout and stderr with a
+                                         # compare the results with a
                                          # live run of the oracle (e.g. the
                                          # stateless-pancaketh guest programs)
   scripts/parity.py --target=arm8 --cake PATH
                                          # ARMv8 (or --target=x64): corpus
                                          # against the live oracle, plus
                                          # Flapjack's goldens
+  scripts/parity.py --self-test          # test the comparison itself
   scripts/parity.py --kernel [prog.pnk ...]
                                          # compare the compiler run in the Rocq
                                          # kernel (scripts/kernel-compile.py)
@@ -72,13 +75,61 @@ def compile_with(compiler: Path, source: Path, timeout: int) -> subprocess.Compl
                               capture_output=True, timeout=timeout)
 
 
+# The warning that only galette prints (checked_main.v), for a program without
+# a main function. No other difference from cake's stderr is accepted.
+NO_MAIN_WARNING = (
+    b"# WARNING:\n"
+    b"the compiler correctness theorem does not cover this program: "
+    b"it has no main function (the compiler adds one that returns 0)\n\n")
+
+
+def same_result(ours: subprocess.CompletedProcess, theirs: subprocess.CompletedProcess) -> bool:
+    """Equal stdout, stderr and exit code, except that after a successful
+    compilation one NO_MAIN_WARNING may follow cake's stderr."""
+    if (ours.stdout, ours.returncode) != (theirs.stdout, theirs.returncode):
+        return False
+    return ours.stderr == theirs.stderr or (
+        ours.returncode == 0 and ours.stderr == theirs.stderr + NO_MAIN_WARNING)
+
+
+def self_test() -> int:
+    def result(stderr: bytes, code: int = 0, stdout: bytes = b"asm"):
+        return subprocess.CompletedProcess([], code, stdout, stderr)
+
+    own, cake = NO_MAIN_WARNING, b"# WARNING:\nx is redeclared\n\n"
+    other = own.replace(b"it has no main function (the compiler adds one that returns 0)",
+                        b"it declares too many exceptions")
+    assert other != own
+    cases = [  # ours, theirs, expected
+        (result(b""), result(b""), True),
+        (result(own), result(b""), True),
+        (result(cake), result(cake), True),
+        (result(cake + own), result(cake), True),
+        (result(own), result(cake), False),           # cake's warning is lost
+        (result(b""), result(cake), False),
+        (result(own + cake), result(cake), False),    # not at the end
+        (result(own + own), result(b""), False),      # printed twice
+        (result(other), result(b""), False),          # another reason
+        (result(own + other), result(b""), False),
+        (result(own + b"extra\n"), result(b""), False),
+        (result(b"extra\n" + own), result(b""), False),
+        (result(own[:-1]), result(b""), False),
+        (result(own, 1), result(b"", 1), False),      # only on success
+        (result(own, 0), result(b"", 1), False),
+        (result(own, stdout=b"other"), result(b""), False),
+    ]
+    bad = [i for i, (ours, theirs, want) in enumerate(cases) if same_result(ours, theirs) != want]
+    print(f"self-test FAILED: cases {bad}" if bad else "self-test OK")
+    return 1 if bad else 0
+
+
 def same_as_cake(compiler: Path, cake: Path, src: Path, timeout: int) -> str:
     try:
         ours = compile_with(compiler, src, timeout)
         theirs = compile_with(cake, src, timeout)
     except subprocess.TimeoutExpired:
         return "TIMEOUT"
-    if (ours.stdout, ours.stderr, ours.returncode) == (theirs.stdout, theirs.stderr, theirs.returncode):
+    if same_result(ours, theirs):
         return "ok"
     return f"MISMATCH (exit {ours.returncode} vs {theirs.returncode})"
 
@@ -143,7 +194,10 @@ def main() -> int:
     ap.add_argument("--target", choices=["riscv", "arm8", "x64"], default="riscv")
     ap.add_argument("--kernel", nargs="*", type=Path, metavar="PNK",
                     help="compare the compiler run in the Rocq kernel with --compiler")
+    ap.add_argument("--self-test", action="store_true", help="test the comparison with cake")
     args = ap.parse_args()
+    if args.self_test:
+        return self_test()
     global TARGET
     TARGET = args.target
 
@@ -155,7 +209,7 @@ def main() -> int:
         for src in args.vs_cake:
             ours = compile_with(args.compiler, src, args.timeout)
             theirs = compile_with(args.cake, src, args.timeout)
-            same = ours.stdout == theirs.stdout and ours.stderr == theirs.stderr
+            same = same_result(ours, theirs)
             bad += not same
             print(f"{'ok' if same else 'MISMATCH':10} {hashlib.sha256(ours.stdout).hexdigest()[:16]} "
                   f"{len(ours.stdout)} bytes  {src}")
