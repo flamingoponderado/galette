@@ -135,15 +135,28 @@ untagged auxiliary definitions.
 
 ## Explicit limitations
 
-1. **The theorem is about `compile_prog_max`, not the executable.**
+1. **The parser, the assembly file and what follows are trusted.**
    `pan_to_target_compile_semantics` is stated for any machine
    configuration `mc` and backend configuration `c` satisfying its
-   hypotheses, and concerns the bytes returned by `compile_prog_max`. As in
-   HOL, it says nothing directly about:
-   - the parser and `compiler_main`/`compile_pancake_64`, which produce the
-     `pan_code` the theorem quantifies over;
+   hypotheses, and concerns the bytes returned by `compile_prog_max`. The
+   executable runs another function, `checked_main`.
+   `riscv_command_output_correct`, `arm8_command_output_correct` and
+   `x64_command_output_correct` (`pan_to_targetProof/command_output.v`; no HOL
+   original) connect the two. For a run of `checked_main` that succeeds,
+   prints something and gives no warning that the theorem does not cover the
+   program, they say that stdout is the exporter's rendering of some bytes,
+   bitmaps and configuration, and that the theorem holds of these for the
+   program that the parser returns. They cover the command lines that compile
+   for the target with its default configuration and without `--no_warn`
+   (`runs_default_compiler`); options such as `--jump=`, `--reg_alg=` or
+   `--explore`, when they change the configuration, are not covered.
+
+   No theorem says anything about:
+   - the parser, which produces the program that the theorems speak of;
    - `riscv_export`, `arm8_export` and `x64_export`, which render the bytes as assembly
      text, together with their startup code and FFI stubs;
+   - Rocq's extraction, the OCaml compiler and the OCaml code that passes the
+     arguments and stdin to `checked_main` and prints its result;
    - the assembler and linker that turn that text into a binary, and the
      loader that establishes the `pan_installed` (or `pan_installed_words`)
      premise.
@@ -211,8 +224,8 @@ untagged auxiliary definitions.
    machine code to the program as written, although the compiler first moves
    `main` to the front (`main_first`). That the program does not `Fail` is
    assumed and not checked, and so are the premises about the initial state.
-   That the executable runs this check on the program it compiles is clear
-   from `checked_main.v`, but not proved.
+   The theorems of `command_output.v` (limitation 1) use that the executable
+   runs this check on the program it compiles.
 
 4. **Machine semantics are L3 models, not the vendors' specifications.**
    The theorems are stated against Galette's ports of HOL4's L3 models
