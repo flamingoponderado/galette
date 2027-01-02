@@ -155,10 +155,18 @@ and `x64_encoder_correct`
 ([`x64_targetProof.v`](theories/cakeml/compiler/encoders/x64/proofs/x64_targetProof.v)).
 As in HOL, the theorem is stated for `compile_prog_max` (defined in the same
 file). It runs the Pancake-to-bytes passes and also returns the static stack
-bound. It is not literally the function `compiler_main` calls
+bound. It is not literally the function the `galette` command calls
 (`pan_to_target.compile_prog`, which also moves `main` first and records
-function names for the output), and the parser, the assembly printer and the
-command-line driver are outside it. [docs/SOUNDNESS.md](docs/SOUNDNESS.md)
+function names for the output).
+
+`riscv_command_output_correct`, `arm8_command_output_correct` and
+`x64_command_output_correct`
+([`command_output.v`](theories/cakeml/pancake/proofs/pan_to_targetProof/command_output.v))
+are about the command. If it succeeds with the target's default configuration
+and does not warn that the theorem does not cover the program, then the
+assembly file it prints is the rendering of bytes for which the correctness
+theorem holds, for the program that the parser returns. The parser and the
+rendering itself are not verified. [docs/SOUNDNESS.md](docs/SOUNDNESS.md)
 lists this and the other limitations.
 
 The theorem assumes that the first five words of the heap hold addresses that
